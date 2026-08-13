@@ -1,10 +1,6 @@
 package com.afaq.life
 
 import android.Manifest
-<<<<<<< HEAD
-import android.app.Activity
-=======
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -21,22 +17,15 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-<<<<<<< HEAD
-=======
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 
-<<<<<<< HEAD
-class MainActivity : Activity() {
-=======
 class MainActivity : ComponentActivity() {
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private lateinit var webView: WebView
     private lateinit var notificationHelper: NotificationHelper
     private lateinit var consentManager: AdConsentManager
@@ -45,8 +34,6 @@ class MainActivity : ComponentActivity() {
     private var adView: AdView? = null
     private var isAdRequestInProgress = false
 
-<<<<<<< HEAD
-=======
     private var currentLanguage = "ar"
     private var lastBackPressTime = 0L
 
@@ -69,7 +56,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -84,12 +70,9 @@ class MainActivity : ComponentActivity() {
         webView = WebView(this)
         webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
 
-<<<<<<< HEAD
-=======
         // v1.8: اقرأ target_screen من intent (من ودجة أو إشعار)
         handleTargetScreen(intent)
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         // Root container is a vertical LinearLayout to place WebView on top and Banner at the bottom.
         val mainLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -124,8 +107,6 @@ class MainActivity : ComponentActivity() {
 
         setContentView(mainLayout)
 
-<<<<<<< HEAD
-=======
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (::webView.isInitialized) {
@@ -141,7 +122,6 @@ class MainActivity : ComponentActivity() {
             }
         })
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         if (savedInstanceState == null) {
             webView.loadUrl(LOCAL_INDEX_URL)
         } else {
@@ -285,17 +265,6 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
-<<<<<<< HEAD
-    override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-=======
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private fun configureWebView() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -380,8 +349,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-<<<<<<< HEAD
-=======
     /**
      * v1.4: يُستدعى من JavaScript لطلب صلاحية POST_NOTIFICATIONS بشكل صريح.
      */
@@ -440,7 +407,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onPause() {
         adView?.pause()
         super.onPause()
@@ -451,8 +417,6 @@ class MainActivity : ComponentActivity() {
         adView?.resume()
     }
 
-<<<<<<< HEAD
-=======
     /**
      * v1.8: يقرأ target_screen من intent ويفتح الشاشة المطلوبة في WebView.
      * يُستدعى من: ودجة (water, todos, pomodoro) أو إشعار.
@@ -504,7 +468,6 @@ class MainActivity : ComponentActivity() {
         handleTargetScreen(intent)
     }
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onDestroy() {
         adView?.destroy()
         super.onDestroy()
@@ -512,10 +475,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val REQUEST_POST_NOTIFICATIONS = 1001
-<<<<<<< HEAD
-=======
         private const val REQUEST_POST_NOTIFICATIONS_FROM_JS = 1002
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         private const val LOCAL_WEB_BASE_URL = "file:///android_asset/web/"
         private const val LOCAL_INDEX_URL = "${LOCAL_WEB_BASE_URL}index.html"
     }

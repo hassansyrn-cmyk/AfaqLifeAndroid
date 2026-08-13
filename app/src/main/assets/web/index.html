@@ -8,10 +8,7 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>آفاق | تطوير الحياة</title>
-<<<<<<< HEAD
-=======
 <script src="afaq-content.js"></script>
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
@@ -73,11 +70,7 @@
   .muted{color:var(--text-secondary); font-size:13px;}
 
   .hero-panel{ background:var(--primary-grad); border-radius:var(--radius-lg); padding:24px 22px; color:#fff; margin-bottom:18px; position:relative; overflow:hidden; box-shadow:0 18px 40px -16px rgba(50,72,63,0.55); }
-<<<<<<< HEAD
-  .hero-panel::after{ content:''; position:absolute; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.08); top:-50px; left:-40px; }
-=======
   .hero-panel::after{ content:''; position:absolute; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.08); top:-50px; left:-40px; pointer-events:none; }
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   .hero-panel .eyebrow{ color:var(--accent-light); }
   .hero-panel .hero-title{ background:none; -webkit-text-fill-color:#fff; color:#fff; font-size:24px; }
   .hero-panel .hero-sub{ color:rgba(255,255,255,0.78); margin-bottom:16px; }
@@ -147,9 +140,6 @@
   .entry-item{ border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; background:var(--surface); }
   .entry-item .date{ font-size:11px; color:var(--text-secondary); margin-bottom:4px; }
 
-<<<<<<< HEAD
-  .ad-placeholder{ height:58px; border:1.5px dashed var(--border); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-size:12px; margin:14px 0; }
-=======
   .more-tools-btn {
     display: flex;
     align-items: center;
@@ -185,7 +175,6 @@
   html[lang="ar"] .more-tools-btn .icon-arrow {
     transform: rotate(180deg);
   }
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
   .settings-row{ display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .switch{ position:relative; width:50px; height:28px; flex-shrink:0;}
@@ -462,8 +451,6 @@
   .library-card.arabic-priority{border-right:4px solid var(--accent);}
   html[lang="en"] .library-card.arabic-priority{border-right:1px solid var(--border);border-left:4px solid var(--accent);}
 
-<<<<<<< HEAD
-=======
   /* ===== v1.4: مودال طلب تفعيل الإشعارات الدقيقة ===== */
   .afaq-notify-modal{position:fixed;inset:0;background:rgba(20,27,24,.78);z-index:300;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px);}
   .afaq-notify-modal.show{display:flex;animation:fadeIn .3s ease;}
@@ -579,7 +566,6 @@
   .flip-card{transition:transform .3s ease, box-shadow .3s ease;}
   .flip-card:active{transform:scale(.985);}
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 </style>
 </head>
 <body>
@@ -625,8 +611,6 @@
 
 <div id="app">
 
-<<<<<<< HEAD
-=======
   <!-- ===== v1.4: مودال طلب تفعيل الإشعارات الدقيقة ===== -->
   <div class="afaq-notify-modal" id="afaqNotifyModal">
     <div class="afaq-notify-panel">
@@ -664,7 +648,6 @@
     </div>
   </div>
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   <div class="topbar" id="topbar">
     <div class="back-btn" id="backBtn" style="display:none;" onclick="goBack()"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
     <img class="top-logo" id="topLogoImg" src="assets/icons/icon-192.png" alt="آفاق" onerror="this.style.display='none'">
@@ -712,8 +695,6 @@
       <div class="card quick-card" onclick="go('water')"><div class="quick-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-droplet"></use></svg></div><p style="font-weight:700; font-size:13px; margin:0;" data-i18n="water_tracking">شرب الماء</p></div>
     </div>
 
-<<<<<<< HEAD
-=======
     <!-- v1.4: قائمة المهام السريعة في الرئيسية -->
     <div class="card" id="homeTodosCard">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -727,7 +708,6 @@
       <div id="homeTodosList" style="max-height:240px; overflow-y:auto;"></div>
     </div>
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     <div class="card">
       <h3><svg class="icon" viewBox="0 0 24 24"><use href="#i-check-circle"></use></svg> <span data-i18n="weekly_progress">تقدّمك هذا الأسبوع</span></h3>
       <p id="home-progress-text">0/7</p>
@@ -739,11 +719,6 @@
       <div class="quick-icon" style="margin:0; background:var(--gold-grad); color:#3A2A16;"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trending"></use></svg></div>
       <div><h3 style="margin:0 0 3px;" data-i18n="progress_achievements">تقدمك وإنجازاتك</h3><p class="muted" style="margin:0;" data-i18n="stats_badges_one_place">إحصائياتك وشاراتك بمكان واحد</p></div>
     </div>
-<<<<<<< HEAD
-
-    <div class="ad-placeholder" data-i18n="ad_placeholder">مكان إعلان لاحقًا</div>
-=======
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   </div>
 
   <!-- ===== TOOLS LIST ===== -->
@@ -770,10 +745,7 @@
     <div class="section-heading" data-i18n="productivity_habits">الإنتاجية والعادات</div>
     <div class="tool-row" onclick="go('habit')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check-circle"></use></svg></div><div class="tool-text"><h4 data-i18n="habit_board">لوحة العادات</h4><span data-i18n="habit_board_sub">تابع عدة عادات أسبوعيًا</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('matrix')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-grid4"></use></svg></div><div class="tool-text"><h4 data-i18n="priority_matrix">مصفوفة الأولويات</h4><span data-i18n="priority_matrix_sub">رتّب مهامك حسب الأهمية</span></div><div class="chev">‹</div></div>
-<<<<<<< HEAD
-=======
     <div class="tool-row" onclick="go('todos')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-list-check"></use></svg></div><div class="tool-text"><h4 data-i18n="todo_list">قائمة المهام</h4><span data-i18n="todo_list_sub">قائمة سريعة مع زر ✓ لشطب المنجز</span></div><div class="chev">‹</div></div>
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     <div class="tool-row" onclick="go('routine')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sun"></use></svg></div><div class="tool-text"><h4 data-i18n="daily_routine">روتين يومي</h4><span data-i18n="daily_routine_sub">روتينك الصباحي والمسائي</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('journal')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-notebook"></use></svg></div><div class="tool-text"><h4 data-i18n="daily_journal">المفكرة اليومية</h4><span data-i18n="daily_journal_sub">دوّن أفكارك وملاحظاتك</span></div><div class="chev">‹</div></div>
 
@@ -860,10 +832,6 @@
       <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); shareTip();" data-i18n="share">مشاركة</button>
     </div>
     <div id="savedTipsWrap"></div>
-<<<<<<< HEAD
-    <div class="ad-placeholder" data-i18n="ad_placeholder">مكان إعلان لاحقًا</div>
-=======
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   </div>
 
   <!-- ===== AFFIRMATIONS ===== -->
@@ -933,16 +901,6 @@
     </div>
   </div>
 
-<<<<<<< HEAD
-  <!-- ===== WHEEL OF LIFE ===== -->
-  <div class="screen" id="screen-wheel">
-    <h1 class="hero-title" data-i18n="wheel_of_life">عجلة الحياة</h1>
-    <p class="hero-sub" data-i18n="wheel_sub">قيّم كل مجال من 1 إلى 10 وشاهد الصورة الكاملة</p>
-    <div class="card"><div class="radar-wrap"><canvas id="radarCanvas" width="280" height="280"></canvas></div></div>
-    <div class="card" id="wheelSliders"></div>
-    <button class="btn btn-primary btn-block" onclick="saveWheel()" data-i18n="save_eval">حفظ التقييم</button>
-    <p class="muted" id="wheelSavedNote" style="margin-top:10px;"></p>
-=======
   <!-- ===== WHEEL OF LIFE (v1.4 موسّعة بتفسير + نصائح + سجل) ===== -->
   <div class="screen" id="screen-wheel">
     <h1 class="hero-title" data-i18n="wheel_of_life">عجلة الحياة</h1>
@@ -975,19 +933,12 @@
 
     <!-- السجل التاريخي + التحسن -->
     <div id="wheelHistoryWrap" style="display:none;"></div>
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   </div>
 
   <!-- ===== POMODORO ===== -->
   <div class="screen" id="screen-pomodoro">
     <h1 class="hero-title" data-i18n="focus_timer">مؤقت التركيز</h1>
     <p class="hero-sub" data-i18n="pomo_sub">جلسات عمل مركزة مع فواصل راحة</p>
-<<<<<<< HEAD
-    <div class="chip-row" id="pomoDurationChips">
-      <button class="btn-chip active" data-min="25" onclick="setPomoDuration(25,this)">25 <span data-i18n="minute">دقيقة</span></button>
-      <button class="btn-chip" data-min="15" onclick="setPomoDuration(15,this)">15 <span data-i18n="minute">دقيقة</span></button>
-      <button class="btn-chip" data-min="45" onclick="setPomoDuration(45,this)">45 <span data-i18n="minute">دقيقة</span></button>
-=======
 
     <!-- v1.4: بانر تنبيه وجود ودجة المؤقت -->
     <div class="widget-hint-banner" id="focusWidgetHint" style="display:none;">
@@ -1039,7 +990,6 @@
           </div>
         </div>
       </div>
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     </div>
     <div class="ring-wrap"><div class="ring-outer" id="pomoRing" style="--deg:0;"><div class="ring-inner"><div class="time" id="pomoTime">25:00</div><div class="mode" id="pomoMode" data-i18n="focus">تركيز</div></div></div></div>
     <div class="btn-row"><button class="btn btn-primary" id="pomoStartBtn" onclick="togglePomo()" data-i18n="start">ابدأ</button><button class="btn btn-outline" onclick="resetPomo()" data-i18n="reset">إعادة ضبط</button></div>
@@ -1051,8 +1001,6 @@
   <div class="screen" id="screen-water">
     <h1 class="hero-title" data-i18n="water_tracker">متتبع الماء</h1>
     <p class="hero-sub" data-i18n="water_sub">اضغط على الكأس لتحديث استهلاكك اليومي</p>
-<<<<<<< HEAD
-=======
     
     <!-- v1.4: بانر تنبيه وجود ودجة شرب الماء -->
     <div class="widget-hint-banner" id="waterWidgetHint" style="display:none;">
@@ -1064,7 +1012,6 @@
       <button class="wh-btn" onclick="afaqOpenWidgetPicker('water')" id="waterWidgetHintBtn">أضف الودجة</button>
     </div>
     
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     <div class="card" style="text-align:center;">
       <p id="waterCountText" style="font-size:28px; font-weight:800; margin:0 0 6px;">0/8</p>
       <p class="muted" style="margin-bottom:6px;" data-i18n="today_cups">أكواب اليوم</p>
@@ -1101,8 +1048,6 @@
     </div>
   </div>
 
-<<<<<<< HEAD
-=======
   <!-- ===== v1.4: قائمة المهام السريعة (مع دعم الودجة) ===== -->
   <div class="screen" id="screen-todos">
     <h1 class="hero-title" data-i18n="todo_list">قائمة المهام</h1>
@@ -1132,7 +1077,6 @@
   </div>
 
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   <!-- ===== ROUTINE ===== -->
   <div class="screen" id="screen-routine">
     <h1 class="hero-title" data-i18n="daily_routine">روتين يومي</h1>
@@ -1277,10 +1221,6 @@
       <div class="heatmap" id="activityHeatmap"></div>
     </div>
     <button class="btn btn-outline btn-block" onclick="go('achievements')" data-i18n="view_achievements_btn">عرض الإنجازات والشارات</button>
-<<<<<<< HEAD
-    <div class="ad-placeholder" data-i18n="ad_placeholder">مكان إعلان لاحقًا</div>
-=======
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   </div>
 
   <!-- ===== ACHIEVEMENTS ===== -->
@@ -1324,11 +1264,7 @@ const I18N_DICT = {
     level: 'المستوى', streak_days: 'أيام متتالية', checkin_btn: 'تسجيل حضور اليوم', tip_of_day: 'نصيحة اليوم',
     read_more: 'اقرأ المزيد', mood_indicator: 'مؤشر اليوم', breathing_exercise: 'تمرين تنفس', water_tracking: 'شرب الماء',
     weekly_progress: 'تقدّمك هذا الأسبوع', from_habit_board: 'من لوحة العادات في تبويب "الأدوات"', progress_achievements: 'تقدمك وإنجازاتك',
-<<<<<<< HEAD
-    stats_badges_one_place: 'إحصائياتك وشاراتك بمكان واحد', ad_placeholder: 'مكان إعلان لاحقًا', tools: 'الأدوات',
-=======
     stats_badges_one_place: 'إحصائياتك وشاراتك بمكان واحد', tools: 'الأدوات',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     tools_sub: 'مجموعة أدوات لمساعدتك يومًا بعد يوم', daily_inspiration: 'الإلهام اليومي', tip_of_day_sub: 'بطاقة نصيحة يومية ملهمة',
     daily_affirmations: 'التأكيدات اليومية', daily_affirmations_sub: 'عبارات إيجابية تعزز ثقتك', micro_challenge: 'تحدي صغير',
     micro_challenge_sub: 'خطوة بسيطة تقدر تسويها الآن', self_awareness: 'الوعي الذاتي', mood_indicator_sub: 'كيف تشعر الآن؟',
@@ -1364,20 +1300,14 @@ const I18N_DICT = {
     new_question: 'سؤال جديد', local_data_only: 'البيانات تُحفظ محليًا على جهازك فقط.', gratitude_sub: 'اكتب 3 أشياء تشعر بالامتنان لها اليوم',
     streak: 'متتالية:', day: 'يوم', challenge_sub: 'اضغط الزر لتحصل على تحدٍ بسيط الآن', get_challenge_btn: 'اضغط للحصول على تحدٍ',
     your_challenge_now: 'تحديك الآن', wheel_sub: 'قيّم كل مجال من 1 إلى 10 وشاهد الصورة الكاملة', save_eval: 'حفظ التقييم',
-<<<<<<< HEAD
-=======
     wheel_avg: 'المتوسط العام', wheel_high: 'أعلى مجال', wheel_low: 'أدنى مجال',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     pomo_sub: 'جلسات عمل مركزة مع فواصل راحة', minute: 'دقيقة', focus: 'تركيز', reset: 'إعادة ضبط',
     pomo_sound_note: 'عند انتهاء جلسة التركيز سيصدر تنبيه صوتي خفيف واهتزاز.', water_sub: 'اضغط على الكأس لتحديث استهلاكك اليومي',
     today_cups: 'أكواب اليوم', habit_board_sub_long: 'اختر حتى 5 عادات لمتابعتها أسبوعيًا (اضغط اليوم لتسجيله)', matrix_sub: 'اكتب مهمة، ثم اختر أي ربع يناسبها',
     urgent_important: 'عاجل ومهم', important_not_urgent: 'مهم غير عاجل', urgent_not_important: 'عاجل غير مهم', not_urgent_not_important: 'غير عاجل وغير مهم',
-<<<<<<< HEAD
-=======
     todo_list: 'قائمة المهام', todo_list_sub: 'قائمة سريعة مع زر ✓ لشطب المنجز', todo_sub: 'اكتب مهامك واشطبها بضغطة زر ✓',
     all_tasks: 'الكل', home_todo_placeholder: 'أضف مهمة سريعة...',
     custom_time: 'مخصص', custom_time_title: 'وقت مخصص', custom_time_sub: 'اختر المدة التي تناسبك (1-180 دقيقة)', cancel: 'إلغاء',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     morning: 'صباحي', evening: 'مسائي', add: 'إضافة', journal_prompt: 'كيف كان يومك؟ ما الذي تريد تدوينه؟',
     goals_sub: 'هدف كبير يتحقق بخطوات صغيرة', add_new_goal: 'إضافة هدف جديد', weekly_review_sub: 'خذ 5 دقائق كل أسبوع لتقييم مسارك',
     save_review: 'حفظ المراجعة', reading_sub: 'تابع كتب تطوير الذات اللي تقرأها', add_book: 'إضافة كتاب',
@@ -1405,11 +1335,7 @@ const I18N_DICT = {
     level: 'Level', streak_days: 'Streak Days', checkin_btn: 'Log Today Attendance', tip_of_day: 'Tip of the Day',
     read_more: 'Read More', mood_indicator: 'Daily Mood', breathing_exercise: 'Breathing Exercise', water_tracking: 'Water Tracker',
     weekly_progress: 'Your Progress This Week', from_habit_board: 'From habit board in tools tab', progress_achievements: 'Progress & Achievements',
-<<<<<<< HEAD
-    stats_badges_one_place: 'Your stats and badges in one place', ad_placeholder: 'Advertisement space', tools: 'Tools',
-=======
     stats_badges_one_place: 'Your stats and badges in one place', tools: 'Tools',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     tools_sub: 'A toolkit to help you day by day', daily_inspiration: 'Daily Inspiration', tip_of_day_sub: 'An inspiring daily tip card',
     daily_affirmations: 'Daily Affirmations', daily_affirmations_sub: 'Positive phrases to boost your confidence', micro_challenge: 'Micro Challenge',
     micro_challenge_sub: 'A simple step you can do right now', self_awareness: 'Self-Awareness', mood_indicator_sub: 'How are you feeling right now?',
@@ -1445,20 +1371,14 @@ const I18N_DICT = {
     new_question: 'New Question', local_data_only: 'Data is safely stored locally on your device.', gratitude_sub: 'Write 3 things you are grateful for today',
     streak: 'Streak:', day: 'day', challenge_sub: 'Click the button to get a micro challenge now', get_challenge_btn: 'Get a Challenge',
     your_challenge_now: 'Your Challenge Now', wheel_sub: 'Rate each area from 1 to 10 to see the full picture', save_eval: 'Save Evaluation',
-<<<<<<< HEAD
-=======
     wheel_avg: 'Overall average', wheel_high: 'Highest area', wheel_low: 'Lowest area',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     pomo_sub: 'Focused work sessions with short breaks', minute: 'min', focus: 'Focus', reset: 'Reset',
     pomo_sound_note: 'A soft sound and vibration will trigger when the focus session ends.', water_sub: 'Click a cup to update your daily water intake',
     today_cups: 'Today\'s Cups', habit_board_sub_long: 'Choose up to 5 habits to track weekly (Click day to log)', matrix_sub: 'Type a task, then pick its quadrant',
     urgent_important: 'Urgent & Important', important_not_urgent: 'Important Not Urgent', urgent_not_important: 'Urgent Not Important', not_urgent_not_important: 'Not Urgent & Lazy',
-<<<<<<< HEAD
-=======
     todo_list: 'To-Do List', todo_list_sub: 'Quick list with ✓ button to cross off done', todo_sub: 'Write your tasks and cross them off with a tap',
     all_tasks: 'All', home_todo_placeholder: 'Add a quick task...',
     custom_time: 'Custom', custom_time_title: 'Custom Time', custom_time_sub: 'Choose the duration that suits you (1-180 minutes)', cancel: 'Cancel',
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     morning: 'Morning', evening: 'Evening', add: 'Add', journal_prompt: 'How was your day? What\'s on your mind?',
     goals_sub: 'A big goal is achieved through tiny milestones', add_new_goal: 'Add New Goal', weekly_review_sub: 'Take 5 minutes every week to evaluate your path',
     save_review: 'Save Review', reading_sub: 'Track the self-development books you read', add_book: 'Add Book',
@@ -1503,29 +1423,6 @@ function dayLabel(offset){
 function dateKeyOffset(offset){ const d=new Date(); d.setDate(d.getDate()-offset); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function ic(name, cls){ return `<svg class="icon ${cls||''}" viewBox="0 0 24 24"><use href="#i-${name}"></use></svg>`; }
 
-<<<<<<< HEAD
-/* ===== Content Databases in both Arabic and English ===== */
-const AR_DAILY_TIPS = ['اختر عادة واحدة فقط هذا الأسبوع، واجعلها سهلة لدرجة يصعب تركها.','ابدأ يومك بسؤال: ما الشيء الواحد الذي يجعل بقية اليوم أخف؟','بدل أن تضع قائمة طويلة، اختر خطوة واحدة وامنحها وقتًا واضحًا.','رتّب مكانًا صغيرًا حولك؛ أحيانًا الوضوح يبدأ من مساحة بسيطة.','الاستمرار أهم من المثالية.','لا تحاول تغيير كل شيء اليوم؛ غيّر شيئًا صغيرًا وكرره بهدوء.','اربط عادتك الجديدة بعادة تسويها أصلًا، فتصير أسهل بالتذكر.','اجعل العادة الجيدة قريبة منك، والعادة السيئة بعيدة وصعبة الوصول.','لا تقارن يومك بيوم غيرك، قارنه بيومك أمس فقط.','خصّص أول 10 دقائق من يومك لأهم شيء عندك، قبل ما تفتح هاتفك.','التعب من التفكير الزائد أكثر أحيانًا من التعب من العمل نفسه.','قِيمة الوقت تُقاس بما تعطيه انتباهك، لا بعدد الساعات.','اسأل نفسك: هل هذا القرار يقربني من الشخص اللي أبيه أكون؟','الراحة جزء من الإنتاجية، مو عكسها.','ابدأ بالأصعب وأنت بأعلى طاقتك بالنهار.','التغيير الحقيقي يصير بتكرار بسيط يومي، مو بقرار كبير مرة وحدة.','اكتب أهدافك بخط يدك، فهذا يرسّخها بذهنك أكثر.','خذ نفسًا عميقًا قبل ما ترد على أي موقف يضايقك.','كل مهارة تتعلمها اليوم استثمار بنسختك بعد 5 سنين.','لا تنتظر التحفيز عشان تبدأ； ابدأ وهو بييجي بعدها.'];
-const EN_DAILY_TIPS = ['Choose only one habit this week, and make it too easy to fail.','Start your day asking: What single thing will make the rest of the day lighter?','Instead of a long to-do list, pick one step and give it a clear time.','Declutter a small space around you; clarity often begins with your environment.','Consistency is always more important than perfection.','Do not try to change everything today; shift one small thing and repeat it quietly.','Anchor your new habit to an existing one so it becomes natural to remember.','Make good habits obvious and close, and bad habits difficult and out of reach.','Do not compare your timeline to others; compare yourself only to who you were yesterday.','Dedicate the first 10 minutes of your day to your top priority before checking your phone.','Overthinking causes more exhaustion than the actual work itself.','The value of time is measured by your attention, not just by the clock.','Ask yourself: Does this choice bring me closer to the person I wish to become?','Rest is a vital component of productivity, not its opposite.','Do the hardest task first when your cognitive energy is at its peak.','Real change happens through tiny daily repetitions, not a single massive decision.','Write your goals by hand to encode them deeper into your subconscious mind.','Take a single deep breath before reacting to any situation that irritates you.','Every skill you acquire today is an investment in your future self 5 years from now.','Do not wait for motivation to strike; take action first, and motivation will follow.'];
-
-const AR_AFFIRMATIONS = ['أنا قادر على النمو خطوة بخطوة.','أثق بقدرتي على مواجهة اليوم بهدوء.','أستحق وقتًا للراحة والتوازن.','أختار التركيز على ما أستطيع التحكم به.','كل يوم أصبح نسخة أفضل من نفسي.','أنا لست بحاجة للكمال； أنا بحاجة للاستمرار.','قيمتي لا تتحدد بإنجازاتي فقط.','أسمح لنفسي بالتعلم من أخطائي دون قسوة.','أملك القوة لتغيير عاداتي الصغيرة.','أنا ممتن لما لدي الآن، ومتحمس لما هو قادم.','أستطيع البدء من جديد في أي لحظة.','هدوئي الداخلي أهم من موافقة الآخرين.','أنا أستحق أن أعتني بنفسي اليوم.','خطواتي الصغيرة تتراكم لتصنع تغييرًا كبيرًا.','أثق برحلتي حتى لو كانت بطيئة.'];
-const EN_AFFIRMATIONS = ['I am fully capable of growing step by step.','I trust my ability to navigate this day with calmness.','I deeply deserve time for recovery and inner balance.','I choose to channel my energy strictly into what I can control.','Every single day, I am becoming an enhanced version of myself.','I do not need perfection; I only need consistency.','My self-worth is never defined solely by my achievements.','I give myself full permission to learn from mistakes without cruelty.','I hold the exact power required to transform my micro-habits.','I am incredibly grateful for what I have now, and ready for what is next.','I possess the strength to hit restart at any given moment.','My internal peace matters significantly more than external approval.','I am absolutely worthy of taking profound care of myself today.','My microscopic choices accumulate into monumental shifts.','I trust my unique journey, regardless of its speed.'];
-
-const MOODS_DATA = {
-  ar: [
-    {id:'calm',label:'هادئ',icon:'leaf',advice:'حافظ على هدوئك بخطوة صغيرة واضحة، ولا تملأ يومك بمهام كثيرة.'},
-    {id:'busy',label:'مشغول',icon:'stopwatch',advice:'اختر أولوية واحدة الآن، وأجّل ما لا يحتاج قرارًا فوريًا.'},
-    {id:'unsure',label:'متردد',icon:'question',advice:'اكتب الخيارات على ورقة، ثم اختر الخطوة الأقل ضغطًا كبداية.'},
-    {id:'tired',label:'مرهق',icon:'cloud',advice:'خفف المتطلبات اليوم، وخذ 6 أنفاس بطيئة قبل البدء.'},
-    {id:'excited',label:'متحمس',icon:'zap',advice:'استثمر حماسك في عادة بسيطة قابلة للاستمرار لا في قائمة طويلة.'}
-  ],
-  en: [
-    {id:'calm',label:'Calm',icon:'leaf',advice:'Keep your peace with one clear step, do not overload your agenda.'},
-    {id:'busy',label:'Busy',icon:'stopwatch',advice:'Select a single priority right now, and defer non-urgent choices.'},
-    {id:'unsure',label:'Unsure',icon:'question',advice:'Write options down, then pick the least demanding task to start.'},
-    {id:'tired',label:'Tired',icon:'cloud',advice:'Lighten today requirements, take 6 deep slow conscious breaths.'},
-    {id:'excited',label:'Excited',icon:'zap',advice:'Channel your high energy into a small sustainable habit loop.'}
-=======
 /* ===== Content Databases in both Arabic and English (موسّعة v1.4 - مئات العبارات) ===== */
 const AR_DAILY_TIPS = (window.AFAQ_CONTENT && AFAQ_CONTENT.AR_DAILY_TIPS) || ['اختر عادة واحدة فقط هذا الأسبوع، واجعلها سهلة لدرجة يصعب تركها.'];
 const EN_DAILY_TIPS = (window.AFAQ_CONTENT && AFAQ_CONTENT.EN_DAILY_TIPS) || ['Choose only one habit this week, and make it too easy to fail.'];
@@ -1547,20 +1444,10 @@ const MOODS_DATA = (window.AFAQ_CONTENT && AFAQ_CONTENT.MOODS_DATA) || {
     {id:'unsure',label:'Unsure',icon:'question',advice:['Write options down.']},
     {id:'tired',label:'Tired',icon:'cloud',advice:['Lighten today requirements.']},
     {id:'excited',label:'Excited',icon:'zap',advice:['Channel your high energy into a small habit.']}
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   ]
 };
 
 const REFLECTIONS_DATA = {
-<<<<<<< HEAD
-  ar: ['ما الشيء الذي أريد تبسيطه اليوم؟','ما العادة التي أريد بناءها بهدوء؟','ما القرار الذي يحتاج ترتيبًا لا استعجالًا؟','ما الشيء الذي يستنزف طاقتي أكثر مما يستحق؟','ما الخطوة الصغيرة الممكنة الآن؟','ما الشيء الذي أستطيع التخلي عنه هذا الأسبوع؟','ما الأمر الذي لو نظمته سيجعل يومي أخف؟','متى شعرت بالفخر تجاه نفسي هذا الأسبوع؟'],
-  en: ['What is the one thing I want to simplify today?','Which habit do I want to build gracefully?','What decision needs careful planning rather than rush?','What is currently draining my energy more than it deserves?','What microscopic step can I actively execute right now?','What burden can I consciously drop or delegate this week?','What structure, if organized, would make my day lighter?','When did I feel genuinely proud of myself this week?']
-};
-
-const CHALLENGES_DATA = {
-  ar: ['اكتب 3 أولويات فقط لليوم.','خذ دقيقة تنفس بطيء.','رتب مكتبك أو هاتفك لمدة 5 دقائق.','اشرب كوب ماء وخذ استراحة قصيرة.','اكتب شيئًا واحدًا تشعر بالامتنان له.','ابتعد عن الهاتف 10 دقائق.'],
-  en: ['Write down exactly 3 priorities for today.','Indulge in one minute of slow deep breathing.','De-clutter your desk or phone screen for 5 minutes.','Drink a cool glass of water and take a brief break.','Write down exactly one single thing you are grateful for.','Stay completely away from your digital device for 10 minutes.']
-=======
   ar: (window.AFAQ_CONTENT && AFAQ_CONTENT.AR_REFLECTIONS) || ['ما الشيء الذي أريد تبسيطه اليوم؟'],
   en: (window.AFAQ_CONTENT && AFAQ_CONTENT.EN_REFLECTIONS) || ['What is the one thing I want to simplify today?']
 };
@@ -1568,7 +1455,6 @@ const CHALLENGES_DATA = {
 const CHALLENGES_DATA = {
   ar: (window.AFAQ_CONTENT && AFAQ_CONTENT.AR_CHALLENGES) || ['اكتب 3 أولويات فقط لليوم.'],
   en: (window.AFAQ_CONTENT && AFAQ_CONTENT.EN_CHALLENGES) || ['Write down exactly 3 priorities for today.']
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 };
 
 const HABITS_DATA = {
@@ -1595,8 +1481,6 @@ const WHEEL_AREAS_DATA = {
   ]
 };
 
-<<<<<<< HEAD
-=======
 /* ===== v1.4: تفسيرات ونصائح عجلة الحياة حسب كل درجة =====
    لكل مجال: 3 مستويات (منخفض 1-3، متوسط 4-6، عالي 7-10) وفي كل مستوى عدة تفسيرات ونصائح */
 const WHEEL_INTERPRETATIONS = {
@@ -2214,7 +2098,6 @@ const WHEEL_INTERPRETATIONS = {
   }
 };
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 const WEEKLY_PROMPTS_DATA = {
   ar: ['ما أهم شيء تحقق هذا الأسبوع؟','ما العادة التي احتاجت اهتمامًا أكثر؟','ما الذي استنزف وقتك؟','ما الشيء الذي ستحسّنه؟'],
   en: ['What was your biggest win this week?','Which habit required more focus?','What wasted your precious time?','What will you upgrade next week?']
@@ -2235,13 +2118,8 @@ const DEFAULT_ROUTINE_EN = {
 };
 
 const SCREEN_TITLES = {
-<<<<<<< HEAD
-  ar: {home:'آفاق', tools:'الأدوات', settings:'الإعدادات', 'daily-tip':'نصيحة اليوم', affirmations:'التأكيدات اليومية', mood:'مؤشر اليوم', breathing:'تمرين التنفس', reflection:'سؤال للتأمل', gratitude:'دفتر الامتنان', challenge:'تحدي صغير', wheel:'عجلة الحياة', pomodoro:'مؤقت التركيز', water:'متتبع الماء', habit:'لوحة العادات', matrix:'مصفوفة الأولويات', routine:'روتين يومي', journal:'المفكرة اليومية', goals:'أهدافي', weekly:'المراجعة الأسبوعية', reading:'قائمة القراءة', stats:'إحصائياتك', achievements:'إنجازاتك', onboarding:'تهيئة تجربتك', 'habit-builder':'بناء عادة مخصصة', 'life-areas':'مجالات الحياة', 'tips-library':'مكتبة النصائح', programs:'برامج 14 يوم'},
-  en: {home:'Afaq Home', tools:'Growth Tools', settings:'Settings Panel', 'daily-tip':'Daily Insight', affirmations:'Affirmations', mood:'Mood Indicator', breathing:'Breathing Zen', reflection:'Self Reflection', gratitude:'Gratitude Ledger', challenge:'Micro Challenge', wheel:'Wheel of Life', pomodoro:'Focus Matrix', water:'Hydration Tracker', habit:'Habit Board', matrix:'Eisenhower Matrix', routine:'Daily Routines', journal:'Personal Diary', goals:'Strategic Goals', weekly:'Weekly Audit', reading:'Reading Archive', stats:'Analytics Dashboard', achievements:'Milestones', onboarding:'Onboarding Setup', 'habit-builder':'Habit Loop Architect', 'life-areas':'Life Spheres', 'tips-library':'Knowledge Vault', programs:'14-Day Micro-Courses'}
-=======
   ar: {home:'آفاق', tools:'الأدوات', settings:'الإعدادات', 'daily-tip':'نصيحة اليوم', affirmations:'التأكيدات اليومية', mood:'مؤشر اليوم', breathing:'تمرين التنفس', reflection:'سؤال للتأمل', gratitude:'دفتر الامتنان', challenge:'تحدي صغير', wheel:'عجلة الحياة', pomodoro:'مؤقت التركيز', water:'متتبع الماء', habit:'لوحة العادات', matrix:'مصفوفة الأولويات', todos:'قائمة المهام', routine:'روتين يومي', journal:'المفكرة اليومية', goals:'أهدافي', weekly:'المراجعة الأسبوعية', reading:'قائمة القراءة', stats:'إحصائياتك', achievements:'إنجازاتك', onboarding:'تهيئة تجربتك', 'habit-builder':'بناء عادة مخصصة', 'life-areas':'مجالات الحياة', 'tips-library':'مكتبة النصائح', programs:'برامج 14 يوم'},
   en: {home:'Afaq Home', tools:'Growth Tools', settings:'Settings Panel', 'daily-tip':'Daily Insight', affirmations:'Affirmations', mood:'Mood Indicator', breathing:'Breathing Zen', reflection:'Self Reflection', gratitude:'Gratitude Ledger', challenge:'Micro Challenge', wheel:'Wheel of Life', pomodoro:'Focus Matrix', water:'Hydration Tracker', habit:'Habit Board', matrix:'Eisenhower Matrix', todos:'To-Do List', routine:'Daily Routines', journal:'Personal Diary', goals:'Strategic Goals', weekly:'Weekly Audit', reading:'Reading Archive', stats:'Analytics Dashboard', achievements:'Milestones', onboarding:'Onboarding Setup', 'habit-builder':'Habit Loop Architect', 'life-areas':'Life Spheres', 'tips-library':'Knowledge Vault', programs:'14-Day Micro-Courses'}
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 };
 
 /* ===== Navigation Core Engine ===== */
@@ -2270,11 +2148,7 @@ function go(name){
     'daily-tip':renderDailyTipEntry, affirmations:renderAffirmations, mood:renderMood, 
     reflection:renderReflection, gratitude:renderGratitude, wheel:renderWheel, 
     pomodoro:renderPomodoro, water:renderWater, habit:renderHabitScreen, 
-<<<<<<< HEAD
-    matrix:renderMatrix, routine:renderRoutine, journal:renderJournal, 
-=======
     matrix:renderMatrix, todos:renderTodos, routine:renderRoutine, journal:renderJournal, 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     goals:renderGoals, weekly:renderWeekly, reading:renderReading, 
     stats:renderStats, achievements:renderAchievements, onboarding:renderOnboarding, 
     'habit-builder':renderHabitBuilder, 'life-areas':renderLifeAreas, 
@@ -2303,13 +2177,10 @@ function toggleLanguage(){
   const nextLang = current === 'ar' ? 'en' : 'ar';
   setData(K.LANG, nextLang);
   
-<<<<<<< HEAD
-=======
   if (window.AfaqAndroid && typeof window.AfaqAndroid.updateLanguage === 'function') {
     window.AfaqAndroid.updateLanguage(nextLang);
   }
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   // تحديث اتجاهات ومواصفات الصفحة الأساسية
   document.documentElement.lang = nextLang;
   document.documentElement.dir = nextLang === 'ar' ? 'rtl' : 'ltr';
@@ -2333,10 +2204,7 @@ function toggleLanguage(){
   else if(currentActiveScreen === 'water') renderWater();
   else if(currentActiveScreen === 'habit') renderHabitScreen();
   else if(currentActiveScreen === 'matrix') renderMatrix();
-<<<<<<< HEAD
-=======
   else if(currentActiveScreen === 'todos') renderTodos();
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   else if(currentActiveScreen === 'routine') renderRoutine();
   else if(currentActiveScreen === 'journal') renderJournal();
   else if(currentActiveScreen === 'goals') renderGoals();
@@ -2548,8 +2416,6 @@ function renderHome(){
   const progText = habits.length ? `${done}/${total} ` + I18N_DICT[lang]['achievements_count'] : I18N_DICT[lang]['no_habits'];
   document.getElementById('home-progress-text').textContent = progText;
   document.getElementById('home-progress-fill').style.width = total>0 ? (done/total*100)+'%' : '0%';
-<<<<<<< HEAD
-=======
   
   // v1.4: اعرض قائمة المهام السريعة في الرئيسية
   renderHomeTodos();
@@ -2600,7 +2466,6 @@ function addHomeTodo(){
   inp.value = '';
   renderHomeTodos();
   reward(2);
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 }
 
 /* ===== Daily Tip Module ===== */
@@ -2675,13 +2540,9 @@ function selectMood(id){
     if(el) el.classList.toggle('selected', m.id===id);
   });
   const mood = pool.find(m=>m.id===id);
-<<<<<<< HEAD
-  document.getElementById('moodAdviceText').textContent = mood.advice;
-=======
   // اختر نصيحة عشوائية من مصفوفة النصائح الموسّعة
   const advicePool = Array.isArray(mood.advice) ? mood.advice : [mood.advice];
   document.getElementById('moodAdviceText').textContent = advicePool[Math.floor(Math.random()*advicePool.length)];
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   document.getElementById('moodAdviceCard').style.display='block';
   
   const hist = getData(K.MOOD_HISTORY, {});
@@ -2823,20 +2684,13 @@ function rollChallenge(){
   reward(5);
 }
 
-<<<<<<< HEAD
-/* ===== Wheel of Life Core Engine (Canvas) ===== */
-=======
 /* ===== Wheel of Life Core Engine (Canvas) - v1.4 موسّعة ===== */
 const AFAQ_WHEEL_HISTORY_KEY = P + 'wheel_history_v14';
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 function getWheelValues(){
   const defaults = {}; WHEEL_AREAS_DATA.ar.forEach(a => defaults[a.id] = 5);
   return getData(K.WHEEL, defaults);
 }
-<<<<<<< HEAD
-=======
 function getWheelHistory(){ return getData(AFAQ_WHEEL_HISTORY_KEY, []); }
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 function renderWheel(){
   const lang = currentLang();
   const pool = WHEEL_AREAS_DATA[lang];
@@ -2854,12 +2708,6 @@ function renderWheel(){
   document.getElementById('wheelSliders').innerHTML = html;
   
   const savedDate = getData(K.WHEEL_DATE, '');
-<<<<<<< HEAD
-  document.getElementById('wheelSavedNote').textContent = savedDate ? (lang==='ar'?'آخر حفظ للمصفوفة بتاريخ: ':'Last saved on: ') + savedDate : '';
-  
-  setTimeout(() => { drawRadar(currentValues); }, 50);
-}
-=======
   document.getElementById('wheelSavedNote').textContent = savedDate ? (lang==='ar'?'آخر حفظ للتقييم بتاريخ: ':'Last saved on: ') + savedDate : '';
   
   // إظهار الملخص السريع
@@ -2895,21 +2743,15 @@ function updateWheelSummary(values){
     document.getElementById('wheelLowScore').textContent = low;
   }
 }
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 function adjustWheelSlider(id, val){
   document.getElementById(`lbl-${id}`).textContent = `${val}/10`;
   const currentValues = getWheelValues();
   currentValues[id] = parseInt(val);
   drawRadar(currentValues);
-<<<<<<< HEAD
-}
-function saveWheel(){
-=======
   updateWheelSummary(currentValues);
 }
 function saveWheel(){
   const lang = currentLang();
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   const currentValues = {};
   WHEEL_AREAS_DATA.ar.forEach(area => {
     const sld = document.querySelector(`.slider-row input[oninput*="'${area.id}'"]`);
@@ -2917,11 +2759,6 @@ function saveWheel(){
   });
   setData(K.WHEEL, currentValues);
   setData(K.WHEEL_DATE, todayKey());
-<<<<<<< HEAD
-  reward(15);
-  showToast(currentLang()==='ar'?'تم حفظ تقييم العجلة بنجاح (+15)':'Wheel evaluation successfully saved (+15)');
-  renderWheel();
-=======
   
   // أضف للتاريخ
   const history = getWheelHistory();
@@ -3107,7 +2944,6 @@ function renderWheelHistory(){
   
   wrap.style.display = 'block';
   wrap.innerHTML = html;
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 }
 function drawRadar(values){
   const canvas = document.getElementById('radarCanvas');
@@ -3234,11 +3070,8 @@ function resetPomo(){
 function renderPomodoro(){ resetPomo(); updatePomoUI(); }
 
 /* ===== Water Hydration Module ===== */
-<<<<<<< HEAD
-=======
 // v1.8: علم لمنع المزامنة الدائرية
 let afaqWaterSyncing = false;
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 function renderWater(){
   const currentWater = getData(K.WATER, {date: todayKey(), cups: 0});
   if(currentWater.date !== todayKey()){ currentWater.date = todayKey(); currentWater.cups = 0; setData(K.WATER, currentWater); }
@@ -3250,10 +3083,6 @@ function renderWater(){
     html += `<div class="water-cup ${isFilled}" onclick="triggerWaterCup(${i})"><div class="fill"></div></div>`;
   }
   document.getElementById('waterGrid').innerHTML = html;
-<<<<<<< HEAD
-}
-function triggerWaterCup(index){
-=======
   // v1.4: أظهر بانر الودجة
   afaqMaybeShowWidgetHint('water');
   // v1.8: زامن الودجة (للأمام فقط - من التطبيق للودجة)
@@ -3261,17 +3090,13 @@ function triggerWaterCup(index){
 }
 function triggerWaterCup(index){
   afaqWaterSyncing = true; // منع المزامنة العكسية أثناء تفاعل المستخدم
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   const currentWater = getData(K.WATER, {date: todayKey(), cups: 0});
   if(index <= currentWater.cups){ currentWater.cups = index - 1; }
   else { currentWater.cups = index; reward(2); }
   setData(K.WATER, currentWater);
   renderWater();
-<<<<<<< HEAD
-=======
   afaqSyncWaterToWidget(); // أرسل للودجة فورًا
   setTimeout(()=>{ afaqWaterSyncing = false; }, 500);
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 }
 
 /* ===== Habit Board System ===== */
@@ -3840,14 +3665,6 @@ const AFAQ_DAILY_KEYS = { VISITS:P+'daily_visits_v2', VISIT_XP:P+'daily_visit_xp
 const AFAQ_LIBRARY = {
   ar: {
     books: [
-<<<<<<< HEAD
-      {title:'العقل الباطن', author:'سلامة موسى', language:'العربية', cat:'علم النفس وتطوير الذات', source:'صفحات / هنداوي', url:'https://www.safahat.org/books/82064868/1/', embedUrl:'https://www.safahat.org/books/82064868/1/', desc:'كتاب عربي مبسط عن فهم النفس والعقل الباطن وكيف تؤثر العادات والخواطر في السلوك.'},
-      {title:'طبائع الاستبداد ومصارع الاستعباد', author:'عبد الرحمن الكواكبي', language:'العربية', cat:'الوعي والحرية وبناء الشخصية', source:'صفحات / هنداوي', url:'https://www.safahat.org/books/30272530/1/', embedUrl:'https://www.safahat.org/books/30272530/1/', desc:'كتاب كلاسيكي عربي في الوعي، الحرية، مقاومة الخضوع، وبناء عقلية مسؤولة.'},
-      {title:'أدب الدنيا والدين', author:'أبو الحسن الماوردي', language:'العربية', cat:'الأخلاق وإدارة الحياة', source:'Internet Archive', url:'https://archive.org/details/Adaba_aldiy_Waldunya', embedUrl:'https://archive.org/embed/Adaba_aldiy_Waldunya', desc:'كتاب تراثي مهم في الأخلاق، آداب النفس، العلم، وصلاح الحياة.'},
-      {title:'هكذا خُلقت', author:'محمد حسين هيكل', language:'العربية', cat:'الرواية والوعي الاجتماعي', source:'صفحات / هنداوي', url:'https://www.safahat.org/books/30272028/1/', embedUrl:'https://www.safahat.org/books/30272028/1/', desc:'رواية عربية تساعد القارئ على التأمل في السلوك، الاختيارات، والعلاقات الإنسانية.'},
-      {title:'جبران خليل جبران', author:'ميخائيل نعيمة', language:'العربية', cat:'السيرة والإلهام', source:'Arabic Collections Online', url:'https://aco.dlib.nyu.edu/ark:/48907/f3sq8x0p', embedUrl:'https://aco.dlib.nyu.edu/ark:/48907/f3sq8x0p', desc:'سيرة أدبية ملهمة عن جبران وأثر الفكر والكتابة في صناعة الإنسان.'},
-      {title:'تهذيب الأخلاق', author:'ابن مسكويه', language:'العربية', cat:'الأخلاق وضبط النفس', source:'Internet Archive', url:'https://archive.org/details/malsamahe_yahoo_201308', embedUrl:'https://archive.org/embed/malsamahe_yahoo_201308', desc:'أول كتاب عربي يتناول علم الأخلاق بمنظور فلسفي عميق، ويؤسس لفكرة تهذيب النفس وضبطها.'},
-=======
       // --- كتب عربية من هنداوي / صفحات (روابط موثوقة) ---
       {title:'العقل الباطن', author:'سلامة موسى', language:'العربية', cat:'علم النفس وتطوير الذات', source:'صفحات / هنداوي', url:'https://www.safahat.org/books/82064868/1/', embedUrl:'https://www.safahat.org/books/82064868/1/', desc:'كتاب عربي مبسط عن فهم النفس والعقل الباطن وكيف تؤثر العادات والخواطر في السلوك.'},
       {title:'طبائع الاستبداد ومصارع الاستعباد', author:'عبد الرحمن الكواكبي', language:'العربية', cat:'الوعي والحرية وبناء الشخصية', source:'صفحات / هنداوي', url:'https://www.safahat.org/books/30272530/1/', embedUrl:'https://www.safahat.org/books/30272530/1/', desc:'كتاب كلاسيكي عربي في الوعي، الحرية، مقاومة الخضوع، وبناء عقلية مسؤولة.'},
@@ -3864,34 +3681,17 @@ const AFAQ_LIBRARY = {
       {title:'جبران خليل جبران', author:'ميخائيل نعيمة', language:'العربية', cat:'السيرة والإلهام', source:'Arabic Collections Online', url:'https://aco.dlib.nyu.edu/ark:/48907/f3sq8x0p', embedUrl:'https://aco.dlib.nyu.edu/ark:/48907/f3sq8x0p', desc:'سيرة أدبية ملهمة عن جبران وأثر الفكر والكتابة في صناعة الإنسان.'},
       // --- بوابات المكتبات الرقمية العربية ---
       {title:'مكتبة الهنداوي', author:'Hindawi Foundation', language:'العربية', cat:'مكتبة رقمية عربية', source:'Hindawi', url:'https://www.hindawi.org/books/', embedUrl:'https://www.hindawi.org/books/', desc:'مكتبة هنداوي للكتب العربية مجانية الوصول، تضم آلاف الكتب التراثية والحديثة.'},
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
       {title:'مجموعة كتب عربية عامة', author:'Arabic Collections Online', language:'العربية', cat:'مكتبة عربية عامة', source:'ACO', url:'https://aco.dlib.nyu.edu/', embedUrl:'https://aco.dlib.nyu.edu/', desc:'بوابة لمكتبة عربية رقمية عامة تضم كتبًا عربية من الملكية العامة.'}
     ],
     audio: [
       {title:'طبائع الاستبداد ومصارع الاستعباد', author:'عبد الرحمن الكواكبي', language:'العربية', cat:'كتاب صوتي عربي', source:'LibriVox / Internet Archive', url:'https://archive.org/details/tabai_al-istibdad_wa-masari_al-istibad_1903_librivox', embedUrl:'https://archive.org/embed/tabai_al-istibdad_wa-masari_al-istibad_1903_librivox', desc:'تسجيل عربي كامل من LibriVox لكتاب طبائع الاستبداد ومصارع الاستعباد.'},
       {title:'أدب الدنيا والدين', author:'أبو الحسن الماوردي', language:'العربية', cat:'كتاب صوتي عربي', source:'LibriVox / Internet Archive', url:'https://archive.org/details/kitab_adab_dunya_1107_librivox', embedUrl:'https://archive.org/embed/kitab_adab_dunya_1107_librivox', desc:'تسجيل عربي كامل لكتاب أدب الدنيا والدين، مناسب للأخلاق وإدارة الحياة.'},
-<<<<<<< HEAD
-      {title:'تصفح كتب صوتية عربية عامة', author:'LibriVox', language:'العربية', cat:'مكتبة صوتية عامة', source:'LibriVox', url:'https://librivox.org/search?language=Arabic&action=Search', embedUrl:'https://librivox.org/search?language=Arabic&action=Search', desc:'صفحة بحث الكتب الصوتية العربية في LibriVox لاستكشاف تسجيلات عربية مجانية.'}
-=======
       {title:'تصفح كتب صوتية عربية عامة', author:'LibriVox', language:'العربية', cat:'مكتبة صوتية عامة', source:'LibriVox', url:'https://librivox.org/search?language=Arabic&action=Search', embedUrl:'https://librivox.org/search?language=Arabic&action=Search', desc:'صفحة بحث الكتب الصوتية العربية في LibriVox لاستكشاف تسجيلات عربية مجانية.'},
       {title:'مكتبة السمع العربي (Audible Arabic)', author:'LibriVox Arabic', language:'العربية', cat:'مكتبة صوتية شاملة', source:'LibriVox', url:'https://librivox.org/', embedUrl:'https://librivox.org/', desc:'بوابة LibriVox الرئيسية، أكبر مكتبة صوتية مجانية في العالم، بها قسم عربي.'}
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     ]
   },
   en: {
     books: [
-<<<<<<< HEAD
-      {title:'As a Man Thinketh', author:'James Allen', language:'English', cat:'Self-Development Classic', source:'Internet Archive', url:'https://archive.org/details/asmanthinketh00alleiala', embedUrl:'https://archive.org/embed/asmanthinketh00alleiala', desc:'A foundational 1902 self-help classic on how thoughts shape character and life outcomes.'},
-      {title:'Acres of Diamonds', author:'Russell Conwell', language:'English', cat:'Motivation & Opportunity', source:'Internet Archive', url:'https://archive.org/details/acresdiamonds00shacgoog', embedUrl:'https://archive.org/embed/acresdiamonds00shacgoog', desc:'A famous inspirational lecture on finding opportunity and success in your own life, right where you are.'},
-      {title:'Self-Reliance and Other Essays', author:'Ralph Waldo Emerson', language:'English', cat:'Character & Independence', source:'Internet Archive', url:'https://archive.org/details/selfrelianceessay00emerrich', embedUrl:'https://archive.org/embed/selfrelianceessay00emerrich', desc:'Emerson\'s timeless essay on trusting yourself and building an independent, resilient character.'},
-      {title:'Meditations', author:'Marcus Aurelius', language:'English', cat:'Stoic Philosophy & Calm', source:'Internet Archive', url:'https://archive.org/details/meditationsofmar00marc', embedUrl:'https://archive.org/embed/meditationsofmar00marc', desc:'Personal reflections of a Roman emperor on discipline, patience, and inner peace — a stoic classic.'}
-    ],
-    audio: [
-      {title:'As a Man Thinketh (Audiobook)', author:'James Allen', language:'English', cat:'Self-Development Classic', source:'LibriVox / Internet Archive', url:'https://archive.org/details/asamanthinkethversion4_1502_librivox', embedUrl:'https://archive.org/embed/asamanthinkethversion4_1502_librivox', desc:'Full free LibriVox narration of As a Man Thinketh.'},
-      {title:'Acres of Diamonds (Audiobook)', author:'Russell Conwell', language:'English', cat:'Motivation & Opportunity', source:'LibriVox / Internet Archive', url:'https://archive.org/details/acres_of_diamonds_1008_librivox', embedUrl:'https://archive.org/embed/acres_of_diamonds_1008_librivox', desc:'Full free LibriVox narration of the classic Acres of Diamonds lecture.'},
-      {title:'Essays, First Series incl. Self-Reliance (Audiobook)', author:'Ralph Waldo Emerson', language:'English', cat:'Character & Independence', source:'LibriVox / Internet Archive', url:'https://archive.org/details/essaysfirstseries_1207_librivox', embedUrl:'https://archive.org/embed/essaysfirstseries_1207_librivox', desc:'Free LibriVox narration of Emerson\'s 12 essays, including Self-Reliance.'},
-      {title:'Meditations (Audiobook)', author:'Marcus Aurelius', language:'English', cat:'Stoic Philosophy & Calm', source:'LibriVox / Internet Archive', url:'https://archive.org/details/meditations_0708_librivox', embedUrl:'https://archive.org/embed/meditations_0708_librivox', desc:'Free LibriVox narration of Marcus Aurelius\'s Meditations.'}
-=======
       // --- Self-Development Classics (Project Gutenberg / Internet Archive) ---
       {title:'As a Man Thinketh', author:'James Allen', language:'English', cat:'Self-Development Classic', source:'Project Gutenberg', url:'https://www.gutenberg.org/ebooks/45075', embedUrl:'https://www.gutenberg.org/cache/epub/45075/pg45075-images.html', desc:'A foundational 1902 self-help classic on how thoughts shape character and life outcomes.'},
       {title:'Acres of Diamonds', author:'Russell Conwell', language:'English', cat:'Motivation & Opportunity', source:'Project Gutenberg', url:'https://www.gutenberg.org/ebooks/368', embedUrl:'https://www.gutenberg.org/cache/epub/368/pg368-images.html', desc:'A famous inspirational lecture on finding opportunity and success in your own life, right where you are.'},
@@ -3927,7 +3727,6 @@ const AFAQ_LIBRARY = {
       {title:'The Science of Getting Rich (Audiobook)', author:'Wallace D. Wattles', language:'English', cat:'Mindset & Abundance', source:'LibriVox', url:'https://librivox.org/the-science-of-getting-rich-by-wallace-d-wattles/', embedUrl:'https://archive.org/embed/science_of_getting_rich_1510_librivox', desc:'Free LibriVox narration of The Science of Getting Rich.'},
       {title:'How to Live on 24 Hours a Day (Audiobook)', author:'Arnold Bennett', language:'English', cat:'Time Management', source:'LibriVox', url:'https://librivox.org/how-to-live-on-24-hours-a-day-by-arnold-bennett/', embedUrl:'https://archive.org/embed/how_live_24_hours_1601_librivox', desc:'Free LibriVox narration of Bennett\'s time-management classic.'},
       {title:'LibriVox Audiobooks Home', author:'LibriVox', language:'English', cat:'Free Audio Library', source:'LibriVox', url:'https://librivox.org/', embedUrl:'https://librivox.org/', desc:'LibriVox — the largest free audiobook library in the world, all public-domain recordings.'}
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     ]
   }
 };
@@ -4003,13 +3802,8 @@ function renderAfaqDailyDashboard(){
   const cal=Array.from({length:30},(_,idx)=>{ const off=29-idx, key=dateKeyOffset(off), done=!!visits[key], today=off===0; return `<div class="daily-day ${done?'done':''} ${today?'today':''}" title="${key}">${done?'':new Date(key).getDate()}</div>`; }).join('');
   const unlocked=AFAQ_BADGES[lang].filter(b=>b.check(snap));
   const preview=AFAQ_BADGES[lang].slice(0,6).map(b=>`<div class="reward-mini ${b.check(snap)?'unlocked':''}">${ic(b.icon,'icon-sm')}<div class="r-title">${b.title}</div><div class="r-desc">${b.desc}</div></div>`).join('');
-<<<<<<< HEAD
-  const labels={ar:{daily:'لوحة حضورك اليومية',days:'أيام متتالية',longest:'أطول سلسلة',title:'لقبك الحالي',next:'الجائزة القادمة',tools:'أدواتك اليومية',focus:'مؤقت التركيز',water:'شرب الماء',breath:'تنفس وهدوء',library:'مكتبة آفاق العربية',focusSub:'جلسة تركيز قصيرة',waterSub:'تابع أكواب اليوم',breathSub:'دقيقة تعيد الاتزان',librarySub:'كتب وصوتيات عربية'},en:{daily:'Your daily check-in board',days:'day streak',longest:'Longest streak',title:'Current title',next:'Next reward',tools:'Your Daily Tools',focus:'Focus Timer',water:'Water',breath:'Breathing',library:'Arabic Afaq Library',focusSub:'Start a short focus session',waterSub:'Track today’s cups',breathSub:'One minute to reset',librarySub:'Arabic books and audio'}}[lang];
-  const html=`<div id="afaqHomeUpgrade"><div id="afaqDailyDashboard" class="daily-dashboard-card"><div class="daily-dashboard-head"><div class="daily-streak-orb"><div class="num">${snap.streak}</div><div class="txt">${labels.days}</div></div><div class="daily-dashboard-copy"><h3>${labels.daily}</h3><p>${afaqMotivation(lang,snap.streak)}</p><span class="daily-title-pill">${ic('medal','icon-sm')} ${labels.title}: ${title}</span></div></div><div class="daily-calendar">${cal}</div><div class="daily-progress-row"><span class="muted">${labels.longest}: ${snap.longest}</span><span class="muted">${unlocked.length}/${AFAQ_BADGES[lang].length}</span></div><div class="next-reward-box"><div class="daily-progress-row"><b style="font-size:13px">${labels.next}</b><span class="muted">${Math.round(next.pct)}%</span></div><p class="muted" style="margin:6px 0 8px">${next.label}</p><div class="progress-track"><div class="progress-fill" style="width:${next.pct}%"></div></div></div><div class="reward-preview-grid">${preview}</div></div><div class="section-heading">${labels.tools}</div><div id="afaqHomeTools" class="home-tool-grid"><div class="home-tool-card" onclick="go('pomodoro')"><div class="tool-bubble">${ic('stopwatch')}</div><div><h4>${labels.focus}</h4><p>${labels.focusSub}</p></div></div><div class="home-tool-card" onclick="go('water')"><div class="tool-bubble">${ic('droplet')}</div><div><h4>${labels.water}</h4><p>${labels.waterSub}</p></div></div><div class="home-tool-card" onclick="go('breathing')"><div class="tool-bubble">${ic('bubbles')}</div><div><h4>${labels.breath}</h4><p>${labels.breathSub}</p></div></div><div class="home-tool-card" onclick="go('library')"><div class="tool-bubble">${ic('book-open')}</div><div><h4>${labels.library}</h4><p>${labels.librarySub}</p></div></div></div></div>`;
-=======
   const labels={ar:{daily:'لوحة حضورك اليومية',days:'أيام متتالية',longest:'أطول سلسلة',title:'لقبك الحالي',next:'الجائزة القادمة',tools:'أدواتك اليومية',focus:'مؤقت التركيز',water:'شرب الماء',breath:'تنفس وهدوء',library:'مكتبة آفاق العربية',focusSub:'جلسة تركيز قصيرة',waterSub:'تابع أكواب اليوم',breathSub:'دقيقة تعيد الاتزان',librarySub:'كتب وصوتيات عربية',moreTools:'مزيد من الأدوات'},en:{daily:'Your daily check-in board',days:'day streak',longest:'Longest streak',title:'Current title',next:'Next reward',tools:'Your Daily Tools',focus:'Focus Timer',water:'Water',breath:'Breathing',library:'Arabic Afaq Library',focusSub:'Start a short focus session',waterSub:'Track today’s cups',breathSub:'One minute to reset',librarySub:'Arabic books and audio',moreTools:'More Tools'}}[lang];
   const html=`<div id="afaqHomeUpgrade"><div id="afaqDailyDashboard" class="daily-dashboard-card"><div class="daily-dashboard-head"><div class="daily-streak-orb"><div class="num">${snap.streak}</div><div class="txt">${labels.days}</div></div><div class="daily-dashboard-copy"><h3>${labels.daily}</h3><p>${afaqMotivation(lang,snap.streak)}</p><span class="daily-title-pill">${ic('medal','icon-sm')} ${labels.title}: ${title}</span></div></div><div class="daily-calendar">${cal}</div><div class="daily-progress-row"><span class="muted">${labels.longest}: ${snap.longest}</span><span class="muted">${unlocked.length}/${AFAQ_BADGES[lang].length}</span></div><div class="next-reward-box"><div class="daily-progress-row"><b style="font-size:13px">${labels.next}</b><span class="muted">${Math.round(next.pct)}%</span></div><p class="muted" style="margin:6px 0 8px">${next.label}</p><div class="progress-track"><div class="progress-fill" style="width:${next.pct}%"></div></div></div><div class="reward-preview-grid">${preview}</div></div><div class="section-heading">${labels.tools}</div><div id="afaqHomeTools" class="home-tool-grid"><div class="home-tool-card" onclick="go('pomodoro')"><div class="tool-bubble">${ic('stopwatch')}</div><div><h4>${labels.focus}</h4><p>${labels.focusSub}</p></div></div><div class="home-tool-card" onclick="go('water')"><div class="tool-bubble">${ic('droplet')}</div><div><h4>${labels.water}</h4><p>${labels.waterSub}</p></div></div><div class="home-tool-card" onclick="go('breathing')"><div class="tool-bubble">${ic('bubbles')}</div><div><h4>${labels.breath}</h4><p>${labels.breathSub}</p></div></div><div class="home-tool-card" onclick="go('library')"><div class="tool-bubble">${ic('book-open')}</div><div><h4>${labels.library}</h4><p>${labels.librarySub}</p></div></div></div><button class="more-tools-btn" onclick="goTab('tools')">${ic('grid4','icon-sm')} <span>${labels.moreTools}</span> <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>`;
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   const hero=document.querySelector('#screen-home .hero-panel'); if(!hero) return;
   const old=document.getElementById('afaqHomeUpgrade'); if(old) old.outerHTML=html; else hero.insertAdjacentHTML('afterend',html);
 }
@@ -4077,18 +3871,6 @@ function afaqBadgeState(){ const lang=currentLang(); const s=afaqStatsSnapshot()
 renderAchievements = function(){ const badges=afaqBadgeState(); document.getElementById('badgeGrid').innerHTML=badges.map(b=>`<div class="badge-card ${b.unlocked?'unlocked':''}"><div class="b-icon">${ic(b.icon,'icon-lg')}</div><div class="b-title">${b.title}</div><div class="b-desc">${b.desc}</div></div>`).join(''); };
 function afaqFocusAlert(title, body){
   try{ if(window.AfaqAndroid&&typeof window.AfaqAndroid.showNotification==='function') window.AfaqAndroid.showNotification(title,body); }catch(e){}
-<<<<<<< HEAD
-  try{ navigator.vibrate?.([300,120,300,120,500]); }catch(e){}
-  try{ const C=window.AudioContext||window.webkitAudioContext; if(C){ const ctx=window.afaqAudioCtx||new C(); window.afaqAudioCtx=ctx; if(ctx.state==='suspended')ctx.resume(); const now=ctx.currentTime+.03; [880,1175,988,784].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), st=now+i*.22; o.type='sine'; o.frequency.setValueAtTime(f,st); g.gain.setValueAtTime(.0001,st); g.gain.exponentialRampToValueAtTime(.22,st+.03); g.gain.exponentialRampToValueAtTime(.0001,st+.2); o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st+.23); }); }}catch(e){}
-}
-let afaqPomoBaseMinutes=25;
-setPomoDuration = function(mins, btn){ if(pomoState.active) return; afaqPomoBaseMinutes=mins; pomoState.minutes=mins; pomoState.seconds=0; pomoState.mode='focus'; document.querySelectorAll('#pomoDurationChips .btn-chip').forEach(b=>b.classList.remove('active')); btn?.classList.add('active'); updatePomoUI(); };
-updatePomoUI = function(){ const el=document.getElementById('pomoTime'); if(!el)return; el.textContent=`${String(pomoState.minutes).padStart(2,'0')}:${String(pomoState.seconds).padStart(2,'0')}`; const lang=currentLang(); const modeEl=document.getElementById('pomoMode'); if(modeEl)modeEl.textContent=pomoState.mode==='focus'?(lang==='ar'?'تركيز':'Focus Session'):(lang==='ar'?'استراحة':'Break'); const totalSec=(pomoState.mode==='focus'?afaqPomoBaseMinutes:5)*60; const currentSec=pomoState.minutes*60+pomoState.seconds; document.getElementById('pomoRing')?.style.setProperty('--deg', totalSec?((totalSec-currentSec)/totalSec)*360:0); const st=document.getElementById('pomoSessionsText'); if(st)st.textContent=(lang==='ar'?'جلسات اليوم المكتملة: ':'Completed Sessions Today: ')+pomoState.sessions; };
-function afaqPomoTick(){ const rem=Math.max(0,Math.ceil((pomoState.endAt-Date.now())/1000)); pomoState.minutes=Math.floor(rem/60); pomoState.seconds=rem%60; updatePomoUI(); if(rem<=0){ clearInterval(pomoState.interval); pomoState.active=false; const lang=currentLang(); if(pomoState.mode==='focus'){ pomoState.sessions++; reward(15); let fMin=getData(P+'stat_focus_min',0); fMin+=afaqPomoBaseMinutes; setData(P+'stat_focus_min',fMin); afaqFocusAlert(lang==='ar'?'انتهت جلسة التركيز':'Focus session complete',lang==='ar'?'أحسنت! خذ استراحة قصيرة.':'Great work! Take a short break.'); showToast(lang==='ar'?'انتهت جلسة التركيز! (+15)':'Focus session complete! (+15)'); pomoState.mode='break'; pomoState.minutes=5; pomoState.seconds=0; } else { afaqFocusAlert(lang==='ar'?'انتهت الاستراحة':'Break complete',lang==='ar'?'لنعد للتركيز.':'Let’s get back to focus.'); pomoState.mode='focus'; pomoState.minutes=afaqPomoBaseMinutes; pomoState.seconds=0; } document.getElementById('pomoStartBtn').textContent=lang==='ar'?'ابدأ':'Start'; updatePomoUI(); } }
-togglePomo = function(){ const btn=document.getElementById('pomoStartBtn'), lang=currentLang(); if(pomoState.active){ clearInterval(pomoState.interval); pomoState.active=false; btn.textContent=lang==='ar'?'ابدأ':'Start'; return; } try{ const C=window.AudioContext||window.webkitAudioContext; if(C){ window.afaqAudioCtx=window.afaqAudioCtx||new C(); window.afaqAudioCtx.resume?.(); }}catch(e){} pomoState.active=true; btn.textContent=lang==='ar'?'إيقاف مؤقت':'Pause'; const rem=pomoState.minutes*60+pomoState.seconds; pomoState.endAt=Date.now()+rem*1000; try{ if(window.AfaqAndroid&&typeof window.AfaqAndroid.startFocusTimer==='function'&&pomoState.mode==='focus') window.AfaqAndroid.startFocusTimer(pomoState.minutes); }catch(e){} clearInterval(pomoState.interval); pomoState.interval=setInterval(afaqPomoTick,1000); afaqPomoTick(); };
-resetPomo = function(){ clearInterval(pomoState.interval); pomoState.active=false; pomoState.minutes=afaqPomoBaseMinutes; pomoState.seconds=0; pomoState.mode='focus'; document.getElementById('pomoStartBtn').textContent=currentLang()==='ar'?'ابدأ':'Start'; try{ window.AfaqAndroid?.stopFocusTimer?.(); }catch(e){} updatePomoUI(); };
-renderPomodoro = function(){ if(!afaqPomoBaseMinutes) afaqPomoBaseMinutes=25; resetPomo(); updatePomoUI(); };
-=======
   // v1.4: اهتزاز أطول ومميز (8 ذبذبات متتالية)
   try{ navigator.vibrate?.([0,500,150,500,150,500,200,300,150,300,150,500,200,500,150,800]); }catch(e){}
   // v1.4: لحن مميز طويل (10 نغمات متتالية)
@@ -4366,7 +4148,6 @@ function afaqRestoreFocusFromService(){
   }catch(e){}
 }
 renderPomodoro = function(){ if(!afaqPomoBaseMinutes) afaqPomoBaseMinutes=25; resetPomo(); updatePomoUI(); afaqMaybeShowWidgetHint('focus'); afaqRestoreFocusFromService(); };
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
 
 /* ===== Afaq v1.2: Book of the Day + Progress Sharing + Smart Notify Engine ===== */
@@ -4466,12 +4247,6 @@ saveSmartNotifyInterval = function(){
   startSmartNotifyWatch();
 };
 
-<<<<<<< HEAD
-/* ===== Global Initialization Routine ===== */
-window.addEventListener('DOMContentLoaded', () => {
-  // تفعيل تفضيلات اللغة المخزنة عند التحميل الفوري للموقع
-  const storedLang = getData(K.LANG, 'ar');
-=======
 /* ============================================================
    ===== v1.4: طلب تفعيل الإشعارات الدقيقة عند فتح التطبيق =====
    ============================================================ */
@@ -4843,7 +4618,6 @@ window.addEventListener('DOMContentLoaded', () => {
   if (window.AfaqAndroid && typeof window.AfaqAndroid.updateLanguage === 'function') {
     window.AfaqAndroid.updateLanguage(storedLang);
   }
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   document.documentElement.lang = storedLang;
   document.documentElement.dir = storedLang === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('langToggleBtn').textContent = storedLang === 'ar' ? 'EN' : 'AR';
@@ -4865,8 +4639,6 @@ window.addEventListener('DOMContentLoaded', () => {
       renderHome();
     }
     translateVisibleScreen();
-<<<<<<< HEAD
-=======
     // v1.4: اعرض طلب تفعيل الإشعارات الدقيقة عند فتح التطبيق
     afaqShowPreciseNotifyPrompt();
     // v1.8: زامن الماء والمهام من الودجة عند فتح التطبيق (عكسي)
@@ -4875,7 +4647,6 @@ window.addEventListener('DOMContentLoaded', () => {
       afaqSyncTodosFromWidget();
       renderHomeTodos();
     }, 500);
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
   });
 });
 </script>

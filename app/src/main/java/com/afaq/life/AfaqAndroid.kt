@@ -3,11 +3,6 @@ package com.afaq.life
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
-<<<<<<< HEAD
-import android.content.Context
-import android.content.pm.PackageManager
-import android.media.RingtoneManager
-=======
 import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
@@ -19,7 +14,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
 import android.net.Uri
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import android.os.Build
 import android.os.CountDownTimer
 import android.os.Handler
@@ -27,11 +21,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
-<<<<<<< HEAD
-import android.webkit.JavascriptInterface
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
-=======
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import androidx.core.app.NotificationCompat
@@ -39,7 +28,6 @@ import androidx.core.content.ContextCompat
 import com.afaq.life.widgets.FocusWidgetProvider
 import com.afaq.life.widgets.TodosWidgetProvider
 import com.afaq.life.widgets.WaterWidgetProvider
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
 class AfaqAndroid(
     private val context: Context,
@@ -80,8 +68,6 @@ class AfaqAndroid(
     }
 
     /**
-<<<<<<< HEAD
-=======
      * Keep language synchronized in the native side for localized system-native dialogues (such as toasts).
      */
     @JavascriptInterface
@@ -94,7 +80,6 @@ class AfaqAndroid(
     }
 
     /**
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
      * JS interface to trigger User Messaging Platform (UMP) privacy options form.
      */
     @JavascriptInterface
@@ -118,8 +103,6 @@ class AfaqAndroid(
         }
     }
 
-<<<<<<< HEAD
-=======
     /**
      * v1.4: يطلب صلاحية POST_NOTIFICATIONS من Android.
      * يستخدم ActivityResult API عبر MainActivity.
@@ -385,7 +368,6 @@ class AfaqAndroid(
         } catch (_: Exception) {}
     }
 
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private fun startNativeFocusTimer(minutes: Int) {
         stopNativeFocusTimer()
         acquireWakeLock(minutes)

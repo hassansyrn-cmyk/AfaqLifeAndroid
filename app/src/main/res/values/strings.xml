@@ -4,8 +4,6 @@
     <string name="app_name_english">Afaq | Life Development</string>
     <string name="notification_channel_name">Afaq Reminders</string>
     <string name="notification_channel_description">Native reminders from Afaq.</string>
-<<<<<<< HEAD
-=======
 
     <!-- v1.4: Widget strings -->
     <string name="widget_water_title">شرب الماء</string>
@@ -24,5 +22,4 @@
     <string name="widget_focus_stop">إيقاف مؤقت</string>
     <string name="widget_focus_sessions">جلسات اليوم: %1$d</string>
     <string name="widget_focus_sessions_default">جلسات اليوم: 0</string>
->>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 </resources>
