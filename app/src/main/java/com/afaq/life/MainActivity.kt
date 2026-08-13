@@ -1,7 +1,10 @@
 package com.afaq.life
 
 import android.Manifest
+<<<<<<< HEAD
 import android.app.Activity
+=======
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -18,13 +21,22 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+<<<<<<< HEAD
+=======
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 
+<<<<<<< HEAD
 class MainActivity : Activity() {
+=======
+class MainActivity : ComponentActivity() {
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private lateinit var webView: WebView
     private lateinit var notificationHelper: NotificationHelper
     private lateinit var consentManager: AdConsentManager
@@ -33,6 +45,31 @@ class MainActivity : Activity() {
     private var adView: AdView? = null
     private var isAdRequestInProgress = false
 
+<<<<<<< HEAD
+=======
+    private var currentLanguage = "ar"
+    private var lastBackPressTime = 0L
+
+    fun updateLanguage(lang: String) {
+        currentLanguage = lang
+    }
+
+    private fun handleExitFlow() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastBackPressTime < 2000) {
+            finish()
+        } else {
+            lastBackPressTime = currentTime
+            val msg = if (currentLanguage == "ar") {
+                "اضغط مرة أخرى للخروج"
+            } else {
+                "Press again to exit"
+            }
+            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -47,6 +84,12 @@ class MainActivity : Activity() {
         webView = WebView(this)
         webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
 
+<<<<<<< HEAD
+=======
+        // v1.8: اقرأ target_screen من intent (من ودجة أو إشعار)
+        handleTargetScreen(intent)
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         // Root container is a vertical LinearLayout to place WebView on top and Banner at the bottom.
         val mainLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -81,6 +124,24 @@ class MainActivity : Activity() {
 
         setContentView(mainLayout)
 
+<<<<<<< HEAD
+=======
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript("window.handleAndroidBackButton ? window.handleAndroidBackButton() : false") { result ->
+                        val handled = result == "true"
+                        if (!handled) {
+                            handleExitFlow()
+                        }
+                    }
+                } else {
+                    handleExitFlow()
+                }
+            }
+        })
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         if (savedInstanceState == null) {
             webView.loadUrl(LOCAL_INDEX_URL)
         } else {
@@ -224,6 +285,7 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
 
+<<<<<<< HEAD
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
@@ -232,6 +294,8 @@ class MainActivity : Activity() {
         }
     }
 
+=======
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private fun configureWebView() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -316,6 +380,67 @@ class MainActivity : Activity() {
         }
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * v1.4: يُستدعى من JavaScript لطلب صلاحية POST_NOTIFICATIONS بشكل صريح.
+     */
+    fun requestNotificationPermissionFromJS() {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_POST_NOTIFICATIONS_FROM_JS
+            )
+        }
+    }
+
+    /**
+     * v1.4: يفتح شاشة إضافة الودجة. يحاول طرقًا متعددة لضمان التوافق
+     * مع كل الهواتف بما فيها Honor MagicOS و Huawei EMUI و Samsung OneUI.
+     *
+     * الترتيب:
+     * 1) ACTION_APPWIDGET_PICK (Android 8+)
+     * 2) إذا فشل: افتح إعدادات الودجات في النظام
+     * 3) إذا فشل: افتح إعدادات التطبيق العامة
+     */
+    fun openWidgetPickerForType(widgetType: String) {
+        try {
+            // الطريقة 1: استخدم ACTION_APPWIDGET_PICK (تعمل على معظم الأجهزة)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    val pickIntent = Intent("android.appwidget.action.APPWIDGET_PICK").apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                    startActivity(pickIntent)
+                    return
+                } catch (_: Exception) {
+                    // المتابعة للطريقة التالية
+                }
+            }
+
+            // الطريقة 2: افتح إعدادات التطبيق حيث يمكن للمستخدم تفعيل الودجة
+            try {
+                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+            } catch (_: Exception) {
+                // الطريقة 3: fallback أخير
+                val intent = Intent(android.provider.Settings.ACTION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+            }
+        } catch (_: Exception) {
+            // تجاهل
+        }
+    }
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onPause() {
         adView?.pause()
         super.onPause()
@@ -326,6 +451,60 @@ class MainActivity : Activity() {
         adView?.resume()
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * v1.8: يقرأ target_screen من intent ويفتح الشاشة المطلوبة في WebView.
+     * يُستدعى من: ودجة (water, todos, pomodoro) أو إشعار.
+     */
+    private fun handleTargetScreen(intent: Intent?) {
+        val target = intent?.getStringExtra("target_screen") ?: return
+        // انتظر حتى يتم تحميل WebView
+        webView.postDelayed({
+            try {
+                val jsCode = when (target) {
+                    "water" -> "if(typeof go==='function') go('water');"
+                    "todos" -> "if(typeof go==='function') go('todos');"
+                    "pomodoro", "focus" -> "if(typeof go==='function') go('pomodoro');"
+                    "mood" -> "if(typeof go==='function') go('mood');"
+                    "breathing" -> "if(typeof go==='function') go('breathing');"
+                    "library" -> "if(typeof go==='function') go('library');"
+                    "daily-tip" -> "if(typeof go==='function') go('daily-tip');"
+                    "affirmations" -> "if(typeof go==='function') go('affirmations');"
+                    "challenge" -> "if(typeof go==='function') go('challenge');"
+                    "gratitude" -> "if(typeof go==='function') go('gratitude');"
+                    "reflection" -> "if(typeof go==='function') go('reflection');"
+                    "habit" -> "if(typeof go==='function') go('habit');"
+                    "matrix" -> "if(typeof go==='function') go('matrix');"
+                    "routine" -> "if(typeof go==='function') go('routine');"
+                    "journal" -> "if(typeof go==='function') go('journal');"
+                    "goals" -> "if(typeof go==='function') go('goals');"
+                    "weekly" -> "if(typeof go==='function') go('weekly');"
+                    "reading" -> "if(typeof go==='function') go('reading');"
+                    "wheel" -> "if(typeof go==='function') go('wheel');"
+                    "stats" -> "if(typeof go==='function') go('stats');"
+                    "achievements" -> "if(typeof go==='function') go('achievements');"
+                    "tips-library" -> "if(typeof go==='function') go('tips-library');"
+                    "programs" -> "if(typeof go==='function') go('programs');"
+                    "life-areas" -> "if(typeof go==='function') go('life-areas');"
+                    "habit-builder" -> "if(typeof go==='function') go('habit-builder');"
+                    "onboarding" -> "if(typeof go==='function') go('onboarding');"
+                    else -> ""
+                }
+                if (jsCode.isNotEmpty()) {
+                    webView.evaluateJavascript(jsCode, null)
+                }
+            } catch (_: Exception) {}
+        }, 1500) // انتظر تحميل الصفحة
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleTargetScreen(intent)
+    }
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     override fun onDestroy() {
         adView?.destroy()
         super.onDestroy()
@@ -333,6 +512,10 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_POST_NOTIFICATIONS = 1001
+<<<<<<< HEAD
+=======
+        private const val REQUEST_POST_NOTIFICATIONS_FROM_JS = 1002
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
         private const val LOCAL_WEB_BASE_URL = "file:///android_asset/web/"
         private const val LOCAL_INDEX_URL = "${LOCAL_WEB_BASE_URL}index.html"
     }

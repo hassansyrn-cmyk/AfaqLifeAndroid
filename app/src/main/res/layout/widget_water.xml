@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetWaterRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/widget_icon_circle"
+            android:layout_marginEnd="10dp" />
+
+        <TextView
+            android:id="@+id/widgetWaterTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/widget_water_title"
+            android:textColor="#26342F"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetWaterCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0 / 8"
+            android:textColor="#4A6760"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- صف الكؤوس (8 كؤوس قابلة للمس) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp">
+
+        <ImageView android:id="@+id/cup1" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup2" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup3" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup4" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup5" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup6" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup7" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+        <ImageView android:id="@+id/cup8" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:layout_margin="3dp" android:src="@drawable/widget_cup_empty" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widgetWaterSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_water_sub"
+        android:textColor="#6D7B75"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:layout_marginTop="6dp" />
+
+</LinearLayout>

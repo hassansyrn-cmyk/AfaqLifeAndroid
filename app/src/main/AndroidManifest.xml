@@ -5,6 +5,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+<<<<<<< HEAD
+=======
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
     <!-- Required because Google Play declaration says the app uses Advertising ID -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
@@ -25,7 +33,12 @@
         <activity
             android:name=".MainActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+<<<<<<< HEAD
             android:exported="true">
+=======
+            android:exported="true"
+            android:launchMode="singleTop">
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -34,6 +47,72 @@
 
         </activity>
 
+<<<<<<< HEAD
+=======
+        <!-- ===== v1.7: Activity لإضافة مهمة سريعة من الودجة ===== -->
+        <activity
+            android:name=".QuickAddTaskActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- ===== v1.6: خدمة مؤقت التركيز (Foreground Service) ===== -->
+        <service
+            android:name=".FocusTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Timer for focus sessions that needs to keep running when the app is closed, with a countdown shown in the notification bar." />
+        </service>
+
+        <!-- ===== v1.4: ودجة شرب الماء ===== -->
+        <receiver
+            android:name=".widgets.WaterWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_water_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.afaq.life.ACTION_ADD_CUP" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_water_info" />
+        </receiver>
+
+        <!-- ===== v1.4: ودجة قائمة المهام ===== -->
+        <receiver
+            android:name=".widgets.TodosWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_todos_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_todos_info" />
+        </receiver>
+
+        <!-- ===== v1.4: ودجة مؤقت التركيز ===== -->
+        <receiver
+            android:name=".widgets.FocusWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_focus_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.afaq.life.ACTION_FOCUS_START" />
+                <action android:name="com.afaq.life.ACTION_FOCUS_STOP" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_focus_info" />
+        </receiver>
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     </application>
 
 </manifest>

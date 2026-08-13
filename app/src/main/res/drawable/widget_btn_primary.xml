@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- زر بريميم بتدرج أخضر داكن (للأزرار الأساسية) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="#4A6760"
+        android:endColor="#33473F"
+        android:type="linear" />
+    <corners android:radius="14dp" />
+    <stroke android:width="0.5dp" android:color="#40FFFFFF" />
+</shape>

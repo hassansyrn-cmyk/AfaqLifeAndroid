@@ -4,4 +4,25 @@
     <string name="app_name_english">Afaq | Life Development</string>
     <string name="notification_channel_name">Afaq Reminders</string>
     <string name="notification_channel_description">Native reminders from Afaq.</string>
+<<<<<<< HEAD
+=======
+
+    <!-- v1.4: Widget strings -->
+    <string name="widget_water_title">شرب الماء</string>
+    <string name="widget_water_sub">اضغط +1 كوب بعد كل كوب</string>
+    <string name="widget_water_add">+1 كوب</string>
+    <string name="widget_water_done">🎉 أحسنت! أكملت هدفك اليومي</string>
+    <string name="widget_todos_title">قائمة مهامي</string>
+    <string name="widget_todos_sub">اضغط لفتح القائمة الكاملة</string>
+    <string name="widget_todos_empty">لا توجد مهام بعد. افتح التطبيق لإضافة مهمة</string>
+    <string name="widget_todos_all_done">🎉 أكملت كل مهامك اليوم!</string>
+    <string name="widget_focus_title">مؤقت التركيز</string>
+    <string name="widget_focus_tap_start">اضغط ابدأ لجلسة 25 دقيقة</string>
+    <string name="widget_focus_running">جلسة تركيز جارية… ركّز</string>
+    <string name="widget_focus_paused">متوقف مؤقتًا — اضغط متابعة</string>
+    <string name="widget_focus_start">ابدأ التركيز</string>
+    <string name="widget_focus_stop">إيقاف مؤقت</string>
+    <string name="widget_focus_sessions">جلسات اليوم: %1$d</string>
+    <string name="widget_focus_sessions_default">جلسات اليوم: 0</string>
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 </resources>

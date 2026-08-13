@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- زر اختيار المدة - شفاف زجاجي بريميم -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#334A6760" />
+    <corners android:radius="10dp" />
+    <stroke android:width="0.5dp" android:color="#664A6760" />
+</shape>

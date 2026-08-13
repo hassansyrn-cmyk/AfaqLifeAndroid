@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  خلفية زجاجية شفافة بريميم للودجات.
+  - gradient ناعم من أبيض 88% إلى أبيض 78% لإحساس عمق
+  - زاوية استدارة كبيرة (24dp)
+  - حدود رفيعة جداً
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="#E6FFFFFF"
+        android:centerColor="#CCFFFFFF"
+        android:endColor="#B3FFFFFF"
+        android:type="linear" />
+    <corners android:radius="24dp" />
+    <stroke android:width="0.5dp" android:color="#80FFFFFF" />
+</shape>

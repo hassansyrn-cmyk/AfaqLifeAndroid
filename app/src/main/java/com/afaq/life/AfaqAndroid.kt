@@ -3,9 +3,23 @@ package com.afaq.life
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+<<<<<<< HEAD
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
+=======
+import android.app.PendingIntent
+import android.app.PendingIntent.FLAG_IMMUTABLE
+import android.app.PendingIntent.FLAG_UPDATE_CURRENT
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.RingtoneManager
+import android.net.Uri
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 import android.os.Build
 import android.os.CountDownTimer
 import android.os.Handler
@@ -13,9 +27,19 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
+<<<<<<< HEAD
 import android.webkit.JavascriptInterface
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+=======
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import com.afaq.life.widgets.FocusWidgetProvider
+import com.afaq.life.widgets.TodosWidgetProvider
+import com.afaq.life.widgets.WaterWidgetProvider
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
 
 class AfaqAndroid(
     private val context: Context,
@@ -56,6 +80,21 @@ class AfaqAndroid(
     }
 
     /**
+<<<<<<< HEAD
+=======
+     * Keep language synchronized in the native side for localized system-native dialogues (such as toasts).
+     */
+    @JavascriptInterface
+    fun updateLanguage(lang: String) {
+        mainHandler.post {
+            if (context is MainActivity) {
+                context.updateLanguage(lang)
+            }
+        }
+    }
+
+    /**
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
      * JS interface to trigger User Messaging Platform (UMP) privacy options form.
      */
     @JavascriptInterface
@@ -79,6 +118,274 @@ class AfaqAndroid(
         }
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * v1.4: يطلب صلاحية POST_NOTIFICATIONS من Android.
+     * يستخدم ActivityResult API عبر MainActivity.
+     */
+    @JavascriptInterface
+    fun requestNotificationPermission() {
+        mainHandler.post {
+            if (context is MainActivity) {
+                context.requestNotificationPermissionFromJS()
+            }
+        }
+    }
+
+    /**
+     * v1.4: يفتح إعدادات النظام للسماح بالإشعارات الدقيقة (Exact Alarms).
+     * يستخدم Android 12+ (S).
+     */
+    @JavascriptInterface
+    fun openExactAlarmSettings() {
+        mainHandler.post {
+            try {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                        data = Uri.parse("package:" + context.packageName)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                } else {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:" + context.packageName)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                }
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                // fallback: افتح إعدادات التطبيق العامة
+                try {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:" + context.packageName)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
+                } catch (_: Exception) {}
+            }
+        }
+    }
+
+    /**
+     * v1.4: يفتح شاشة إضافة الودجة (Widget Picker) من شاشة الرئيسية.
+     * يعمل على Android 8+ (Oreo_MR1) فما فوق.
+     * يستخدم Activity context (عبر MainActivity) لأن ACTION_APPWIDGET_PICK
+     * يتطلب Activity وليس Application context.
+     */
+    @JavascriptInterface
+    fun openWidgetPicker(widgetType: String) {
+        mainHandler.post {
+            try {
+                if (context is MainActivity) {
+                    context.openWidgetPickerForType(widgetType)
+                } else {
+                    // fallback: افتح إعدادات التطبيق
+                    openAppSettings()
+                }
+            } catch (_: Exception) {
+                openAppSettings()
+            }
+        }
+    }
+
+    /**
+     * v1.4: يحدّث بيانات ودجة شرب الماء من WebView.
+     */
+    @JavascriptInterface
+    fun updateWaterWidget(cups: Int, goal: Int) {
+        mainHandler.post {
+            try {
+                WaterWidgetProvider.updateWidgetData(context, cups, goal)
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.4: يحدّث بيانات ودجة قائمة المهام من WebView (محفوظة للتوافق).
+     * v1.7: استبدلت بـ updateTodosWidgetJson لكن نبقيها للتوافق العكسي.
+     */
+    @JavascriptInterface
+    fun updateTodosWidget(summary: String, doneCount: Int, totalCount: Int) {
+        // لا شيء - استبدلت بـ updateTodosWidgetJson
+    }
+
+    /**
+     * v1.6: يبدأ خدمة مؤقت التركيز في الخلفية (Foreground Service).
+     * المؤقت سيستمر بالعمل حتى لو أُغلق التطبيق أو أُطفئت الشاشة.
+     */
+    @JavascriptInterface
+    fun startFocusService(durationMs: Long, mode: String, sessions: Int) {
+        mainHandler.post {
+            try {
+                FocusTimerService.startService(context, durationMs, mode, sessions)
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.6: يوقف خدمة مؤقت التركيز.
+     */
+    @JavascriptInterface
+    fun stopFocusService() {
+        mainHandler.post {
+            try {
+                FocusTimerService.stopService(context)
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.6: إيقاف مؤقت لخدمة مؤقت التركيز.
+     */
+    @JavascriptInterface
+    fun pauseFocusService() {
+        mainHandler.post {
+            try {
+                val intent = Intent(context, FocusTimerService::class.java).apply {
+                    action = FocusTimerService.ACTION_PAUSE
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.6: متابعة خدمة مؤقت التركيز بعد الإيقاف المؤقت.
+     */
+    @JavascriptInterface
+    fun resumeFocusService() {
+        mainHandler.post {
+            try {
+                val intent = Intent(context, FocusTimerService::class.java).apply {
+                    action = FocusTimerService.ACTION_RESUME
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.6: يتحقق هل خدمة المؤقت تعمل.
+     */
+    @JavascriptInterface
+    fun isFocusServiceRunning(): Boolean {
+        return try {
+            FocusTimerService.isRunning(context)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * v1.6: يعيد الوقت المتبقي للمؤقت (بالملي ثانية) من الخدمة.
+     */
+    @JavascriptInterface
+    fun getFocusServiceRemainingMs(): Long {
+        return try {
+            FocusTimerService.getRemainingMs(context)
+        } catch (_: Exception) {
+            0L
+        }
+    }
+
+    /**
+     * v1.7: يحدّث ودجة قائمة المهام بـ JSON كامل من WebView.
+     * الودجة تعرض المهام وتسمح بالشطب والإضافة مباشرة.
+     */
+    @JavascriptInterface
+    fun updateTodosWidgetJson(todosJson: String) {
+        mainHandler.post {
+            try {
+                TodosWidgetProvider.updateWidgetDataFromApp(context, todosJson)
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.7: يقرأ JSON المهام من SharedPreferences (بعد تعديلها من الودجة).
+     * يُستدعى من JS عند فتح التطبيق للمزامنة العكسية.
+     */
+    @JavascriptInterface
+    fun getTodosWidgetJson(): String {
+        return try {
+            val prefs = context.getSharedPreferences("afaq_widget_todos_list", Context.MODE_PRIVATE)
+            prefs.getString("todos_json", "[]") ?: "[]"
+        } catch (_: Exception) {
+            "[]"
+        }
+    }
+
+    /**
+     * v1.7: يعيد عدد أكواب الماء الحالي من SharedPreferences (بعد تعديلها من الودجة).
+     * يُستدعى من JS عند فتح التطبيق للمزامنة العكسية.
+     */
+    @JavascriptInterface
+    fun getWaterWidgetCups(): Int {
+        return try {
+            WaterWidgetProvider.getCurrentCups(context)
+        } catch (_: Exception) {
+            -1
+        }
+    }
+
+    /**
+     * v1.7: يعيد timestamp آخر تحديث من الودجة (للمزامنة العكسية).
+     */
+    @JavascriptInterface
+    fun getWaterWidgetUpdatedAt(): Long {
+        return try {
+            WaterWidgetProvider.getWidgetUpdatedAt(context)
+        } catch (_: Exception) {
+            0L
+        }
+    }
+
+    /**
+     * v1.7: يحدّث بيانات ودجة مؤقت التركيز من WebView.
+     * @param remainingMs الوقت المتبقي بالملي ثانية
+     * @param totalMs الوقت الكلي للجلسة بالملي ثانية
+     * @param running هل المؤقت يعمل (1) أم متوقف (0)
+     * @param endAt timestamp انتهاء الجلسة بالملي ثانية (0 إذا متوقف)
+     * @param sessionsToday عدد الجلسات المكتملة اليوم
+     */
+    @JavascriptInterface
+    fun updateFocusWidget(remainingMs: Long, totalMs: Long, running: Int, endAt: Long, sessionsToday: Int) {
+        mainHandler.post {
+            try {
+                FocusWidgetProvider.updateWidgetData(
+                    context,
+                    remainingMs,
+                    totalMs,
+                    running == 1,
+                    endAt,
+                    sessionsToday
+                )
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * v1.4: يفتح إعدادات التطبيق العامة (fallback).
+     */
+    private fun openAppSettings() {
+        try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:" + context.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {}
+    }
+
+>>>>>>> 81c2ce4 (Update Afaq Life Android v1.8 modified)
     private fun startNativeFocusTimer(minutes: Int) {
         stopNativeFocusTimer()
         acquireWakeLock(minutes)

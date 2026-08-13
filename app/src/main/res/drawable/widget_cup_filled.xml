@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- كوب ممتلئ بريميم بتدرج أزرق مائي -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="180"
+        android:startColor="#8FC1D9"
+        android:endColor="#4A93B5"
+        android:type="linear" />
+    <corners android:radius="6dp" />
+    <stroke android:width="0.5dp" android:color="#80FFFFFF" />
+</shape>

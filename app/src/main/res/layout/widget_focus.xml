@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetFocusRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/widget_icon_circle"
+            android:layout_marginEnd="10dp" />
+
+        <TextView
+            android:id="@+id/widgetFocusTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/widget_focus_title"
+            android:textColor="#26342F"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widgetFocusTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="25:00"
+        android:textColor="#4A6760"
+        android:textSize="42sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/widgetFocusSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_focus_tap_start"
+        android:textColor="#6D7B75"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:layout_marginBottom="10dp" />
+
+    <!-- أزرار اختيار المدة -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="10dp">
+
+        <TextView
+            android:id="@+id/widgetFocusDur5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="5"
+            android:textColor="#4A6760"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@drawable/widget_dur_btn"
+            android:layout_margin="2dp" />
+
+        <TextView
+            android:id="@+id/widgetFocusDur10"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="10"
+            android:textColor="#4A6760"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@drawable/widget_dur_btn"
+            android:layout_margin="2dp" />
+
+        <TextView
+            android:id="@+id/widgetFocusDur25"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="25"
+            android:textColor="#4A6760"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@drawable/widget_dur_btn"
+            android:layout_margin="2dp" />
+
+        <TextView
+            android:id="@+id/widgetFocusDur45"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="45"
+            android:textColor="#4A6760"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@drawable/widget_dur_btn"
+            android:layout_margin="2dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widgetFocusBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_focus_start"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="11dp"
+        android:background="@drawable/widget_btn_primary"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:id="@+id/widgetFocusSessions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_focus_sessions_default"
+        android:textColor="#6D7B75"
+        android:textSize="11sp"
+        android:gravity="center" />
+
+</LinearLayout>
