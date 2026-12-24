@@ -586,6 +586,7 @@
   .fw-status{ font-size:12.5px; margin-top:6px; }
   .fw-met{ color:var(--primary); font-weight:800; }
 </style>
+<link rel="stylesheet" href="afaq-v2.css">
 </head>
 <body>
 <div class="blob blob-1"></div>
@@ -2667,8 +2668,9 @@ function toggleBreathing(){
   }
   cycle();
   breathingTimers.push(setTimeout(()=>{ 
-    resetBreathingUI(); 
+ resetBreathingUI(); 
     reward(10); 
+    { const bl=getData(P+'breath_log',{}); bl[todayKey()]=(bl[todayKey()]||0)+1; setData(P+'breath_log',bl); }
     showToast(lang==='ar'?'أحسنت! انتهى التمرين (+10)':'Well done! Exercise finished (+10)'); 
   }, breathDurationSec*1000));
 }
@@ -3163,7 +3165,7 @@ function triggerWaterCup(index){
 /* ===== Habit Board System ===== */
 function renderHabitScreen(){
   const lang = currentLang();
-  const pool = HABITS_DATA[lang];
+  const pool = afaqHabitPool(lang);
   const selected = getData(K.HABITS_SEL, ['water', 'reading']);
   
   // رندرة قائمة الاختيارات العلوية
@@ -3242,7 +3244,7 @@ function fwMarkUse(){
 function renderFlexWeek(){
   fwMarkUse();
   const lang = currentLang();
-  const pool = HABITS_DATA[lang];
+  const pool = afaqHabitPool(lang);
   const selected = getData(K.HABITS_SEL, ['water', 'reading']);
   const days = getData(K.FLEX_DAYS, {});
   const goals = getData(K.FLEX_GOALS, {});
@@ -3655,6 +3657,17 @@ function saveOnboarding(){
   goTab('home');
 }
 
+/* ===== v2.0: العادات المخصصة صارت تظهر بلوحة العادات (كانت تنحفظ بس ما تنتابع) ===== */
+function afaqHabitPool(lang){
+  const base = (HABITS_DATA[lang] || HABITS_DATA.ar).slice();
+  const list = getData(K.CUSTOM_HABITS, []);
+  let changed = false;
+  list.forEach((h,i)=>{ if(!h.id){ h.id = 'c_'+i+'_'+String(h.name||'').length+'_'+Date.now().toString(36); changed = true; } });
+  if(changed) setData(K.CUSTOM_HABITS, list);
+  list.forEach(h=>base.push({id:h.id, label:h.name, icon:'sparkle', custom:true}));
+  return base;
+}
+
 /* ===== Custom Habit Builder Loop ===== */
 function renderHabitBuilder(){
   const list = getData(K.CUSTOM_HABITS, []);
@@ -3676,8 +3689,13 @@ function addCustomHabit(){
   if(!name || !cue){ showToast('write_something'); return; }
   
   const list = getData(K.CUSTOM_HABITS, []);
-  list.push({name, category: category||'General', cue, reward: rewardVal||'Checkmark'});
+  const newId = 'c_'+Date.now().toString(36);
+  list.push({id:newId, name, category: category||(currentLang()==='ar'?'عام':'General'), cue, reward: rewardVal||'✓'});
   setData(K.CUSTOM_HABITS, list);
+  // v2.0: أضفها للوحة العادات مباشرة إذا في مكان
+  const sel = getData(K.HABITS_SEL, ['water','reading']);
+  if(sel.length < 5 && !sel.includes(newId)){ sel.push(newId); setData(K.HABITS_SEL, sel); }
+  showToast(currentLang()==='ar'?'انضافت العادة للوحة العادات ✓':'Habit added to your habit board ✓');
   
   document.getElementById('customHabitName').value = '';
   document.getElementById('customHabitCategory').value = '';
@@ -3687,7 +3705,9 @@ function addCustomHabit(){
   renderHabitBuilder();
 }
 function deleteCustomHabitRow(idx){
-  const list = getData(K.CUSTOM_HABITS, []); list.splice(idx, 1); setData(K.CUSTOM_HABITS, list); renderHabitBuilder();
+  const list = getData(K.CUSTOM_HABITS, []); const gone = list.splice(idx, 1)[0]; setData(K.CUSTOM_HABITS, list);
+  if(gone && gone.id){ let sel = getData(K.HABITS_SEL, ['water','reading']).filter(x=>x!==gone.id); if(!sel.length) sel=['water']; setData(K.HABITS_SEL, sel); }
+  renderHabitBuilder();
 }
 
 /* ===== Life Areas Deep Review ===== */
@@ -4181,6 +4201,8 @@ function afaqPomoTick(){
       let fMin=getData(P+'stat_focus_min',0);
       fMin+=afaqPomoBaseMinutes;
       setData(P+'stat_focus_min',fMin);
+      // v2.0: سجل دقائق التركيز لكل يوم (للرئيسية والإحصائيات)
+      const fLog=getData(P+'focus_log',{}); fLog[todayKey()]=(fLog[todayKey()]||0)+afaqPomoBaseMinutes; setData(P+'focus_log',fLog);
       afaqFocusAlert(
         lang==='ar'?'انتهت جلسة التركيز 🎯':'Focus session complete 🎯',
         lang==='ar'?'أحسنت! أكملت جلسة تركيز كاملة.':'Great work! You completed a full focus session.'
@@ -4842,5 +4864,6 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+<script src="afaq-v2.js"></script>
 </body>
 </html>
