@@ -9,9 +9,9 @@ android {
 
     defaultConfig {
         applicationId = "com.hassansyrn.afaqlife"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
-        versionCode = 14
+        versionCode = 15
         versionName = "2.0"
     }
 
