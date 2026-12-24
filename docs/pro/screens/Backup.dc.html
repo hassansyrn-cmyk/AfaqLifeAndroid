@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>آفاق برو: الاشتراك والنسخ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E6A5E}a:hover{color:#2B4A41}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F1E8; font-family: 'Tajawal', 'Cairo', sans-serif; color: #1F2D28; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; overflow: hidden">
+  <h1 style="margin: 0; padding: 0 4px; font-family: 'Cairo', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800">الإعدادات</h1>
+
+  <div style="background: #2B4A41; color: #F5F1E8; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 20px">آفاق برو</span>
+      <span style="background: #EBC594; color: #1F2D28; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 10px">تجربة مجانية</span>
+    </div>
+    <span style="font-size: 15px; line-height: 1.5; color: #E6EDE9">باقي 4 أيام. بعدها 59.99 درهم سنويًا يوم 29 ديسمبر، إلا إذا ألغيت قبلها.</span>
+    <div style="display: flex; gap: 8px">
+      <button style="flex: 1; height: 44px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #F5F1E8; font-size: 14px; font-weight: 700">إدارة الاشتراك</button>
+      <button style="flex: 1; height: 44px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #F5F1E8; font-size: 14px; font-weight: 700">استعادة المشتريات</button>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 44px; height: 44px; border-radius: 14px; background: #E1ECF2; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B4A41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M10 13.5l1.8 1.8L15 12"/></svg>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">النسخ السحابي</span>
+        <span style="font-size: 13px; color: #4E5C56">Google Drive · آخر نسخة اليوم 3:12 الفجر</span>
+      </div>
+      <span style="width: 46px; height: 28px; border-radius: 14px; background: #3E6A5E; position: relative; flex: none"><span style="position: absolute; top: 3px; right: 21px; width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF"></span></span>
+    </div>
+    <div style="background: #F5F1E8; border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4A41" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      <span style="font-size: 13px; line-height: 1.5">مشفّرة بعبارة سرّك. لا نحن ولا غوغل نقدر نقرأها، وإذا نسيت العبارة ما نقدر نرجعها.</span>
+    </div>
+    <button style="height: 44px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #C9D6D0; color: #2B4A41; font-size: 15px; font-weight: 700">استرجاع على هالجوال</button>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 4px 14px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid #EFEAE0; text-decoration: none; color: #1F2D28; font-size: 15px">
+        <span>{{r.t}}</span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4E5C56">{{r.v}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 15px; font-weight: 700">ثيم الألوان</span>
+    <div style="display: flex; gap: 10px">
+      <sc-for list="{{themes}}" as="t" hint-placeholder-count="6">
+        <button aria-label="{{t.n}}" style="width: 44px; height: 44px; border-radius: 22px; background: {{t.c}}; border: 3px solid {{t.ring}}; padding: 0"></button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const th = [['ميرمية','#3E6A5E'],['رمل','#C88A4C'],['بحر','#2F6B8A'],['ليل','#1F2A36'],['ورد','#A65A6E'],['زيتون','#6B7340']];
+    return {
+      rows: [
+        { t: 'تصدير CSV', v: 'كل العادات' },
+        { t: 'قفل التطبيق برمز', v: 'مقفل' },
+        { t: 'أصوات الإنجاز', v: 'نسمة' },
+        { t: 'أيقونات العادات', v: '64 أيقونة' }
+      ],
+      themes: th.map(([n, c], i) => ({ n, c, ring: i === 0 ? '#D6A262' : '#FFFFFF' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

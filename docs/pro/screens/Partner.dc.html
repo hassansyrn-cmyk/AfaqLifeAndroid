@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>آفاق برو: شريك المحاسبة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E6A5E}a:hover{color:#2B4A41}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F1E8; font-family: 'Tajawal', 'Cairo', sans-serif; color: #1F2D28; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <h1 style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800">شريك المحاسبة</h1>
+    <span style="font-size: 14px; color: #4E5C56">شارك تقدمك مع شخص يشجعك</span>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 26px; padding: 16px; box-shadow: 0 18px 36px -22px rgba(31,45,40,.55); display: flex; flex-direction: column; gap: 12px">
+    <div style="background: #2B4A41; border-radius: 18px; padding: 16px; color: #F5F1E8; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 18px">أسبوعي في آفاق</span>
+        <svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#D6A262"/><path d="M0 20 C10 17 30 23 40 19 L40 26 L0 26 Z" fill="#3E6A5E"/></svg>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{rings}}" as="r" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <div style="position: relative; width: 72px; height: 72px">
+              <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+                <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/>
+                <circle cx="36" cy="36" r="30" fill="none" stroke="#EBC594" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{r.dash}}" transform="rotate(-90 36 36)"/>
+              </svg>
+              <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px">{{r.p}}</span>
+            </div>
+            <span style="font-size: 13px; color: #E6EDE9">{{r.t}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 14px; color: #EBC594">سلسلة 19 يوم · 5 أيام دوام كاملة</span>
+    </div>
+    <span style="font-size: 13px; color: #4E5C56; text-align: center">هذي الصورة اللي توصل لشريكك</span>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 6px 14px">
+    <sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+      <label style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid #EFEAE0; font-size: 15px">
+        <span>{{t.t}}</span>
+        <span style="width: 46px; height: 28px; border-radius: 14px; background: {{t.bg}}; position: relative; flex: none">
+          <span style="position: absolute; top: 3px; right: {{t.x}}; width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)"></span>
+        </span>
+      </label>
+    </sc-for>
+    <p style="margin: 0; padding: 10px 0; font-size: 13px; line-height: 1.5; color: #4E5C56">المزاج واليوميات والامتنان ما تنشارك أبدًا.</p>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <button style="flex: 1; height: 50px; border: 0; border-radius: 16px; background: #3E6A5E; color: #FFFFFF; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px">شارك الصورة</button>
+    <button style="flex: 1; height: 50px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #C9D6D0; color: #2B4A41; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px">ادعُ شريك</button>
+  </div>
+  <span style="font-size: 13px; color: #4E5C56; padding: 0 4px">تذكير أسبوعي كل جمعة يسألك تشارك تقدمك.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = 2 * Math.PI * 30;
+    const ring = (t, v) => ({ t, p: v + '%', dash: (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) });
+    const on = { bg: '#3E6A5E', x: '21px' }, off = { bg: '#D8D1C2', x: '3px' };
+    return {
+      rings: [ring('صلاة الفجر', 100), ring('ماء', 86), ring('قراءة', 43)],
+      toggles: [
+        { t: 'صلاة الفجر', ...on },
+        { t: 'ماء', ...on },
+        { t: 'قراءة', ...on },
+        { t: 'ورد القرآن', ...off }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
