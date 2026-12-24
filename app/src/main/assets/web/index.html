@@ -9,9 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>آفاق | تطوير الحياة</title>
 <script src="afaq-content.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root{
     --primary:#4A6760; --primary-light:#6C8981; --primary-dark:#324841;
@@ -566,6 +564,27 @@
   .flip-card{transition:transform .3s ease, box-shadow .3s ease;}
   .flip-card:active{transform:scale(.985);}
 
+
+  /* ===== Flexible Week (work days / days off) ===== */
+  .fw-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .fw-day{ border:1px solid var(--border); border-radius:12px; padding:8px 2px; text-align:center; cursor:pointer; background:var(--surface); font-size:11.5px; line-height:1.5; min-height:58px; display:flex; flex-direction:column; justify-content:center; }
+  .fw-day b{ font-size:12.5px; }
+  .fw-day.work{ background:var(--primary-grad); color:#fff; border-color:var(--primary); }
+  .fw-day.off{ background:var(--gold-grad); color:#3A2A16; border-color:transparent; }
+  .fw-day.today{ outline:2px solid var(--primary); outline-offset:1px; }
+  .fw-legend{ display:flex; gap:12px; font-size:12px; margin-top:8px; flex-wrap:wrap; }
+  .fw-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:4px; vertical-align:middle; }
+  .fw-habit{ margin-top:12px; }
+  .fw-habit h4{ margin:0 0 6px; display:flex; align-items:center; gap:6px; }
+  .fw-row{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; align-items:center; }
+  .fw-row .btn-chip{ padding:6px 11px; font-size:12px; }
+  .fw-ticks{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:8px; }
+  .fw-tick{ border:1px solid var(--border); border-radius:10px; padding:7px 0; text-align:center; font-size:11px; cursor:pointer; background:var(--bg); }
+  .fw-tick.done{ background:var(--primary); color:#fff; border-color:var(--primary); }
+  .fw-tick.skip{ opacity:.45; }
+  .fw-tick.future{ opacity:.35; cursor:default; }
+  .fw-status{ font-size:12.5px; margin-top:6px; }
+  .fw-met{ color:var(--primary); font-weight:800; }
 </style>
 </head>
 <body>
@@ -744,6 +763,7 @@
 
     <div class="section-heading" data-i18n="productivity_habits">الإنتاجية والعادات</div>
     <div class="tool-row" onclick="go('habit')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-check-circle"></use></svg></div><div class="tool-text"><h4 data-i18n="habit_board">لوحة العادات</h4><span data-i18n="habit_board_sub">تابع عدة عادات أسبوعيًا</span></div><div class="chev">‹</div></div>
+    <div class="tool-row" onclick="go('flex-week')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg></div><div class="tool-text"><h4 data-i18n="flex_week">أسبوعك بطريقتك</h4><span data-i18n="flex_week_sub">أيام دوام وإجازة، وهدف أسبوعي لكل عادة</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('matrix')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-grid4"></use></svg></div><div class="tool-text"><h4 data-i18n="priority_matrix">مصفوفة الأولويات</h4><span data-i18n="priority_matrix_sub">رتّب مهامك حسب الأهمية</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('todos')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-list-check"></use></svg></div><div class="tool-text"><h4 data-i18n="todo_list">قائمة المهام</h4><span data-i18n="todo_list_sub">قائمة سريعة مع زر ✓ لشطب المنجز</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('routine')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sun"></use></svg></div><div class="tool-text"><h4 data-i18n="daily_routine">روتين يومي</h4><span data-i18n="daily_routine_sub">روتينك الصباحي والمسائي</span></div><div class="chev">‹</div></div>
@@ -783,7 +803,7 @@
         <label class="switch"><input type="checkbox" id="reminderToggle" onchange="toggleReminder()"><span class="track"></span><span class="thumb"></span></label>
       </div>
       <input type="time" id="reminderTime" value="20:00" onchange="saveReminderTime()">
-      <p class="muted" style="margin-top:10px;" data-i18n="reminder_note">التذكير يعمل فقط أثناء فتح التطبيق بالمتصفح على هذا الجهاز. للحصول على تذكير حقيقي حتى لو التطبيق مغلق، لازم لاحقًا نشره كتطبيق مثبت فعليًا (بعد تحويله لـ APK).</p>
+      <p class="muted" style="margin-top:10px;" data-i18n="reminder_note">يصلك التذكير في وقته حتى لو التطبيق مغلق.</p>
     </div>
     
     <div class="card smart-notify-card">
@@ -808,7 +828,7 @@
         <div class="notify-chip active" id="chip-habits-not" onclick="afaqToggleNotifyChip('habits')"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-check-circle"></use></svg> <span data-i18n="habits">العادات</span></div>
         <div class="notify-chip active" id="chip-library-not" onclick="afaqToggleNotifyChip('library')"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book-open"></use></svg> <span data-i18n="afaq_library">مكتبة آفاق</span></div>
       </div>
-      <p class="notify-note" id="smartNotifyNote" data-i18n="smart_notify_note">ملاحظة: في نسخة الويب الحالية تعمل التذكيرات عندما يكون التطبيق مفتوحًا أو مثبتًا ومفتوحًا. للحصول على إشعارات حتى عند إغلاق التطبيق بالكامل نحتاج لاحقًا Push Notifications مع Backend أو إعدادات Android بعد التحويل.</p>
+      <p class="notify-note" id="smartNotifyNote" data-i18n="smart_notify_note">تصلك التذكيرات حتى لو التطبيق مغلق، وما بتزعجك بالليل (من 9 الصبح لـ 10 المسا).</p>
     </div>
 
     <div class="card">
@@ -818,7 +838,7 @@
     </div>
     <div class="card"><h3 data-i18n="privacy_policy">سياسة الخصوصية</h3><p class="muted" data-i18n="privacy_note">بياناتك تُحفظ محليًا على جهازك فقط، ويمكنك قراءة سياسة الخصوصية الكاملة من الزر أدناه.</p><a class="btn btn-outline privacy-open-btn" href="privacy.html" target="_self" rel="noopener" data-i18n="open_privacy_policy">عرض سياسة الخصوصية الكاملة</a></div>
     <div class="card"><h3 data-i18n="local_data">البيانات المحلية</h3><p class="muted" style="margin-bottom:14px;" data-i18n="local_data_note">يمكنك مسح كل بيانات التطبيق المحفوظة على هذا الجهاز.</p><button class="btn btn-outline" onclick="clearAllData()" data-i18n="clear_data_btn">مسح البيانات المحلية</button></div>
-    <div class="card"><h3 data-i18n="about_app">عن التطبيق</h3><p class="muted" data-i18n="app_version">آفاق | تطوير الحياة — الإصدار 3.0.0</p></div>
+    <div class="card"><h3 data-i18n="about_app">عن التطبيق</h3><p class="muted" data-i18n="app_version">آفاق | تطوير الحياة — الإصدار 2.0</p></div>
   </div>
 
   <!-- ===== DAILY TIP ===== -->
@@ -1025,6 +1045,7 @@
     <p class="hero-sub" data-i18n="habit_board_sub_long">اختر حتى 5 عادات لمتابعتها أسبوعيًا (اضغط اليوم لتسجيله)</p>
     <div id="habitPickWrap"></div>
     <div id="habitBoardWrap" style="margin-top:10px;"></div>
+    <button class="btn btn-outline btn-block" style="margin-top:14px;" onclick="go('flex-week')" data-i18n="flex_week_open">دوامك متغيّر؟ جرّب «أسبوعك بطريقتك»</button>
   </div>
 
   <!-- ===== EISENHOWER MATRIX ===== -->
@@ -1143,6 +1164,13 @@
     </div>
   </div>
   
+  <!-- ===== FLEXIBLE WEEK ===== -->
+  <div class="screen" id="screen-flex-week">
+    <h1 class="hero-title" data-i18n="flex_week">أسبوعك بطريقتك</h1>
+    <p class="hero-sub" data-i18n="flex_week_hero">علّم أيام دوامك وإجازتك، وحط لكل عادة عدد مرات بالأسبوع. يوم الراحة ما بيكسر تقدمك.</p>
+    <div id="flexWeekWrap"></div>
+  </div>
+
   <!-- ===== CUSTOM HABIT BUILDER ===== -->
   <div class="screen" id="screen-habit-builder">
     <h1 class="hero-title" data-i18n="custom_habit_builder">بناء عادة مخصصة</h1>
@@ -1254,12 +1282,14 @@ const K = {
   XP:P+'xp', STREAK:P+'streak', CHECKIN:P+'checkin', ACTIVITY_LOG:P+'activity_log',
   GOALS:P+'goals', WEEKLY:P+'weekly', BOOKS:P+'books', REMINDER:P+'reminder',
   SMART_NOTIFY:P+'smart_notify', SMART_NOTIFY_INT:P+'smart_notify_int',
-  CUSTOM_HABITS:P+'custom_habits', LIFE_AREAS:P+'life_areas'
+  CUSTOM_HABITS:P+'custom_habits', LIFE_AREAS:P+'life_areas',
+  FLEX_DAYS:P+'flex_days', FLEX_GOALS:P+'flex_goals', FLEX_WEEKSTART:P+'flex_weekstart', FLEX_USE:P+'flex_use'
 };
 
 // قواميس الترجمة الشاملة لجميع عناصر واجهة المستخدم
 const I18N_DICT = {
   ar: {
+    flex_week: 'أسبوعك بطريقتك', flex_week_sub: 'أيام دوام وإجازة، وهدف أسبوعي لكل عادة', flex_week_hero: 'علّم أيام دوامك وإجازتك، وحط لكل عادة عدد مرات بالأسبوع. يوم الراحة ما بيكسر تقدمك.', flex_week_open: 'دوامك متغيّر؟ جرّب «أسبوعك بطريقتك»',
     app_title: 'آفاق', welcome_title: 'أهلًا بك في آفاق', welcome_sub: 'خطوة صغيرة اليوم تصنع فرقًا مع الوقت',
     level: 'المستوى', streak_days: 'أيام متتالية', checkin_btn: 'تسجيل حضور اليوم', tip_of_day: 'نصيحة اليوم',
     read_more: 'اقرأ المزيد', mood_indicator: 'مؤشر اليوم', breathing_exercise: 'تمرين تنفس', water_tracking: 'شرب الماء',
@@ -1284,14 +1314,14 @@ const I18N_DICT = {
     fourteen_day_programs: 'برامج 14 يوم', fourteen_day_programs_sub: 'مسارات مصغرة للعادات والتركيز', your_progress: 'تقدمك',
     your_stats: 'إحصائياتك', your_stats_sub: 'نظرة شاملة على نشاطك', achievements: 'الإنجازات',
     achievements_sub: 'الشارات اللي حصّلتها', settings: 'الإعدادات', dark_mode: 'الوضع الداكن',
-    daily_reminder: 'تذكير يومي', enable_reminder: 'تفعيل التذكير', reminder_note: 'التذكير يعمل فقط أثناء فتح التطبيق بالمتصفح على هذا الجهاز.',
+    daily_reminder: 'تذكير يومي', enable_reminder: 'تفعيل التذكير', reminder_note: 'يصلك التذكير في وقته حتى لو التطبيق مغلق.',
     smart_notifications_title: 'إشعارات ذكية خلال اليوم', smart_notifications: 'تفعيل تذكيرات آفاق', notify_every: 'كل كم دقيقة؟',
-    random_tips: 'نصائح عشوائية', habits: 'العادات', smart_notify_note: 'ملاحظة: في نسخة الويب الحالية تعمل التذكيرات عندما يكون التطبيق مفتوحًا.',
+    random_tips: 'نصائح عشوائية', habits: 'العادات', smart_notify_note: 'تصلك التذكيرات حتى لو التطبيق مغلق، وما بتزعجك بالليل (من 9 الصبح لـ 10 المسا).',
     legal_disclaimer: 'التنويه القانوني', legal_text: 'تطبيق آفاق مخصص لتطوير نمط الحياة، ولا يقدم تشخيصًا طبيًا أو علاجًا نفسيًا.',
     show_disclaimer: 'عرض التنويه', privacy_policy: 'سياسة الخصوصية', privacy_note: 'بياناتك تُحفظ محليًا على جهازك فقط، ويمكنك قراءة سياسة الخصوصية الكاملة من الزر أدناه.',
     open_privacy_policy: 'عرض سياسة الخصوصية الكاملة',
     local_data: 'البيانات المحلية', local_data_note: 'يمكنك مسح كل بيانات التطبيق المحفوظة على هذا الجهاز.',
-    clear_data_btn: 'مسح البيانات المحلية', about_app: 'عن التطبيق', app_version: 'آفاق | تطوير الحياة — الإصدار 3.0.0',
+    clear_data_btn: 'مسح البيانات المحلية', about_app: 'عن التطبيق', app_version: 'آفاق | تطوير الحياة — الإصدار 2.0',
     tip_card_sub: 'اضغط على البطاقة لاكتشاف نصيحة اليوم', discover_tip: 'اكتشف نصيحة اليوم', another_tip: 'نصيحة أخرى',
     save: 'حفظ', share: 'مشاركة', another_affirm: 'تأكيد آخر', affirm_sub: 'اقرأها بصوت عالٍ، وصدّقها',
     how_feel_now: 'كيف تشعر الآن؟', mood_advice_title: 'نصيحة مناسبة لحالتك', breath_sub: 'اختر مدة التمرين وابدأ',
@@ -1331,6 +1361,7 @@ const I18N_DICT = {
     saved_tips_label: 'نصائحك المحفوظة', confirm_clear: 'سيتم حذف كل بياناتك المحفوظة على هذا الجهاز. هل أنت متأكد؟'
   },
   en: {
+    flex_week: 'Your Week, Your Way', flex_week_sub: 'Work days, days off, and a weekly goal per habit', flex_week_hero: 'Mark your work days and days off, and give each habit a number of times per week. A rest day never breaks your progress.', flex_week_open: 'Shifting schedule? Try "Your Week, Your Way"',
     app_title: 'Afaq', welcome_title: 'Welcome to Afaq', welcome_sub: 'A small step today makes a difference over time',
     level: 'Level', streak_days: 'Streak Days', checkin_btn: 'Log Today Attendance', tip_of_day: 'Tip of the Day',
     read_more: 'Read More', mood_indicator: 'Daily Mood', breathing_exercise: 'Breathing Exercise', water_tracking: 'Water Tracker',
@@ -1355,14 +1386,14 @@ const I18N_DICT = {
     fourteen_day_programs: '14-Day Programs', fourteen_day_programs_sub: 'Mini tracks for habits and focus', your_progress: 'Your Progress',
     your_stats: 'Your Stats', your_stats_sub: 'A comprehensive look at your activity', achievements: 'Achievements',
     achievements_sub: 'Badges you have unlocked', settings: 'Settings', dark_mode: 'Dark Mode',
-    daily_reminder: 'Daily Reminder', enable_reminder: 'Enable Reminder', reminder_note: 'Reminder works only when application is open in browser.',
+    daily_reminder: 'Daily Reminder', enable_reminder: 'Enable Reminder', reminder_note: 'Your reminder arrives on time, even when the app is closed.',
     smart_notifications_title: 'Smart Notifications', smart_notifications: 'Enable Afaq Reminders', notify_every: 'Every X minutes?',
-    random_tips: 'Random Tips', habits: 'Habits', smart_notify_note: 'Note: In current web version notifications work while app is running.',
+    random_tips: 'Random Tips', habits: 'Habits', smart_notify_note: 'Reminders arrive even when the app is closed, and stay quiet at night (9 AM to 10 PM only).',
     legal_disclaimer: 'Legal Disclaimer', legal_text: 'Afaq app is for lifestyle tracking and development, not medical diagnosis.',
     show_disclaimer: 'Show Disclaimer', privacy_policy: 'Privacy Policy', privacy_note: 'All data is stored locally on your device. You can read the full Privacy Policy using the button below.',
     open_privacy_policy: 'Open Full Privacy Policy',
     local_data: 'Local Data', local_data_note: 'You can wipe all saved application data from this device completely.',
-    clear_data_btn: 'Clear Local Data', about_app: 'About App', app_version: 'Afaq | Life Design — Version 3.0.0',
+    clear_data_btn: 'Clear Local Data', about_app: 'About App', app_version: 'Afaq | Life Development — Version 2.0',
     tip_card_sub: 'Click the card to discover today\'s tip', discover_tip: 'Discover today\'s tip', another_tip: 'Another Tip',
     save: 'Save', share: 'Share', another_affirm: 'Another Affirmation', affirm_sub: 'Read it out loud and believe it',
     how_feel_now: 'How do you feel right now?', mood_advice_title: 'Advice suited for your mood', breath_sub: 'Choose duration and start',
@@ -2118,8 +2149,8 @@ const DEFAULT_ROUTINE_EN = {
 };
 
 const SCREEN_TITLES = {
-  ar: {home:'آفاق', tools:'الأدوات', settings:'الإعدادات', 'daily-tip':'نصيحة اليوم', affirmations:'التأكيدات اليومية', mood:'مؤشر اليوم', breathing:'تمرين التنفس', reflection:'سؤال للتأمل', gratitude:'دفتر الامتنان', challenge:'تحدي صغير', wheel:'عجلة الحياة', pomodoro:'مؤقت التركيز', water:'متتبع الماء', habit:'لوحة العادات', matrix:'مصفوفة الأولويات', todos:'قائمة المهام', routine:'روتين يومي', journal:'المفكرة اليومية', goals:'أهدافي', weekly:'المراجعة الأسبوعية', reading:'قائمة القراءة', stats:'إحصائياتك', achievements:'إنجازاتك', onboarding:'تهيئة تجربتك', 'habit-builder':'بناء عادة مخصصة', 'life-areas':'مجالات الحياة', 'tips-library':'مكتبة النصائح', programs:'برامج 14 يوم'},
-  en: {home:'Afaq Home', tools:'Growth Tools', settings:'Settings Panel', 'daily-tip':'Daily Insight', affirmations:'Affirmations', mood:'Mood Indicator', breathing:'Breathing Zen', reflection:'Self Reflection', gratitude:'Gratitude Ledger', challenge:'Micro Challenge', wheel:'Wheel of Life', pomodoro:'Focus Matrix', water:'Hydration Tracker', habit:'Habit Board', matrix:'Eisenhower Matrix', todos:'To-Do List', routine:'Daily Routines', journal:'Personal Diary', goals:'Strategic Goals', weekly:'Weekly Audit', reading:'Reading Archive', stats:'Analytics Dashboard', achievements:'Milestones', onboarding:'Onboarding Setup', 'habit-builder':'Habit Loop Architect', 'life-areas':'Life Spheres', 'tips-library':'Knowledge Vault', programs:'14-Day Micro-Courses'}
+  ar: {home:'آفاق', tools:'الأدوات', settings:'الإعدادات', 'daily-tip':'نصيحة اليوم', affirmations:'التأكيدات اليومية', mood:'مؤشر اليوم', breathing:'تمرين التنفس', reflection:'سؤال للتأمل', gratitude:'دفتر الامتنان', challenge:'تحدي صغير', wheel:'عجلة الحياة', pomodoro:'مؤقت التركيز', water:'متتبع الماء', habit:'لوحة العادات', matrix:'مصفوفة الأولويات', todos:'قائمة المهام', routine:'روتين يومي', journal:'المفكرة اليومية', goals:'أهدافي', weekly:'المراجعة الأسبوعية', reading:'قائمة القراءة', stats:'إحصائياتك', achievements:'إنجازاتك', onboarding:'تهيئة تجربتك', 'habit-builder':'بناء عادة مخصصة', 'life-areas':'مجالات الحياة', 'tips-library':'مكتبة النصائح', programs:'برامج 14 يوم', 'flex-week':'أسبوعك بطريقتك'},
+  en: {home:'Afaq Home', tools:'Growth Tools', settings:'Settings Panel', 'daily-tip':'Daily Insight', affirmations:'Affirmations', mood:'Mood Indicator', breathing:'Breathing Zen', reflection:'Self Reflection', gratitude:'Gratitude Ledger', challenge:'Micro Challenge', wheel:'Wheel of Life', pomodoro:'Focus Matrix', water:'Hydration Tracker', habit:'Habit Board', matrix:'Eisenhower Matrix', todos:'To-Do List', routine:'Daily Routines', journal:'Personal Diary', goals:'Strategic Goals', weekly:'Weekly Audit', reading:'Reading Archive', stats:'Analytics Dashboard', achievements:'Milestones', onboarding:'Onboarding Setup', 'habit-builder':'Habit Loop Architect', 'life-areas':'Life Spheres', 'tips-library':'Knowledge Vault', programs:'14-Day Micro-Courses', 'flex-week':'Your Week, Your Way'}
 };
 
 /* ===== Navigation Core Engine ===== */
@@ -2152,12 +2183,20 @@ function go(name){
     goals:renderGoals, weekly:renderWeekly, reading:renderReading, 
     stats:renderStats, achievements:renderAchievements, onboarding:renderOnboarding, 
     'habit-builder':renderHabitBuilder, 'life-areas':renderLifeAreas, 
-    'tips-library':renderTipsLibrary, programs:renderPrograms
+    'tips-library':renderTipsLibrary, programs:renderPrograms, 'flex-week':renderFlexWeek
   };
   if(renderers[name]) renderers[name]();
 }
 
-function goBack(){ if(navStack.length>1){ navStack.pop(); showScreen(navStack[navStack.length-1]); } }
+function goBack(){
+  if(navStack.length>1){
+    navStack.pop();
+    const prev = navStack[navStack.length-1];
+    showScreen(prev);
+    if(prev==='home' && typeof renderHome==='function') renderHome();
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===navStack[0]));
+  }
+}
 function goTab(tab){ navStack=[tab]; showScreen(tab); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab)); if(tab==='home') renderHome(); setTimeout(translateVisibleScreen,0); }
 
 let toastTimer;
@@ -2264,6 +2303,12 @@ function translateVisibleScreen(){
 function addXP(amount){ let xp=getData(K.XP,0); xp+=amount; setData(K.XP,xp); updateHeroStats(); }
 function levelInfo(xp){ const level=Math.floor(xp/100)+1; const progress=xp%100; return {level, progress}; }
 function updateStreakOnce(){
+  // v2.0: نظام سلسلة واحد يعتمد على أيام الاستخدام (كان هناك نظامان يكتبان فوق بعض)
+  if(typeof afaqGetVisits==='function'){
+    const v=afaqGetVisits(); const t0=todayKey();
+    if(!v[t0]){ v[t0]=true; afaqSetVisits(v); }
+    const st=afaqCalculateStreak(v); const s2={last:t0,count:st.current,longest:st.longest}; setData(K.STREAK,s2); return s2;
+  }
   let s=getData(K.STREAK, {last:null, count:0, longest:0});
   const t=todayKey();
   if(s.last===t) return s;
@@ -2282,6 +2327,20 @@ function logActivity(){
   updateStreakOnce();
 }
 function reward(xp){ logActivity(); addXP(xp); }
+// v2.0: مكافأة مرة واحدة فقط لكل عنصر في اليوم (يمنع جمع النقاط بالضغط المتكرر)
+function rewardOnce(id, xp){
+  const k = P+'xp_once'; const log = getData(k, {}); const t = todayKey();
+  if(log._d !== t){ Object.keys(log).forEach(x=>delete log[x]); log._d = t; }
+  if(log[id]){ logActivity(); return false; }
+  log[id] = 1; setData(k, log); reward(xp); return true;
+}
+// v2.0: حد يومي للمكافآت المتكررة (تحدي، تأكيدات...)
+function rewardCapped(id, xp, maxPerDay){
+  const k = P+'xp_cap'; const log = getData(k, {}); const t = todayKey();
+  if(log._d !== t){ Object.keys(log).forEach(x=>delete log[x]); log._d = t; }
+  log[id] = (log[id]||0) + 1; setData(k, log);
+  if(log[id] <= maxPerDay) reward(xp); else logActivity();
+}
 function updateHeroStats(){
   const lang = currentLang();
   const xp=getData(K.XP,0); const {level, progress}=levelInfo(xp);
@@ -2408,10 +2467,10 @@ function renderHome(){
   const tipsPool = lang === 'ar' ? AR_DAILY_TIPS : EN_DAILY_TIPS;
   document.getElementById('home-tip-text').textContent = tipsPool[new Date().getDate() % tipsPool.length];
   
-  const habits = getData(K.HABITS_SEL, ['water', 'reading', 'breathe']);
+  const habits = getData(K.HABITS_SEL, ['water', 'reading']);
   const prog = getData(K.HABIT_PROG, {});
   let total=0, done=0;
-  habits.forEach(h=>{ total+=7; const days = (prog[h]&&prog[h].days)||{}; done += Object.keys(days).filter(d=>days[d]).length; });
+  habits.forEach(h=>{ total+=7; const days = (prog[h]&&prog[h].days)||{}; for(let i=0;i<7;i++){ if(days[dateKeyOffset(i)]) done++; } });
   
   const progText = habits.length ? `${done}/${total} ` + I18N_DICT[lang]['achievements_count'] : I18N_DICT[lang]['no_habits'];
   document.getElementById('home-progress-text').textContent = progText;
@@ -2520,7 +2579,7 @@ function renderAffirmations(){
 function newAffirmation(){ 
   const pool = currentLang() === 'ar' ? AR_AFFIRMATIONS : EN_AFFIRMATIONS;
   currentAffirmation=pickRandom(pool, currentAffirmation); 
-  document.getElementById('affirmText').textContent=currentAffirmation; reward(3); 
+  document.getElementById('affirmText').textContent=currentAffirmation; rewardCapped('affirmation', 3, 5); 
 }
 
 /* ===== Mood Analytics Module ===== */
@@ -2659,8 +2718,10 @@ function saveGratitude(){
 function updateGratitudeStreak(){
   const list = getData(K.GRATITUDE, []);
   const uniqueDays = [...new Set(list.map(item => item.date))].sort();
-  let count = uniqueDays.includes(todayKey()) ? 1 : 0;
-  // حساب السلسلة المتتالية البسيطة
+  // v2.0: سلسلة أيام متتالية حقيقية (تبدأ من اليوم أو من أمس إذا لم تكتب اليوم بعد)
+  const daySet = new Set(uniqueDays);
+  let count = 0, start = daySet.has(todayKey()) ? 0 : 1;
+  for(let i=start;i<400;i++){ if(daySet.has(dateKeyOffset(i))) count++; else break; }
   document.getElementById('gratitudeStreak').innerHTML = ic('flame','icon-sm') + ` ${I18N_DICT[currentLang()]['streak']} ${count} ${I18N_DICT[currentLang()]['day']}`;
 }
 function renderGratitudeEntries(){
@@ -2668,7 +2729,7 @@ function renderGratitudeEntries(){
   const html = list.slice(-5).reverse().map(item => `
     <div class="entry-item">
       <div class="date">${item.date}</div>
-      <div>${item.text}</div>
+      <div>${escapeHtml(item.text)}</div>
     </div>
   `).join('');
   document.getElementById('gratitudeEntries').innerHTML = html;
@@ -2681,7 +2742,7 @@ function rollChallenge(){
   const challenge = pickRandom(pool);
   document.getElementById('challengeText').textContent = challenge;
   document.getElementById('challengeCard').style.display = 'block';
-  reward(5);
+  rewardCapped('challenge', 5, 3);
 }
 
 /* ===== Wheel of Life Core Engine (Canvas) - v1.4 موسّعة ===== */
@@ -3153,8 +3214,132 @@ function toggleHabitsLogDay(hId, dateStr){
   const state = !prog[hId].days[dateStr];
   prog[hId].days[dateStr] = state;
   setData(K.HABIT_PROG, prog);
-  if(state) reward(5);
+  if(state) rewardOnce('habit:'+hId+':'+dateStr, 5);
   renderHabitScreen();
+}
+
+
+/* ===== Flexible Week: work days / days off + weekly targets ===== */
+// Everything stays on the device (localStorage), like the rest of Afaq. Ticks are shared with the Habit Board.
+function fwKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fwWeekDates(){
+  const start = getData(K.FLEX_WEEKSTART, 6); // 6 = Saturday, 0 = Sunday, 1 = Monday
+  const d = new Date(); d.setHours(12,0,0,0);
+  const back = (d.getDay() - start + 7) % 7;
+  d.setDate(d.getDate() - back);
+  const out = [];
+  for(let i=0;i<7;i++){ const x = new Date(d); x.setDate(d.getDate()+i); out.push(x); }
+  return out;
+}
+function fwT(ar, en){ return currentLang()==='ar' ? ar : en; }
+function fwDayName(d){ return d.toLocaleDateString(currentLang()==='ar'?'ar-EG':'en-US',{weekday:'short'}); }
+function fwMatches(when, type){ return when==='any' || when===type; }
+function fwMarkUse(){
+  const use = getData(K.FLEX_USE, {});
+  const k = todayKey();
+  if(!use[k]){ use[k] = 1; setData(K.FLEX_USE, use); }
+}
+function renderFlexWeek(){
+  fwMarkUse();
+  const lang = currentLang();
+  const pool = HABITS_DATA[lang];
+  const selected = getData(K.HABITS_SEL, ['water', 'reading']);
+  const days = getData(K.FLEX_DAYS, {});
+  const goals = getData(K.FLEX_GOALS, {});
+  const prog = getData(K.HABIT_PROG, {});
+  const week = fwWeekDates();
+  const tKey = todayKey();
+  const start = getData(K.FLEX_WEEKSTART, 6);
+
+  let html = `<div class="card"><h3>${fwT('أيام هالأسبوع','This week')}</h3><p class="muted" style="font-size:12.5px;margin:0 0 10px;">${fwT('اضغط على اليوم: دوام، إجازة، أو بدون تحديد.','Tap a day: work, day off, or unset.')}</p><div class="fw-week">`;
+  week.forEach(d => {
+    const k = fwKey(d), t = days[k] || '';
+    const lbl = t==='work' ? fwT('دوام','Work') : t==='off' ? fwT('إجازة','Off') : '—';
+    html += `<div class="fw-day ${t} ${k===tKey?'today':''}" onclick="fwCycleDay('${k}')"><b>${fwDayName(d)}</b><span>${d.getDate()}</span><span>${lbl}</span></div>`;
+  });
+  html += `</div><div class="fw-legend"><span><i class="fw-dot" style="background:var(--primary)"></i>${fwT('دوام','Work')}</span><span><i class="fw-dot" style="background:#D4A373"></i>${fwT('إجازة','Day off')}</span></div>`;
+  html += `<div class="fw-row" style="margin-top:10px;"><span class="muted" style="font-size:12px;">${fwT('الأسبوع بيبلّش:','Week starts:')}</span>`;
+  [[6,fwT('السبت','Sat')],[0,fwT('الأحد','Sun')],[1,fwT('الاثنين','Mon')]].forEach(o => {
+    html += `<button class="btn-chip ${start===o[0]?'active':''}" onclick="fwSetWeekStart(${o[0]})">${o[1]}</button>`;
+  });
+  html += `<button class="btn-chip" onclick="fwCopyLastWeek()">${fwT('نفس الأسبوع الماضي','Same as last week')}</button></div></div>`;
+
+  let met = 0;
+  selected.forEach(hId => {
+    const meta = pool.find(item => item.id === hId) || pool[0];
+    const g = goals[hId] || {target: 3, when: 'any'};
+    let done = 0, slotsLeft = 0;
+    let ticks = '';
+    week.forEach(d => {
+      const k = fwKey(d), type = days[k] || '';
+      const fits = g.when==='any' || type===g.when;
+      const isDone = !!(prog[hId] && prog[hId].days && prog[hId].days[k]);
+      const future = k > tKey;
+      if(isDone && fits) done++;
+      if(!isDone && fits && k >= tKey) slotsLeft++;
+      const cls = isDone ? 'done' : future ? 'future' : (!fits ? 'skip' : '');
+      ticks += `<div class="fw-tick ${cls}" ${future?'':`onclick="fwToggleTick('${hId}','${k}')"`}>${k===tKey?'★':fwDayName(d)}</div>`;
+    });
+    const left = Math.max(0, g.target - done);
+    if(left===0) met++;
+    let status;
+    if(left===0) status = `<span class="fw-met">${fwT('هدف الأسبوع تحقق','Weekly goal reached')} ✓</span>`;
+    else if(slotsLeft >= left) status = fwT(`باقيلك ${left} من ${g.target}، وعندك ${slotsLeft} يوم مناسب هالأسبوع.`, `${left} of ${g.target} left, with ${slotsLeft} matching days to go.`);
+    else status = fwT(`باقيلك ${left}، والأيام المناسبة قليلة. فيك تخفّف الهدف لهالأسبوع بدون ما تخسر شي.`, `${left} left and few matching days. You can lower this week's goal, no penalty.`);
+    html += `<div class="card fw-habit"><h4>${ic(meta.icon,'icon-sm')} ${meta.label}</h4>
+      <div class="progress-track" style="height:8px;border-radius:6px;background:var(--border);overflow:hidden;"><div class="progress-fill" style="width:${Math.min(100,Math.round(done/g.target*100))}%"></div></div>
+      <div class="fw-status">${done}/${g.target} · ${status}</div>
+      <div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('كم مرة بالأسبوع:','Times per week:')}</span>`;
+    for(let n=1;n<=7;n++) html += `<button class="btn-chip ${g.target===n?'active':''}" onclick="fwSetGoal('${hId}','target',${n})">${n}</button>`;
+    html += `</div><div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('بأي أيام:','On:')}</span>`;
+    [['any',fwT('أي يوم','Any day')],['work',fwT('أيام الدوام','Work days')],['off',fwT('أيام الإجازة','Days off')]].forEach(o => {
+      html += `<button class="btn-chip ${g.when===o[0]?'active':''}" onclick="fwSetGoal('${hId}','when','${o[0]}')">${o[1]}</button>`;
+    });
+    html += `</div><div class="fw-ticks">${ticks}</div></div>`;
+  });
+  if(selected.length){
+    html += `<div class="card"><h3>${fwT('ملخص الأسبوع','Week summary')}</h3><p class="lead">${fwT(`حققت هدف ${met} من ${selected.length} عادات.`,`Goal reached for ${met} of ${selected.length} habits.`)}</p><button class="btn btn-outline btn-block" onclick="go('habit')">${fwT('اختار عاداتك من لوحة العادات','Pick your habits on the Habit Board')}</button></div>`;
+  }
+  const useDays = Object.keys(getData(K.FLEX_USE, {})).length;
+  html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px;">${fwT(`فتحت هالشاشة ${useDays} يوم. محفوظ على جهازك بس.`,`Opened on ${useDays} days. Stored on this device only.`)}</p>`;
+  document.getElementById('flexWeekWrap').innerHTML = html;
+}
+function fwCycleDay(k){
+  const days = getData(K.FLEX_DAYS, {});
+  const next = !days[k] ? 'work' : days[k]==='work' ? 'off' : '';
+  if(next) days[k] = next; else delete days[k];
+  setData(K.FLEX_DAYS, days);
+  renderFlexWeek();
+}
+function fwSetWeekStart(n){ setData(K.FLEX_WEEKSTART, n); renderFlexWeek(); }
+function fwCopyLastWeek(){
+  const days = getData(K.FLEX_DAYS, {});
+  let copied = 0;
+  fwWeekDates().forEach(d => {
+    const prev = new Date(d); prev.setDate(d.getDate()-7);
+    const pk = fwKey(prev), k = fwKey(d);
+    if(days[pk]){ days[k] = days[pk]; copied++; }
+  });
+  setData(K.FLEX_DAYS, days);
+  showToast(copied ? fwT('نسخت جدول الأسبوع الماضي','Copied last week') : fwT('ما في جدول للأسبوع الماضي','Nothing set last week'));
+  renderFlexWeek();
+}
+function fwSetGoal(hId, field, val){
+  const goals = getData(K.FLEX_GOALS, {});
+  goals[hId] = goals[hId] || {target: 3, when: 'any'};
+  goals[hId][field] = val;
+  setData(K.FLEX_GOALS, goals);
+  renderFlexWeek();
+}
+function fwToggleTick(hId, k){
+  const prog = getData(K.HABIT_PROG, {});
+  if(!prog[hId]) prog[hId] = {days: {}};
+  if(!prog[hId].days) prog[hId].days = {};
+  const state = !prog[hId].days[k];
+  prog[hId].days[k] = state;
+  setData(K.HABIT_PROG, prog);
+  if(state) rewardOnce('habit:'+hId+':'+k, 5);
+  renderFlexWeek();
 }
 
 /* ===== Priority Eisenhower Matrix Module ===== */
@@ -3166,7 +3351,7 @@ function renderMatrix(){
     if(!wrap) return;
     wrap.innerHTML = (data[q] || []).map((t, idx) => `
       <div class="q-item ${t.done?'done':''}">
-        <span onclick="toggleMatrixItemState('${q}', ${idx})">${t.text}</span>
+        <span onclick="toggleMatrixItemState('${q}', ${idx})">${escapeHtml(t.text)}</span>
         <button onclick="deleteMatrixTaskRow('${q}', ${idx})">✕</button>
       </div>
     `).join('');
@@ -3188,7 +3373,7 @@ function toggleMatrixItemState(quad, idx){
   const data = getData(K.MATRIX, {important:[], schedule:[], delegate:[], eliminate:[]});
   data[quad][idx].done = !data[quad][idx].done;
   setData(K.MATRIX, data);
-  if(data[quad][idx].done) reward(3);
+  if(data[quad][idx].done) rewardOnce('matrix:'+quad+':'+data[quad][idx].text, 3);
   renderMatrix();
 }
 function deleteMatrixTaskRow(quad, idx){
@@ -3219,7 +3404,7 @@ function renderRoutine(){
     html += `
       <div class="routine-item ${isDone}">
         <div class="check-circle-sm" onclick="toggleRoutineItemCheck('${item.id}')">✓</div>
-        <span class="rtext">${item.text}</span>
+        <span class="rtext">${escapeHtml(item.text)}</span>
         <button onclick="removeRoutineItemRow('${item.id}')">✕</button>
       </div>
     `;
@@ -3246,7 +3431,7 @@ function toggleRoutineItemCheck(id){
   const doneLog = getData(K.ROUTINE_DONE, {});
   let todayDone = doneLog[todayKey()] || [];
   if(todayDone.includes(id)){ todayDone = todayDone.filter(x => x !== id); }
-  else { todayDone.push(id); reward(4); }
+  else { todayDone.push(id); rewardOnce('routine:'+id, 4); }
   doneLog[todayKey()] = todayDone;
   setData(K.ROUTINE_DONE, doneLog);
   renderRoutine();
@@ -3269,7 +3454,7 @@ function renderJournal(){
   document.getElementById('journalEntries').innerHTML = items.slice(-4).reverse().map(j => `
     <div class="entry-item">
       <div class="date">${j.date}</div>
-      <p style="margin:0; font-size:14px; line-height:1.6;">${j.text}</p>
+      <p style="margin:0; font-size:14px; line-height:1.6;">${escapeHtml(j.text)}</p>
     </div>
   `).join('');
 }
@@ -3294,7 +3479,7 @@ function renderGoals(){
     const milestonesHtml = (g.milestones || []).map((m, mIdx) => `
       <div class="milestone-item ${m.done?'done':''}">
         <div class="check-circle-sm" style="width:18px;height:18px;font-size:10px;" onclick="toggleMilestoneCheck(${idx}, ${mIdx})">✓</div>
-        <span>${m.text}</span>
+        <span>${escapeHtml(m.text)}</span>
       </div>
     `).join('');
     
@@ -3302,7 +3487,7 @@ function renderGoals(){
       <div class="card goal-card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start;">
           <div>
-            <h4 style="margin:0 0 4px;">${g.title}</h4>
+            <h4 style="margin:0 0 4px;">${escapeHtml(g.title)}</h4>
             ${g.date?`<span class="muted" style="font-size:11px;">🎯 ${g.date}</span>`:''}
           </div>
           <button style="background:none;border:none;color:var(--text-secondary);cursor:pointer;" onclick="deleteGoalRow(${idx})">✕</button>
@@ -3368,11 +3553,12 @@ function renderWeekly(){
   document.getElementById('weeklyForm').innerHTML = html;
   
   const history = getData(K.WEEKLY, []);
-  document.getElementById('weeklyHistory').innerHTML = history.reverse().map(h => `
-    <div class="entry-item">
-      <div class="date">📅 Week Audit: ${h.date}</div>
-      <p class="muted" style="margin:4px 0 0; font-size:12.5px;">${h.summary || ''}</p>
-    </div>
+  document.getElementById('weeklyHistory').innerHTML = history.slice().reverse().map(h => `
+    <details class="entry-item weekly-entry">
+      <summary><span class="date">📅 ${lang==='ar'?'مراجعة أسبوع':'Week review'}: ${h.date}</span>
+      <p class="muted" style="margin:4px 0 0; font-size:12.5px;">${escapeHtml(h.summary || '')}</p></summary>
+      ${(h.answers||[]).map(a=>`<div class="weekly-qa"><b>${escapeHtml(a.q)}</b><p>${escapeHtml(a.a)}</p></div>`).join('')}
+    </details>
   `).join('');
 }
 function saveWeeklyReview(){
@@ -3387,7 +3573,7 @@ function saveWeeklyReview(){
   if(!filled){ showToast(lang==='ar'?'الرجاء الإجابة على جميع الأسئلة':'Please fill all reflection questions'); return; }
   
   const history = getData(K.WEEKLY, []);
-  history.push({date: todayKey(), summary: answers[0].a});
+  history.push({date: todayKey(), summary: answers[0].a, answers});
   setData(K.WEEKLY, history);
   reward(30);
   showToast(lang==='ar'?'تم حفظ مراجعتك الأسبوعية بنجاح (+30)':'Weekly review saved successfully (+30)');
@@ -3406,8 +3592,8 @@ function renderReading(){
   document.getElementById('booksList').innerHTML = list.map((b, idx) => `
     <div class="book-item">
       <div class="bi-info">
-        <div class="bi-title">${b.title}</div>
-        ${b.author?`<div class="bi-author">${b.author}</div>`:''}
+        <div class="bi-title">${escapeHtml(b.title)}</div>
+        ${b.author?`<div class="bi-author">${escapeHtml(b.author)}</div>`:''}
         <div class="stars">
           ${[1,2,3,4,5].map(star => `<span class="star-btn ${star<=(b.rating||0)?'on':''}" onclick="rateBookRow(${idx}, ${star})">★</span>`).join('')}
         </div>
@@ -3474,9 +3660,9 @@ function renderHabitBuilder(){
   const list = getData(K.CUSTOM_HABITS, []);
   document.getElementById('customHabitsList').innerHTML = list.map((h, idx) => `
     <div class="custom-habit-card" style="margin-top:10px;">
-      <h4>✨ ${h.name} <span class="muted" style="font-size:11px;">(${h.category})</span></h4>
+      <h4>✨ ${escapeHtml(h.name)} <span class="muted" style="font-size:11px;">(${escapeHtml(h.category)})</span></h4>
       <div style="font-size:12.5px; line-height:1.6; margin-top:4px;">
-        <div><b>Cue:</b> ${h.cue}</div><div><b>Reward:</b> ${h.reward}</div>
+        <div><b>${currentLang()==='ar'?'المحفّز':'Cue'}:</b> ${escapeHtml(h.cue)}</div><div><b>${currentLang()==='ar'?'المكافأة':'Reward'}:</b> ${escapeHtml(h.reward)}</div>
       </div>
       <div class="custom-habit-row"><button class="btn btn-outline btn-block btn-sm" onclick="deleteCustomHabitRow(${idx})">${currentLang()==='ar'?'إلغاء العادة':'Remove Habit'}</button></div>
     </div>
@@ -3799,7 +3985,7 @@ function renderAfaqDailyDashboard(){
   const lang=currentLang(); afaqMarkDailyVisit(); const snap=afaqStatsSnapshot(); const title=afaqCurrentTitle(snap,lang); const next=afaqNextReward(snap,lang);
   if(typeof updateHeroStats==='function') updateHeroStats();
   const visits=snap.visits;
-  const cal=Array.from({length:30},(_,idx)=>{ const off=29-idx, key=dateKeyOffset(off), done=!!visits[key], today=off===0; return `<div class="daily-day ${done?'done':''} ${today?'today':''}" title="${key}">${done?'':new Date(key).getDate()}</div>`; }).join('');
+  const cal=Array.from({length:30},(_,idx)=>{ const off=29-idx, key=dateKeyOffset(off), done=!!visits[key], today=off===0; return `<div class="daily-day ${done?'done':''} ${today?'today':''}" title="${key}">${done?'':Number(key.slice(8,10))}</div>`; }).join('');
   const unlocked=AFAQ_BADGES[lang].filter(b=>b.check(snap));
   const preview=AFAQ_BADGES[lang].slice(0,6).map(b=>`<div class="reward-mini ${b.check(snap)?'unlocked':''}">${ic(b.icon,'icon-sm')}<div class="r-title">${b.title}</div><div class="r-desc">${b.desc}</div></div>`).join('');
   const labels={ar:{daily:'لوحة حضورك اليومية',days:'أيام متتالية',longest:'أطول سلسلة',title:'لقبك الحالي',next:'الجائزة القادمة',tools:'أدواتك اليومية',focus:'مؤقت التركيز',water:'شرب الماء',breath:'تنفس وهدوء',library:'مكتبة آفاق العربية',focusSub:'جلسة تركيز قصيرة',waterSub:'تابع أكواب اليوم',breathSub:'دقيقة تعيد الاتزان',librarySub:'كتب وصوتيات عربية',moreTools:'مزيد من الأدوات'},en:{daily:'Your daily check-in board',days:'day streak',longest:'Longest streak',title:'Current title',next:'Next reward',tools:'Your Daily Tools',focus:'Focus Timer',water:'Water',breath:'Breathing',library:'Arabic Afaq Library',focusSub:'Start a short focus session',waterSub:'Track today’s cups',breathSub:'One minute to reset',librarySub:'Arabic books and audio',moreTools:'More Tools'}}[lang];
@@ -4428,7 +4614,8 @@ function clearCompletedTodos(){
   renderTodos();
   showToast(currentLang()==='ar'?'تم مسح المهام المنجزة':'Cleared completed tasks');
 }
-function escapeHtml(s){
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeHtml_legacy(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 // مزامنة قائمة المهام مع ودجة Android (إن وُجدت) - v1.7: يرسل JSON كامل
@@ -4605,7 +4792,12 @@ window.handleAndroidBackButton = function() {
     afaqCloseViewer();
     return true;
   }
-  if (navStack.length > 1 || navStack[0] !== 'home') {
+  if (typeof afaqCloseTopSheet === 'function' && afaqCloseTopSheet()) return true;
+  if (navStack.length > 1) {
+    goBack();
+    return true;
+  }
+  if (navStack[0] !== 'home') {
     goTab('home');
     return true;
   }
