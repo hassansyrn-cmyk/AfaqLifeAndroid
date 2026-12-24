@@ -687,12 +687,17 @@ window.toggleLanguage = toggleLanguage = function(){
   if(cur === 'insights'){ const t = document.getElementById('screenTitle'); if(t) t.textContent = L('تقدّمي', 'My Progress'); }
 };
 
+/* ---------- system bars follow dark mode ---------- */
+const _applyTheme = applyTheme;
+window.applyTheme = applyTheme = function(mode){ _applyTheme(mode); if(has('setSystemTheme')) bridge().setSystemTheme(mode === 'dark'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = mode === 'dark' ? '#0F1513' : '#F5F1E8'; };
+
 /* ---------- boot ---------- */
 function boot(){
   ensureInsightsScreen(); buildNav();
   if(navStack[navStack.length - 1] === 'home') renderHomeV2();
   setTimeout(updateNav, 60); addEventListener('resize', updateNav);
   syncNativeReminders();
+  if(has('setSystemTheme')) bridge().setSystemTheme(getData(K.THEME, 'light') === 'dark');
   document.addEventListener('visibilitychange', () => { if(!document.hidden && navStack[navStack.length - 1] === 'home') renderHomeV2(); });
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else boot();

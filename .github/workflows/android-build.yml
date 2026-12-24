@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build Signed AAB
+    name: Build Signed AAB and Debug APK
     runs-on: ubuntu-latest
 
     steps:
@@ -31,8 +31,8 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Build release AAB unsigned
-        run: ./gradlew clean bundleRelease
+      - name: Build debug APK and release AAB
+        run: ./gradlew clean assembleDebug bundleRelease
 
       - name: Decode keystore
         run: |

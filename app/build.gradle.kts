@@ -11,8 +11,8 @@ android {
         applicationId = "com.hassansyrn.afaqlife"
         minSdk = 23
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.8"
+        versionCode = 14
+        versionName = "2.0"
     }
 
     compileOptions {
