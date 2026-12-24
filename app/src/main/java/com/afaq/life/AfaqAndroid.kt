@@ -392,6 +392,66 @@ class AfaqAndroid(
         }
     }
 
+    // ===== آفاق برو =====
+
+    /** حالة البرو كـ JSON. القرار من Google Play، وهذي نسخة محفوظة لآخر تحقق. */
+    @JavascriptInterface
+    fun getProState(): String = ProBilling.stateJson(context)
+
+    /** الأسعار الحقيقية من Play بعملة المستخدم، أو {"ready":false} إذا المنتج ما وصل بعد. */
+    @JavascriptInterface
+    fun getProPrices(): String = (context as? MainActivity)?.takeIf { it.isProBillingReady() }?.proBilling?.pricesJson()
+        ?: "{\"ready\":false}"
+
+    @JavascriptInterface
+    fun buyPro(plan: String) {
+        mainHandler.post { (context as? MainActivity)?.takeIf { it.isProBillingReady() }?.proBilling?.buy(plan) }
+    }
+
+    @JavascriptInterface
+    fun restorePro() {
+        mainHandler.post { (context as? MainActivity)?.takeIf { it.isProBillingReady() }?.proBilling?.restore() }
+    }
+
+    @JavascriptInterface
+    fun manageProSubscription() {
+        mainHandler.post { (context as? MainActivity)?.takeIf { it.isProBillingReady() }?.proBilling?.openManageSubscription() }
+    }
+
+    /** نسخة الاختبار فقط: تشغيل/إيقاف محاكاة البرو. لا يعمل في نسخة المتجر. */
+    @JavascriptInterface
+    fun setDebugPro(on: Boolean) {
+        if (!BuildConfig.DEBUG) return
+        ProBilling.setDebugOverride(context, on)
+        mainHandler.post { (context as? MainActivity)?.onProStateChanged() }
+    }
+
+    @JavascriptInterface
+    fun cloudBackupStatus(): String = CloudBackup.statusJson(context)
+
+    @JavascriptInterface
+    fun cloudBackupSetup(passphrase: String) {
+        if (!ProBilling.isPro(context) || passphrase.length < 6) return
+        mainHandler.post { (context as? MainActivity)?.startCloudSetup(passphrase) }
+    }
+
+    @JavascriptInterface
+    fun cloudBackupWrite(json: String) {
+        if (!ProBilling.isPro(context)) return
+        (context as? MainActivity)?.cloudWrite(json)
+    }
+
+    /** الاسترجاع مسموح للكل، حتى من ألغى البرو ما يخسر بياناته. */
+    @JavascriptInterface
+    fun cloudBackupRestore(passphrase: String) {
+        mainHandler.post { (context as? MainActivity)?.startCloudRestore(passphrase) }
+    }
+
+    @JavascriptInterface
+    fun cloudBackupUnlink() {
+        CloudBackup.unlink(context)
+    }
+
     /** يفتح ملف نسخة احتياطية ويرجّع محتواه لـ JavaScript. */
     @JavascriptInterface
     fun importBackup() {

@@ -1,0 +1,41 @@
+/* ============================================================
+   آفاق برو — شاشة الاشتراك وبطاقات الإعدادات
+   ============================================================ */
+.v2-sheet.pw-sheet{ padding:0 0 calc(20px + env(safe-area-inset-bottom)); overflow-x:hidden; }
+.v2-sheet.pw-sheet .grab{ position:absolute; top:8px; left:0; right:0; background:rgba(255,255,255,.35); z-index:2; }
+.pw-top{ display:flex; justify-content:space-between; align-items:center; padding:14px 18px 0; background:#2B4A41; }
+.pw-link{ background:none; border:0; color:#EBC594; font-family:inherit; font-size:14px; font-weight:700; padding:12px 0; min-height:44px; cursor:pointer; }
+.pw-x{ width:44px; height:44px; border-radius:22px; border:0; background:rgba(255,255,255,.12); color:#F5F1E8; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.pw-hero{ background:#2B4A41; color:#F5F1E8; text-align:center; padding:2px 20px 20px; }
+.pw-sun{ width:100%; max-width:320px; height:auto; display:block; margin:0 auto; }
+.pw-hero h2{ font-family:'Cairo',sans-serif; font-weight:800; font-size:32px; line-height:1.1; margin:8px 0 6px; color:#F5F1E8; }
+.pw-hero p{ margin:0; font-size:15px; color:#E6EDE9; }
+.pw-perks{ list-style:none; margin:0; padding:16px 22px 4px; display:flex; flex-direction:column; gap:10px; }
+.pw-perks li{ display:flex; align-items:center; gap:12px; font-size:15px; font-weight:700; color:var(--text-primary); }
+.pw-ck{ width:28px; height:28px; border-radius:14px; flex:none; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb,var(--primary) 14%,transparent); color:var(--primary); font-weight:800; }
+.pw-plans{ padding:12px 20px 0; display:flex; flex-direction:column; gap:10px; }
+.pw-plan{ display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:66px; padding:10px 16px; border-radius:18px; border:2px solid var(--border); background:var(--surface-2); font-family:inherit; color:var(--text-primary); text-align:start; cursor:pointer; transition:border-color .2s, transform .2s var(--ease-spring); }
+.pw-plan:active{ transform:scale(.98); }
+.pw-plan.on{ border-color:var(--primary); background:var(--surface); box-shadow:var(--shadow-soft); }
+.pw-plan-txt{ display:flex; flex-direction:column; gap:2px; }
+.pw-plan-txt b{ font-family:'Cairo',sans-serif; font-size:16px; }
+.pw-plan-txt small{ font-size:13px; color:var(--text-secondary); }
+.pw-plan-price{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.pw-plan-price b{ font-family:'Cairo',sans-serif; font-size:17px; font-weight:800; white-space:nowrap; }
+.pw-plan-price em{ font-style:normal; font-size:12px; font-weight:800; background:var(--accent); color:#1F2D28; padding:2px 9px; border-radius:9px; }
+.pw-cta{ display:block; width:calc(100% - 40px); margin:16px 20px 8px; min-height:54px; font-family:'Cairo',sans-serif; font-size:17px; font-weight:800; border-radius:18px; }
+.pw-fine{ margin:0 22px; font-size:12.5px; line-height:1.6; color:var(--text-secondary); text-align:center; }
+
+.pro-card{ position:relative; overflow:hidden; }
+.pro-card.on{ border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent); }
+.pro-card-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pro-card-head h3{ margin:0; }
+.pro-badge{ display:inline-block; font-size:12px; font-weight:800; padding:2px 9px; border-radius:9px; background:var(--accent-light); color:#1F2D28; vertical-align:middle; }
+.pro-debug{ margin-top:6px; padding-top:10px; border-top:1px dashed var(--border); }
+.pro-hint{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 10px; font-size:13px; color:var(--text-secondary); }
+.pro-link{ background:none; border:0; color:var(--primary); font-family:inherit; font-weight:800; font-size:13px; min-height:44px; padding:0 4px; cursor:pointer; }
+.pro-field{ display:flex; flex-direction:column; gap:6px; margin:0 0 12px; font-size:14px; font-weight:700; }
+.pro-field input{ font-family:inherit; font-size:16px; padding:12px 14px; border-radius:14px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text-primary); }
+.pro-field input:focus{ outline:2px solid var(--primary); outline-offset:1px; }
+.pro-err{ min-height:18px; margin:0; font-size:13px; color:var(--danger); }
+@media (prefers-reduced-motion: reduce){ .pw-plan{ transition:none; } }

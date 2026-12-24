@@ -11,8 +11,8 @@ android {
         applicationId = "com.hassansyrn.afaqlife"
         minSdk = 24
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.0"
+        versionCode = 16
+        versionName = "2.1"
     }
 
     compileOptions {
@@ -33,4 +33,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
 }

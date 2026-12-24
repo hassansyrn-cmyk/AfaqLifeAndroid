@@ -39,6 +39,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var adContainer: FrameLayout
     private var adView: AdView? = null
     private var isAdRequestInProgress = false
+    private var canRequestAds = false
+
+    // آفاق برو: الاشتراك والنسخ السحابي
+    lateinit var proBilling: ProBilling
+    private var pendingCloudPass: String? = null
 
     private var currentLanguage = "ar"
 
@@ -74,8 +79,100 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-    private fun callJs(code: String) {
+    fun callJs(code: String) {
         runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(code, null) }
+    }
+
+    private val cloudCreateLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            if (uri == null) {
+                CloudBackup.unlink(this)
+                callJs("window.afaqOnCloudLinked && window.afaqOnCloudLinked(false)")
+            } else {
+                CloudBackup.setUri(this, uri)
+                callJs("window.afaqOnCloudLinked && window.afaqOnCloudLinked(true)")
+            }
+        }
+
+    private val cloudOpenLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val pass = pendingCloudPass
+            pendingCloudPass = null
+            if (uri == null || pass == null) {
+                callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore('', 'cancelled')")
+                return@registerForActivityResult
+            }
+            Thread {
+                val bytes = runCatching {
+                    contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                }.getOrNull()
+                if (bytes == null || bytes.size > 20_000_000) {
+                    callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore('', 'read')")
+                    return@Thread
+                }
+                val result = CloudBackup.decrypt(bytes, pass)
+                if (result == null) {
+                    callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore('', 'wrong')")
+                    return@Thread
+                }
+                // نفس الملف يصير مكان النسخ التلقائي على هالجوال، بنفس العبارة.
+                runCatching {
+                    CloudBackup.rememberPassphrase(this, pass, result.second.first, result.second.second)
+                    CloudBackup.setUri(this, uri)
+                }
+                callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore(${JSONObject.quote(result.first)}, 'ok')")
+            }.start()
+        }
+
+    /** يحفظ عبارة السر ثم يفتح منتقي الملفات ليختار المستخدم مكان النسخة (مثل Google Drive). */
+    fun startCloudSetup(passphrase: String) {
+        Thread {
+            val ok = runCatching { CloudBackup.rememberPassphrase(this, passphrase) }.isSuccess
+            runOnUiThread {
+                if (!ok) {
+                    callJs("window.afaqOnCloudLinked && window.afaqOnCloudLinked(false)")
+                } else {
+                    runCatching { cloudCreateLauncher.launch(CloudBackup.FILE_NAME) }
+                        .onFailure { callJs("window.afaqOnCloudLinked && window.afaqOnCloudLinked(false)") }
+                }
+            }
+        }.start()
+    }
+
+    fun startCloudRestore(passphrase: String) {
+        pendingCloudPass = passphrase
+        runCatching { cloudOpenLauncher.launch(arrayOf("*/*")) }
+            .onFailure { pendingCloudPass = null }
+    }
+
+    fun cloudWrite(json: String) {
+        Thread {
+            val ok = CloudBackup.write(this, json)
+            callJs("window.afaqOnCloudBackup && window.afaqOnCloudBackup($ok)")
+        }.start()
+    }
+
+    fun isProBillingReady(): Boolean = ::proBilling.isInitialized
+
+    /** يُستدعى كل ما تغيّرت حالة البرو: يشيل الإعلانات أو يرجّعها، ويخبر الواجهة. */
+    fun onProStateChanged() {
+        runOnUiThread {
+            applyAdsForPro()
+            callJs("window.afaqOnProState && window.afaqOnProState(${ProBilling.stateJson(this)})")
+        }
+    }
+
+    private fun applyAdsForPro() {
+        if (!::adContainer.isInitialized) return
+        if (ProBilling.isPro(this)) {
+            adView?.destroy()
+            adView = null
+            adContainer.removeAllViews()
+            adContainer.visibility = View.GONE
+            isAdRequestInProgress = false
+        } else if (canRequestAds && adView == null) {
+            loadBannerAd()
+        }
     }
 
     fun startBackupExport(json: String, fileName: String) {
@@ -142,6 +239,8 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
 
         consentManager = AdConsentManager(this)
+        proBilling = ProBilling(this)
+        proBilling.start()
 
         webView = WebView(this)
         webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
@@ -222,7 +321,8 @@ class MainActivity : ComponentActivity() {
             override fun onConsentCompleted(canRequestAds: Boolean) {
                 // Update JS UI about Privacy Options button requirements
                 updatePrivacyButtonStateInJS()
-                if (canRequestAds) {
+                this@MainActivity.canRequestAds = canRequestAds
+                if (canRequestAds && !ProBilling.isPro(this@MainActivity)) {
                     loadBannerAd()
                 }
             }
@@ -245,6 +345,7 @@ class MainActivity : ComponentActivity() {
      * Loads the banner ad safely.
      */
     fun loadBannerAd() {
+        if (ProBilling.isPro(this)) return
         if (isAdRequestInProgress) return
         isAdRequestInProgress = true
 
@@ -270,8 +371,9 @@ class MainActivity : ComponentActivity() {
                     override fun onAdLoaded() {
                         super.onAdLoaded()
                         isAdRequestInProgress = false
-                        // Ad loaded successfully! Show the container
-                        adContainer.visibility = View.VISIBLE
+                        // Ad loaded successfully! Show the container (unless the user became Pro meanwhile)
+                        if (ProBilling.isPro(this@MainActivity)) applyAdsForPro()
+                        else adContainer.visibility = View.VISIBLE
                     }
 
                     override fun onAdFailedToLoad(loadAdError: LoadAdError) {
@@ -506,6 +608,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         adView?.resume()
+        if (::proBilling.isInitialized) proBilling.refresh()
     }
 
     /**
@@ -541,6 +644,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         adView?.destroy()
+        if (::proBilling.isInitialized) proBilling.end()
         super.onDestroy()
     }
 
