@@ -24,6 +24,12 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
+import android.view.HapticFeedbackConstants
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -35,6 +41,78 @@ class MainActivity : ComponentActivity() {
     private var isAdRequestInProgress = false
 
     private var currentLanguage = "ar"
+
+    // v2.0: صفحة الويب جاهزة؟ وشاشة بانتظار الفتح (من ودجة أو إشعار)
+    private var pageLoaded = false
+    private var pendingTargetScreen: String? = null
+    private var pendingBackupJson: String? = null
+    private lateinit var rootLayout: LinearLayout
+
+    private val createBackupLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            val json = pendingBackupJson
+            pendingBackupJson = null
+            var ok = false
+            if (uri != null && json != null) {
+                ok = runCatching {
+                    contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) } != null
+                }.getOrDefault(false)
+            }
+            callJs("window.afaqOnBackupExported && window.afaqOnBackupExported($ok)")
+        }
+
+    private val openBackupLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val text = runCatching {
+                contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            }.getOrNull()
+            if (text == null || text.length > 5_000_000) {
+                callJs("window.afaqOnBackupImported && window.afaqOnBackupImported('')")
+            } else {
+                callJs("window.afaqOnBackupImported && window.afaqOnBackupImported(${JSONObject.quote(text)})")
+            }
+        }
+
+    private fun callJs(code: String) {
+        runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(code, null) }
+    }
+
+    fun startBackupExport(json: String, fileName: String) {
+        pendingBackupJson = json
+        runCatching { createBackupLauncher.launch(fileName) }
+            .onFailure { callJs("window.afaqOnBackupExported && window.afaqOnBackupExported(false)") }
+    }
+
+    fun startBackupImport() {
+        runCatching { openBackupLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }
+    }
+
+    fun performHaptic(kind: String) {
+        if (!::webView.isInitialized) return
+        val constant = when (kind) {
+            "success" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
+            "heavy" -> HapticFeedbackConstants.LONG_PRESS
+            "soft" -> HapticFeedbackConstants.CLOCK_TICK
+            else -> HapticFeedbackConstants.KEYBOARD_TAP
+        }
+        webView.performHapticFeedback(constant)
+    }
+
+    /** v2.0: لون أشرطة النظام يتبع الوضع الداكن/الفاتح بالتطبيق. */
+    fun applySystemTheme(dark: Boolean) {
+        val bg = Color.parseColor(if (dark) "#0F1513" else "#F5F1E8")
+        @Suppress("DEPRECATION")
+        window.statusBarColor = bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bg
+        if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(bg)
+        if (::webView.isInitialized) webView.setBackgroundColor(bg)
+        if (::adContainer.isInitialized) adContainer.setBackgroundColor(bg)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+    }
     private var lastBackPressTime = 0L
 
     fun updateLanguage(lang: String) {
@@ -59,8 +137,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.parseColor("#4A6760")
-        window.navigationBarColor = Color.parseColor("#F8F5ED")
 
         notificationHelper = NotificationHelper(this)
         requestNotificationPermissionIfNeeded()
@@ -76,6 +152,7 @@ class MainActivity : ComponentActivity() {
         // Root container is a vertical LinearLayout to place WebView on top and Banner at the bottom.
         val mainLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            id = View.generateViewId()
             setBackgroundColor(Color.parseColor("#F8F5ED"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -105,7 +182,19 @@ class MainActivity : ComponentActivity() {
         }
         mainLayout.addView(adContainer)
 
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(mainLayout)
+        rootLayout = mainLayout
+        applySystemTheme(false)
+
+        // v2.0: Android 15+ يرسم التطبيق تحت شريط الحالة وشريط التنقل (edge-to-edge).
+        // نضيف مسافات بقدر الأشرطة والكيبورد حتى ما يختفي شي تحتها.
+        ViewCompat.setOnApplyWindowInsetsListener(mainLayout) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -314,6 +403,8 @@ class MainActivity : ComponentActivity() {
                 // Set the debug flag on JavaScript for conditional layouts/options
                 val isDebug = BuildConfig.DEBUG
                 webView.evaluateJavascript("window.isAfaqDebug = $isDebug;", null)
+                pageLoaded = true
+                openPendingTargetScreen()
                 // Ensure JavaScript UI is updated when the page finishes loading
                 updatePrivacyButtonStateInJS()
             }
@@ -423,43 +514,23 @@ class MainActivity : ComponentActivity() {
      */
     private fun handleTargetScreen(intent: Intent?) {
         val target = intent?.getStringExtra("target_screen") ?: return
-        // انتظر حتى يتم تحميل WebView
-        webView.postDelayed({
-            try {
-                val jsCode = when (target) {
-                    "water" -> "if(typeof go==='function') go('water');"
-                    "todos" -> "if(typeof go==='function') go('todos');"
-                    "pomodoro", "focus" -> "if(typeof go==='function') go('pomodoro');"
-                    "mood" -> "if(typeof go==='function') go('mood');"
-                    "breathing" -> "if(typeof go==='function') go('breathing');"
-                    "library" -> "if(typeof go==='function') go('library');"
-                    "daily-tip" -> "if(typeof go==='function') go('daily-tip');"
-                    "affirmations" -> "if(typeof go==='function') go('affirmations');"
-                    "challenge" -> "if(typeof go==='function') go('challenge');"
-                    "gratitude" -> "if(typeof go==='function') go('gratitude');"
-                    "reflection" -> "if(typeof go==='function') go('reflection');"
-                    "habit" -> "if(typeof go==='function') go('habit');"
-                    "matrix" -> "if(typeof go==='function') go('matrix');"
-                    "routine" -> "if(typeof go==='function') go('routine');"
-                    "journal" -> "if(typeof go==='function') go('journal');"
-                    "goals" -> "if(typeof go==='function') go('goals');"
-                    "weekly" -> "if(typeof go==='function') go('weekly');"
-                    "reading" -> "if(typeof go==='function') go('reading');"
-                    "wheel" -> "if(typeof go==='function') go('wheel');"
-                    "stats" -> "if(typeof go==='function') go('stats');"
-                    "achievements" -> "if(typeof go==='function') go('achievements');"
-                    "tips-library" -> "if(typeof go==='function') go('tips-library');"
-                    "programs" -> "if(typeof go==='function') go('programs');"
-                    "life-areas" -> "if(typeof go==='function') go('life-areas');"
-                    "habit-builder" -> "if(typeof go==='function') go('habit-builder');"
-                    "onboarding" -> "if(typeof go==='function') go('onboarding');"
-                    else -> ""
-                }
-                if (jsCode.isNotEmpty()) {
-                    webView.evaluateJavascript(jsCode, null)
-                }
-            } catch (_: Exception) {}
-        }, 1500) // انتظر تحميل الصفحة
+        // v2.0: كان ينتظر 1.5 ثانية ثابتة، وعلى الجوالات البطيئة الصفحة ما تكون جاهزة فما تنفتح الشاشة.
+        // هلأ نحفظ الطلب ونفتحه أول ما تجهز الصفحة.
+        if (target.matches(Regex("^[a-z-]{2,20}$"))) pendingTargetScreen = target
+        intent.removeExtra("target_screen")
+        if (pageLoaded) openPendingTargetScreen()
+    }
+
+    private fun openPendingTargetScreen() {
+        val target = pendingTargetScreen ?: return
+        pendingTargetScreen = null
+        val screen = if (target == "focus") "pomodoro" else target
+        val js = if (screen == "home") {
+            "if(typeof goTab==='function') goTab('home');"
+        } else {
+            "if(typeof go==='function' && document.getElementById('screen-$screen')) go('$screen');"
+        }
+        webView.evaluateJavascript(js, null)
     }
 
     override fun onNewIntent(intent: Intent) {

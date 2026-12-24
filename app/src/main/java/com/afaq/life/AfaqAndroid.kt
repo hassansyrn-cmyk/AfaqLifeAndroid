@@ -358,6 +358,73 @@ class AfaqAndroid(
     /**
      * v1.4: يفتح إعدادات التطبيق العامة (fallback).
      */
+    // ===================== v2.0 =====================
+
+    /** اهتزاز خفيف عند اللمس (يحترم إعدادات النظام). kind: tap | soft | success | heavy */
+    @JavascriptInterface
+    fun haptic(kind: String) {
+        mainHandler.post {
+            if (context is MainActivity) context.performHaptic(kind)
+        }
+    }
+
+    /** يفتح قائمة المشاركة بالنظام. */
+    @JavascriptInterface
+    fun shareText(text: String) {
+        mainHandler.post {
+            try {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(chooser)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** يحفظ نسخة احتياطية بملف يختاره المستخدم. */
+    @JavascriptInterface
+    fun exportBackup(json: String, fileName: String) {
+        mainHandler.post {
+            if (context is MainActivity) context.startBackupExport(json, fileName)
+        }
+    }
+
+    /** يفتح ملف نسخة احتياطية ويرجّع محتواه لـ JavaScript. */
+    @JavascriptInterface
+    fun importBackup() {
+        mainHandler.post {
+            if (context is MainActivity) context.startBackupImport()
+        }
+    }
+
+    /** تذكير يومي حقيقي حتى لو التطبيق مسكّر. */
+    @JavascriptInterface
+    fun scheduleDailyReminder(enabled: Boolean, hour: Int, minute: Int, title: String, body: String) {
+        ReminderScheduler.setDaily(context.applicationContext, enabled, hour, minute, title, body)
+    }
+
+    /** تذكيرات ذكية كل فترة، بدون إزعاج بالليل. */
+    @JavascriptInterface
+    fun scheduleSmartReminders(enabled: Boolean, intervalMinutes: Int, messagesJson: String) {
+        ReminderScheduler.setSmart(context.applicationContext, enabled, intervalMinutes, messagesJson)
+    }
+
+    @JavascriptInterface
+    fun cancelAllReminders() {
+        ReminderScheduler.cancelAll(context.applicationContext)
+    }
+
+    /** يلوّن شريط الحالة وشريط التنقل حسب الوضع الداكن/الفاتح. */
+    @JavascriptInterface
+    fun setSystemTheme(dark: Boolean) {
+        mainHandler.post {
+            if (context is MainActivity) context.applySystemTheme(dark)
+        }
+    }
+
     private fun openAppSettings() {
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
