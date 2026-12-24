@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>آفاق برو: الرئيسية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E6A5E}a:hover{color:#2B4A41}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F1E8; font-family: 'Tajawal', 'Cairo', sans-serif; color: #1F2D28; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="padding: 22px 20px 12px; display: flex; justify-content: space-between; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 14px; color: #4E5C56">الأربعاء، يوم دوام</span>
+      <h1 style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 800">مساء الخير</h1>
+    </div>
+    <div style="position: relative; width: 64px; height: 64px">
+      <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="أنجزت 4 من 6">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#E2DACB" stroke-width="7"/>
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#3E6A5E" stroke-width="7" stroke-linecap="round" stroke-dasharray="113 170" transform="rotate(-90 32 32)"/>
+      </svg>
+      <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px">4/6</span>
+    </div>
+  </div>
+
+  <div style="padding: 0 16px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 14px; background: {{d.bg}}; color: {{d.fg}}">
+        <span style="font-size: 13px">{{d.n}}</span>
+        <span style="font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 16px">{{d.num}}</span>
+        <span style="font-size: 12px; font-weight: 700">{{d.k}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+          <span style="font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 16px">{{g.name}}</span>
+          <span style="font-size: 13px; color: #4E5C56">{{g.sub}}</span>
+        </div>
+        <sc-for list="{{g.items}}" as="h" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 18px; padding: 10px 12px; box-shadow: 0 8px 18px -14px rgba(31,45,40,.45)">
+            <div style="width: 40px; height: 40px; border-radius: 13px; background: {{h.tint}}; display: flex; align-items: center; justify-content: center; flex: none; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px; color: #2B4A41">{{h.ic}}</div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 5px">
+              <div style="display: flex; align-items: center; gap: 6px">
+                <span style="font-size: 16px; font-weight: 700">{{h.t}}</span>
+                <sc-if value="{{h.pro}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; color: #1F2D28; background: #EBC594; padding: 1px 7px; border-radius: 8px">برو</span></sc-if>
+              </div>
+              <span style="font-size: 13px; color: #4E5C56">{{h.s}}</span>
+              <sc-if value="{{h.bar}}" hint-placeholder-val="{{false}}">
+                <div style="height: 6px; border-radius: 3px; background: #EDE7DA"><div style="height: 6px; border-radius: 3px; background: #3E6A5E; width: {{h.w}}"></div></div>
+              </sc-if>
+            </div>
+            <button aria-label="{{h.a}}" style="width: 44px; height: 44px; border-radius: 22px; flex: none; border: 2px solid {{h.bd}}; background: {{h.bt}}; display: flex; align-items: center; justify-content: center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{h.ck}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{h.icon}}"/></svg>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+
+  <button aria-label="إضافة عادة" style="position: absolute; left: 20px; bottom: 86px; height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: #D6A262; color: #1F2D28; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 14px 26px -14px rgba(120,80,30,.8)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F2D28" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>عادة
+  </button>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #FFFFFF; border-top: 1px solid #E7E1D2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+      <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{n.c}}; font-size: 13px; font-weight: 700">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{n.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg>{{n.t}}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const work = { bg: '#E3ECE8', fg: '#2B4A41' }, off = { bg: '#F6E9D6', fg: '#6B4A1F' }, today = { bg: '#3E6A5E', fg: '#FFFFFF' };
+    const dd = [['سبت','20','إجازة',off],['أحد','21','دوام',work],['اثن','22','دوام',work],['ثلا','23','دوام',work],['أرب','24','دوام',today],['خمي','25','دوام',work],['جمع','26','إجازة',off]];
+    const tick = 'M5 12.5l4.5 4.5L19 7.5', plus = 'M12 6v12M6 12h12';
+    const done = { bd: '#3E6A5E', bt: '#3E6A5E', ck: '#FFFFFF', icon: tick, a: 'تم الإنجاز' };
+    const todo = { bd: '#C9D6D0', bt: '#FFFFFF', ck: '#3E6A5E', icon: tick, a: 'أنجز العادة' };
+    const add = { bd: '#C9D6D0', bt: '#FFFFFF', ck: '#3E6A5E', icon: plus, a: 'أضف كوبًا' };
+    return {
+      days: dd.map(([n, num, k, c]) => ({ n, num, k, bg: c.bg, fg: c.fg })),
+      groups: [
+        { name: 'الصباح', sub: 'تم 3 من 3', items: [
+          { t: 'صلاة الفجر بوقتها', s: 'سلسلة 12 يوم', ic: 'ف', tint: '#E3ECE8', ...done },
+          { t: 'ماء', s: '5 من 8 أكواب', ic: 'م', tint: '#E1ECF2', bar: true, w: '62%', pro: true, ...add },
+          { t: 'ورد القرآن', s: 'صفحتين · قوة العادة 81', ic: 'ق', tint: '#F1E2CC', ...done }
+        ]},
+        { name: 'المساء', sub: 'باقي 2', items: [
+          { t: 'قراءة', s: '20 دقيقة · مؤقت مربوط', ic: 'ك', tint: '#F1E2CC', bar: true, w: '35%', pro: true, ...todo },
+          { t: 'بدون جوال قبل النوم', s: 'تحدي 21 يوم · اليوم 8', ic: 'ج', tint: '#EDE2F0', ...todo },
+          { t: 'امتنان', s: 'جملة واحدة', ic: 'ش', tint: '#E3ECE8', ...done }
+        ]}
+      ],
+      nav: [
+        { t: 'الرئيسية', c: '#3E6A5E', d: 'M4 11l8-7 8 7v9H4z' },
+        { t: 'التقدم', c: '#5A6862', d: 'M5 19V11M12 19V5M19 19v-6' },
+        { t: 'الأدوات', c: '#5A6862', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+        { t: 'الإعدادات', c: '#5A6862', d: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
