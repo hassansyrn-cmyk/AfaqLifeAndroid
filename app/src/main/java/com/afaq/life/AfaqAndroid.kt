@@ -35,6 +35,9 @@ class AfaqAndroid(
 ) {
 
     @JavascriptInterface
+    fun supportsSteps(): Boolean = Build.VERSION.SDK_INT >= 34
+
+    @JavascriptInterface
     fun readTodaySteps() { mainHandler.post { (context as? MainActivity)?.showSteps() } }
 
     @JavascriptInterface
@@ -418,6 +421,9 @@ class AfaqAndroid(
         if (json.length > 20_000) return
         com.afaq.life.widgets.HabitsWidgetProvider.update(context, json, title)
     }
+
+    @JavascriptInterface
+    fun takeReminderGoals(): String = HabitAlarms.takeGoals(context)
 
     @JavascriptInterface
     fun takeHabitsWidgetQueue(): String = com.afaq.life.widgets.HabitsWidgetProvider.takeQueue(context)

@@ -46,3 +46,14 @@
 .v2-home .v2-chips{gap:5px;flex-wrap:wrap}
 .v2-home .v2-chip{padding:7px 9px}
 .hz .art h2{line-height:1.45}
+#hzCompare .hz-close{position:absolute;top:36px;left:26px;width:48px;height:48px;border-radius:50%;background:#072d29d9;color:white;font-size:24px;line-height:1;border:1px solid #ffffff77}
+#hzCompare .art{min-height:112px}
+#hzCompare td,#hzCompare th{padding:7px 4px}
+#hzCompare table{margin:10px 0}
+.hz .art h2{font-size:1.18em}
+.hz .hz-chip{font-size:.85em;margin:0;color:var(--primary-dark)}
+.hz .bed{border:1px solid var(--border);background:var(--surface)}
+.hz progress{height:9px;border:none;border-radius:6px;overflow:hidden}
+.hz progress::-webkit-progress-bar{background:#8b9f9829}
+.hz progress::-webkit-progress-value{background:linear-gradient(100deg,#339983,#b4a15b);border-radius:6px}
+@media(max-height:680px){#hzCompare .art{min-height:88px}#hzCompare .hz-close{top:30px}#hzCompare .hz p{font-size:.93em}}

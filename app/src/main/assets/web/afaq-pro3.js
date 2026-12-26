@@ -476,6 +476,7 @@ function syncWidget(){
 function applyWidgetQueue(){
   if(!has('takeHabitsWidgetQueue')) return false;
   const q = (() => { try{ return JSON.parse(bridge().takeHabitsWidgetQueue()); }catch(e){ return []; } })();
+  if(has("takeReminderGoals")){ try{q.push(...JSON.parse(bridge().takeReminderGoals()));}catch(e){} }
   if(!Array.isArray(q) || !q.length) return false;
   q.forEach(x => { if(x && typeof x.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) { if(Number.isInteger(x.qty))qtySet(x.id,x.date,x.qty);setDone(x.id, x.date, !!x.done); } });
   return true;

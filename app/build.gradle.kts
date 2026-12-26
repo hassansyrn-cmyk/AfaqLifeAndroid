@@ -30,8 +30,6 @@ android {
 }
 
 dependencies {
-    implementation("androidx.health.connect:connect-client:1.1.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("com.google.android.gms:play-services-ads:23.6.0")

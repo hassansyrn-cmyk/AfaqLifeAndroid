@@ -1,17 +1,13 @@
 package com.afaq.life
 
 import android.app.Activity
-import android.os.Build
+import android.health.connect.*
+import android.health.connect.datatypes.StepsRecord
+import android.os.OutcomeReceiver
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.TextView
-import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.PermissionController
-import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.request.AggregateRequest
-import androidx.health.connect.client.time.TimeRangeFilter
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -27,33 +23,33 @@ class StepPrivacyActivity : Activity() {
     }
 }
 
-@androidx.annotation.RequiresApi(28)
+@androidx.annotation.RequiresApi(34)
 class HorizonSteps(private val host: MainActivity) {
-    private val permission = HealthPermission.getReadPermission(StepsRecord::class)
-    private val request = host.registerForActivityResult(
-        PermissionController.createRequestPermissionResultContract()
-    ) { granted -> if (permission in granted) read(false) else result(-2) }
+    private val permission = "android.permission.health.READ_STEPS"
+    private val request = host.registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) read(false) else result(-2)
+    }
 
-    private fun result(n: Long) = host.callJs("window.hzSteps && window.hzSteps($n)")
+    private fun result(n: Long) {
+        if (!host.isDestroyed) host.callJs("window.hzSteps && window.hzSteps($n)")
+    }
+
     fun read(ask: Boolean = true) {
-        host.lifecycleScope.launch {
-            try {
-                if (HealthConnectClient.getSdkStatus(host) != HealthConnectClient.SDK_AVAILABLE) {
-                    result(-1)
-                    return@launch
-                }
-                val client = HealthConnectClient.getOrCreate(host)
-                if (permission !in client.permissionController.getGrantedPermissions()) {
-                    if (ask) request.launch(setOf(permission)) else result(-2)
-                    return@launch
-                }
-                val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
-                val data = client.aggregate(AggregateRequest(
-                    metrics = setOf(StepsRecord.COUNT_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(midnight, Instant.now())
-                ))
-                result(data[StepsRecord.COUNT_TOTAL] ?: 0L)
-            } catch (_: Exception) { result(-1) }
-        }
+        try {
+            val client = host.getSystemService(HealthConnectManager::class.java) ?: return result(-1)
+            if (host.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                if (ask) request.launch(permission) else result(-2)
+                return
+            }
+            val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+            val range = TimeInstantRangeFilter.Builder().setStartTime(midnight).setEndTime(Instant.now()).build()
+            val metric = StepsRecord.STEPS_COUNT_TOTAL
+            val query = AggregateRecordsRequest.Builder<Long>(range).addAggregationType(metric).build()
+            client.aggregate(query, host.mainExecutor,
+                object : OutcomeReceiver<AggregateRecordsResponse<Long>, HealthConnectException> {
+                    override fun onResult(data: AggregateRecordsResponse<Long>) = result(data.get(metric) ?: 0L)
+                    override fun onError(error: HealthConnectException) = result(-1)
+                })
+        } catch (_: Exception) { result(-1) }
     }
 }

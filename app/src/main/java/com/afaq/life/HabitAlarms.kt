@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
+import org.json.JSONObject
+import android.app.NotificationManager
 
 /**
  * آفاق 2.3: تذكير لكل عادة بوقتها (وقت ثابت أو مربوط بالصلاة).
@@ -17,6 +19,10 @@ object HabitAlarms {
     private const val PREFS = "afaq_habit_alarms"
     private const val BASE_REQ = 9000
     private const val MAX = 40
+    const val DONE = "com.afaq.life.GOAL_MET"
+    const val LATER = "com.afaq.life.REMIND_LATER"
+    const val SKIP = "com.afaq.life.DISMISS"
+    const val SNOOZED = "com.afaq.life.SNOOZED"
     const val ACTION = "com.afaq.life.ACTION_HABIT_ALARM"
     private const val EXTRA_T = "t"
     private const val EXTRA_B = "b"
@@ -37,7 +43,7 @@ object HabitAlarms {
             if (at <= now + 5_000 || at > now + 36L * 86_400_000) continue
             val t = o.optString("t").take(80)
             val b = o.optString("b").take(160)
-            if (n < MAX) setAlarm(ctx, at, pending(ctx, n++, t, b))
+            if (n < MAX) setAlarm(ctx, at, pending(ctx, n++, t, b, o))
             kept.put(o)
         }
         prefs(ctx).edit().putInt("count", n).putString("json", kept.toString()).apply()
@@ -62,10 +68,12 @@ object HabitAlarms {
         prefs(ctx).edit().putInt("count", 0).apply()
     }
 
-    private fun pending(ctx: Context, i: Int, t: String, b: String): PendingIntent =
+    private fun pending(ctx: Context, i: Int, t: String, b: String, item: JSONObject): PendingIntent =
         PendingIntent.getBroadcast(
             ctx, BASE_REQ + i,
-            Intent(ctx, HabitAlarmReceiver::class.java).setAction(ACTION).putExtra(EXTRA_T, t).putExtra(EXTRA_B, b),
+            Intent(ctx, HabitAlarmReceiver::class.java).setAction(ACTION).putExtra(EXTRA_T, t).putExtra(EXTRA_B, b)
+                .putExtra("id", item.optString("id")).putExtra("day", item.optString("day"))
+                .putExtra("goal", item.optInt("goal", 1)).putExtra("ar", item.optBoolean("ar", true)),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -80,18 +88,44 @@ object HabitAlarms {
         }
     }
 
+    @Synchronized fun mark(ctx: Context, intent: Intent) {
+        val queue = JSONArray(prefs(ctx).getString("goals", "[]") ?: "[]")
+        queue.put(JSONObject().put("id", intent.getStringExtra("id"))
+            .put("date", intent.getStringExtra("day")).put("done", true)
+            .put("qty", intent.getIntExtra("goal", 1)))
+        prefs(ctx).edit().putString("goals", queue.toString()).apply()
+    }
+
+    @Synchronized fun takeGoals(ctx: Context): String {
+        val json = prefs(ctx).getString("goals", "[]") ?: "[]"
+        prefs(ctx).edit().remove("goals").apply()
+        return json
+    }
+
+    fun later(ctx: Context, intent: Intent) {
+        val pi = PendingIntent.getBroadcast(ctx, intent.getIntExtra("nid", 0),
+            Intent(intent).setAction(SNOOZED), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        setAlarm(ctx, System.currentTimeMillis() + 900_000L, pi)
+    }
+
     fun title(intent: Intent) = intent.getStringExtra(EXTRA_T) ?: "آفاق"
     fun body(intent: Intent) = intent.getStringExtra(EXTRA_B) ?: ""
 }
 
 class HabitAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != HabitAlarms.ACTION) return
+        if (intent.action.orEmpty() in listOf(HabitAlarms.DONE, HabitAlarms.SKIP, HabitAlarms.LATER)) {
+            context.getSystemService(NotificationManager::class.java)?.cancel(intent.getIntExtra("nid", 0))
+            if (intent.action == HabitAlarms.DONE) HabitAlarms.mark(context, intent)
+            if (intent.action == HabitAlarms.LATER) HabitAlarms.later(context, intent)
+            return
+        }
+        if (intent.action != HabitAlarms.ACTION && intent.action != HabitAlarms.SNOOZED) return
         val job = goAsync()
         Thread {
             try { HabitAlarms.reschedule(context.applicationContext) }
             finally { job.finish() }
         }.start()
-        NotificationHelper(context.applicationContext).showNotification(HabitAlarms.title(intent), HabitAlarms.body(intent), "home")
+        NotificationHelper(context.applicationContext).showNotification(HabitAlarms.title(intent), HabitAlarms.body(intent), "home", intent.takeIf { !it.getStringExtra("id").isNullOrBlank() })
     }
 }

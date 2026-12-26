@@ -20,7 +20,7 @@ class NotificationHelper(private val context: Context) {
     fun showNotification(title: String, body: String) = showNotification(title, body, null)
 
     /** v2.0: الإشعار بيفتح الشاشة المناسبة لما تضغط عليه. */
-    fun showNotification(title: String, body: String, targetScreen: String?) {
+    fun showNotification(title: String, body: String, targetScreen: String?, habit: Intent? = null) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -33,7 +33,7 @@ class NotificationHelper(private val context: Context) {
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            targetScreen?.hashCode() ?: 0,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -45,6 +45,19 @@ class NotificationHelper(private val context: Context) {
             Notification.Builder(context)
         }
 
+        val notificationId = if (habit != null) habit.getStringExtra("id").orEmpty().hashCode() else System.currentTimeMillis().toInt()
+        if (habit != null) {
+            val ar = habit.getBooleanExtra("ar", true)
+            fun action(kind: String, label: String) {
+                val event = Intent(habit).setAction(kind).putExtra("nid", notificationId)
+                val pi = PendingIntent.getBroadcast(context, notificationId, event,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                builder.addAction(Notification.Action.Builder(R.drawable.ic_stat_afaq, label, pi).build())
+            }
+            action(HabitAlarms.DONE, if (ar) "أنجزت الهدف" else "Goal met")
+            action(HabitAlarms.LATER, if (ar) "بعد ١٥ دقيقة" else "In 15 min")
+            action(HabitAlarms.SKIP, if (ar) "تجاهل" else "Dismiss")
+        }
         val notification = builder
             .setSmallIcon(R.drawable.ic_stat_afaq)
             .setContentTitle(title.ifBlank { context.getString(R.string.app_name_english) })
@@ -57,7 +70,7 @@ class NotificationHelper(private val context: Context) {
             .build()
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        manager.notify(notificationId, notification)
     }
 
     private fun createChannel() {

@@ -39,7 +39,7 @@ function compare(){
     [tr('الإعلانات','Ads'),tr('تظهر','Included'),tr('بلا إعلانات','Ad-free')],
     [tr('النسخ الاحتياطي','Backups'),tr('محلي','Local'),tr('سحابي مشفّر','Encrypted cloud')]
   ];
-  const copy=art('AFAQ  ✦  PRO',tr('روتين يتكيّف مع يومك','A routine that adapts'))+
+  const copy='<button type="button" class="hz-close" data-hz="dismiss" aria-label="'+tr('إغلاق','Close')+'">×</button>'+art('AFAQ  ✦  PRO',tr('روتين يتكيّف مع يومك','A routine that adapts'))+
     '<p>'+tr('تتبدّل مناوباتك؟ دع آفاق يرتّب عاداتك حول أوقات عملك وراحتك.','Changing shifts? Fit your habits around work and days off.')+'</p>'+
     '<table><thead><tr><th>'+tr('المزايا','Features')+'</th><th>'+tr('مجاني','Free')+'</th><th>'+tr('آفاق برو','Pro')+'</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>'+
@@ -63,7 +63,7 @@ function home(){
   const next=due.includes(preferred)?preferred:due[0];
   const reminder=next&&time(next)<1440?' · '+AFAQ_P4.fmt(time(next)):'';
   const content=(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  +','full primary'):'')+
-    '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+(!pro()?btn('compare',tr('✦ آفاق برو','✦ Afaq Pro'),'gold'):btn('vault',tr('أجهزتي','My devices')))+'</div>';
+    '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+(!pro()?btn('compare',tr('✦ آفاق برو','✦ Afaq Pro'),'gold'):btn('weekly',tr('حصاد الأسبوع','Weekly review')))+'</div>';
   if(box.innerHTML!==content)box.innerHTML=content;
   box.dataset.next=next||'';
   document.querySelectorAll('.v2-habit[onclick],.v2-level[onclick],.v2-chip[onclick]').forEach(el=>{
@@ -81,7 +81,7 @@ function garden(ids){
     const levels=[0,7,30,90,365],stage=levels.filter(x=>n>=x).length-1;
     const target=levels[stage+1]||365;
     const link=ids.includes(links[id])?' ← '+esc(E.label(links[id])):'';
-    return '<div class="bed"><span class="tree">'+['🌱','🌿','🌳','🌸','🌴'][stage]+'</span> '+esc(E.label(id))+link+' · '+n+' '+tr('يومًا','days')+'<progress aria-label="'+esc(E.label(id))+'" max="'+target+'" value="'+Math.min(n,target)+'"></progress></div>';
+    return '<div class="bed"><span class="tree">'+['🌱','🌿','🌳','🌸','🌴'][stage]+'</span> '+esc(E.label(id))+link+' · '+n+' '+tr(n===1?'يوم':n>=3&&n<=10?'أيام':'يومًا',n===1?'day':'days')+'<progress aria-label="'+esc(E.label(id))+'" max="'+target+'" value="'+Math.min(n,target)+'"></progress></div>';
   }).join('')||btn('build',tr('أنشئ روتينك','Build your routine'));
 }
 const programs=()=>[
@@ -99,6 +99,44 @@ function course(){
       (state.days.includes(todayKey())?tr('تم اليوم ✓','Done today ✓'):btn('lesson',tr('أنجزت خطوة اليوم','Complete today'),'primary full')))+
     btn('finish',tr('أرشفة البرنامج','Archive program'),'full quiet');
 }
+function periodSummary(kind){
+  const day=todayKey(), ids=E.selected(), monthly=kind==='month';
+  const start=monthly?day.slice(0,7)+'-01':day.slice(0,4)+'-01-01';
+  const prev=new Date(start+'T12:00:00');
+  prev.setMonth(prev.getMonth()-(monthly?1:12));
+  const previous=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0')+'-01';
+  const moods=getData(K.MOOD_HISTORY,{}),focus=getData(P+'focus_log',{}),stats={};
+  const buckets=Array.from({length:4},()=>({done:0,total:0}));
+  let minutes=0,days=0;
+  for(let i=0;i<735;i++){
+    const key=dayKey(-i);if(key<previous)break;
+    const active=key>=start;
+    if(active){minutes+=Number(focus[key])||0;days++;}
+    for(const id of ids){
+      const state=E.status(id,key);
+      if(state==='rest')continue;
+      const done=Number(state==='done');
+      const record=buckets[active?0:1];record.total++;record.done+=done;
+      if(!active)continue;
+      if(!stats[id])stats[id]={done:0,total:0};
+      stats[id].total++;stats[id].done+=done;
+      const index=['calm','happy','excited','grateful'].includes(moods[key])?2:['tired','sad','anxious','angry'].includes(moods[key])?3:0;
+      if(index){buckets[index].total++;buckets[index].done+=done;}
+    }
+  }
+  const percent=r=>r.total?Math.round(100*r.done/r.total)+'%':'—';
+  const lines=[monthly?tr('تقرير الشهر حتى اليوم','Month to date'):tr('تقرير السنة حتى اليوم','Year to date'),start+' — '+day,
+    tr('نسبة الإنجاز ','Completion ')+percent(buckets[0])+' · '+buckets[0].done+'/'+buckets[0].total,
+    (monthly?tr('الشهر السابق ','Previous month '):tr('السنة السابقة ','Previous year '))+percent(buckets[1]),
+    tr('دقائق التركيز ','Focus minutes ')+minutes];
+  const privateNote=buckets[2].total>=7&&buckets[3].total>=7?
+    tr('الإنجاز في أيام الهدوء والبهجة ','Calm and positive days ')+percent(buckets[2])+tr('، وفي أيام الإجهاد ',' · Difficult days ')+percent(buckets[3])+tr('. هذه ملاحظة وليست علاقة سببية.','. This is an association, not a cause.'):'';
+  const body=Object.entries(stats).map(([id,r])=>'<div class="bed">'+esc(E.label(id))+' · '+percent(r)+'<progress aria-label="'+esc(E.label(id))+'" value="'+r.done+'" max="'+r.total+'"></progress></div>').join('');
+  const sh=open(art('AFAQ  /  '+days,lines[0])+lines.slice(1).map(line=>'<p>'+esc(line)+'</p>').join('')+body+
+    '<small>'+esc(privateNote)+'</small>'+btn('periodShare',tr('مشاركة الملخص فقط','Share summary only'),'primary full')+btn('dismiss',tr('إغلاق','Close'),'full'),lines[0]);
+  sh.dataset.summary=lines.join('\n');
+}
+
 function report(ids){
   const times=getData(E.KM.TIMES,{});
   return ids.map(id=>{
@@ -127,11 +165,11 @@ function hub(section=''){
       '<label>'+tr('بعد إنجاز','After')+'<select id="hzFrom">'+opts+'</select></label><label>'+tr('اقترح','Suggest')+'<select id="hzTo"><option value="">'+tr('بدون رابط','No link')+'</option>'+opts+'</select></label>'+btn('link',tr('حفظ الرابط','Save link'),'full primary'),section==='links')+
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
     btn('learn',tr('من فكرة إلى عادة','Turn a tip into a habit'),'full')+
-    details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids):btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+
+    details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids)+'<div class="row">'+btn('month',tr('تقرير الشهر','Monthly'))+btn('year',tr('تقرير السنة','Yearly'))+'</div>':btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+
     details(tr('شريك الالتزام','Accountability partner'),'<p>'+tr('شارك نتيجة عادة واحدة فقط عبر تطبيق تختاره.','Share one habit result through an app of your choice.')+'</p><select aria-label="Habit" id="hzShare">'+opts+'</select>'+btn('share',tr('معاينة الرسالة','Preview message'),'full'))+
-    (native?.readTodaySteps?details(tr('خطوات اليوم','Today’s steps'),'<p>'+tr('قراءة من Health Connect لهذا اليوم فقط، دون حفظ العدد أو رفعه.','Read today’s total from Health Connect without storing or uploading the count.')+'</p><output id="hzSteps" aria-live="polite"></output>'+btn('steps',tr('قراءة خطواتي','Read steps'),'full')):'')+
+    (native?.supportsSteps?.()?details(tr('خطوات اليوم','Today’s steps'),'<p>'+tr('قراءة من Health Connect لهذا اليوم فقط، دون حفظ العدد أو رفعه.','Read today’s total from Health Connect without storing or uploading the count.')+'</p><output id="hzSteps" aria-live="polite"></output>'+btn('steps',tr('قراءة خطواتي','Read steps'),'full')):'')+
     details(tr('المظهر والتفضيلات','Appearance & preferences'),prefs.map(([key,label])=>btn('pref-'+key,(read(key,false)?'✓ ':'○ ')+label,'full')).join(''),section==='prefs')+
-    btn('vault',tr('نقل مشفّر بين أجهزتي','Encrypted device transfer'),'full')+btn('dismiss',tr('إغلاق','Close'),'full quiet');
+    (native?.vaultEnabled?.()?btn('vault',tr('نقل مشفّر بين أجهزتي','Encrypted device transfer'),'full'):'')+btn('dismiss',tr('إغلاق','Close'),'full quiet');
   const sh=open(content,tr('حديقتي وخطتي','Garden & plan'));
   const from=sh.querySelector('#hzFrom');
   if(from){from.onchange=()=>{const index=ids.indexOf(links[ids[from.value]]);sh.querySelector('#hzTo').value=index<0?'':String(index);};from.onchange();}
@@ -197,6 +235,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a.startsWith('auth-')){send(a.slice(5));return;}
+  if(a==='periodShare'){const msg=sheet.dataset.summary;afaqConfirm(tr('مشاركة','Share'),esc(msg),tr('مشاركة','Share')).then(ok=>{if(ok)native?.shareText(msg);});return;}
   if(a==='share'){
     const id=ids[val('hzShare')];if(!id)return;
     const message=E.label(id)+' · '+tr('سلسلتي الحالية ','My streak ')+E.streak(id)+' · '+tr('هل تنضم إليّ هذا الأسبوع؟','Join me this week?');
@@ -217,6 +256,7 @@ document.addEventListener('click',e=>{
   if(a==='vault')return vault();
   if(a==='hub')return hub();
   if(a==='build')return afaqP4BuildDay();
+  if((a==='month'||a==='year')&&pro())return periodSummary(a);
   if(a==='learn')return go('tips-library');
   if(a.startsWith('mode-'))return afaqP4Mode(a.slice(5));
   if(a.startsWith('rows-')){save('rows',Number(a.slice(5)));E.refreshAll();hub('garden');return;}

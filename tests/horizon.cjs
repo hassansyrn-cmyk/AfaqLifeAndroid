@@ -20,7 +20,7 @@ vm.runInNewContext(src.slice(src.indexOf('function weekCount('),src.indexOf('fun
 assert.deepEqual(Array.from({length:7},(_,i)=>ctx.status('a',days(i))),['done','done','rest','rest','rest','rest','missed']);
 ctx.today=()=>days(5);assert.equal(ctx.status('a',days(4)),'rest');
 const p4=fs.readFileSync(path+'afaq-pro4.js','utf8');
-const alarm={has:()=>true,bridge:()=>({scheduleHabitAlarms(){}}),kOf:d=>d.toISOString(),prayerOn:()=>null,todayKey:()=>'',L:a=>a,E:()=>({selected:()=>['one','two'],sched:()=>({remind:'12:00'}),isDue:()=>true,doneOn:()=>false,goalFor:()=>null,label:id=>id})};
+const alarm={AR:()=>true,has:()=>true,bridge:()=>({scheduleHabitAlarms(){}}),kOf:d=>d.toISOString(),prayerOn:()=>null,todayKey:()=>'',L:a=>a,E:()=>({selected:()=>['one','two'],sched:()=>({remind:'12:00'}),isDue:()=>true,doneOn:()=>false,goalFor:()=>null,label:id=>id})};
 vm.runInNewContext(p4.slice(p4.indexOf('function syncAlarms()'),p4.indexOf('/* ---------- build my day')),alarm);
 const list=alarm.syncAlarms();assert.ok(list.length>=68&&list.length<=70);assert.ok(list.every((x,i)=>!i||x.at>=list[i-1].at));
 console.log('Restore, rollback, chains, weekly quotas and 35-day reminders passed.');

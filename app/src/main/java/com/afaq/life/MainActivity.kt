@@ -32,9 +32,9 @@ import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
-    private val horizonSteps = if (Build.VERSION.SDK_INT >= 28) HorizonSteps(this) else null
+    private val horizonSteps = if (Build.VERSION.SDK_INT >= 34) HorizonSteps(this) else null
     fun showSteps() {
-        if (Build.VERSION.SDK_INT >= 28) horizonSteps?.read()
+        if (Build.VERSION.SDK_INT >= 34) horizonSteps?.read()
         else callJs("window.hzSteps && window.hzSteps(-1)")
     }
     private lateinit var webView: WebView
@@ -71,21 +71,31 @@ class MainActivity : ComponentActivity() {
             callJs("window.afaqOnBackupExported && window.afaqOnBackupExported($ok)")
         }
 
+    private fun readBackup(uri: Uri): ByteArray? = runCatching {
+        contentResolver.openInputStream(uri)?.use { stream ->
+            val out = java.io.ByteArrayOutputStream()
+            val block = ByteArray(8192)
+            while (true) {
+                val n = stream.read(block)
+                if (n < 0) break
+                require(out.size() + n <= 20_000_000)
+                out.write(block, 0, n)
+            }
+            out.toByteArray()
+        }
+    }.getOrNull()
+
     private val openBackupLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@registerForActivityResult
-            val text = runCatching {
-                contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-            }.getOrNull()
-            if (text == null || text.length > 5_000_000) {
-                callJs("window.afaqOnBackupImported && window.afaqOnBackupImported('')")
-            } else {
+            Thread {
+                val text = readBackup(uri)?.toString(Charsets.UTF_8)?.takeIf { it.length <= 5_000_000 }.orEmpty()
                 callJs("window.afaqOnBackupImported && window.afaqOnBackupImported(${JSONObject.quote(text)})")
-            }
+            }.start()
         }
 
     fun callJs(code: String) {
-        runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(code, null) }
+        runOnUiThread { if (!isDestroyed && !isFinishing && ::webView.isInitialized) webView.evaluateJavascript(code, null) }
     }
 
     private val cloudCreateLauncher =
@@ -108,9 +118,7 @@ class MainActivity : ComponentActivity() {
                 return@registerForActivityResult
             }
             Thread {
-                val bytes = runCatching {
-                    contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                }.getOrNull()
+                val bytes = readBackup(uri)
                 if (bytes == null || bytes.size > 20_000_000) {
                     callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore('', 'read')")
                     return@Thread

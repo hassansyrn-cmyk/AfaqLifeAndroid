@@ -210,7 +210,7 @@ function syncAlarms(){
       if(min === null) return;
       const at = new Date(d); at.setHours(0, 0, 0, 0); at.setMinutes(min); if(at.getTime() <= now) return;
       const g = E().goalFor(id, k);
-      out.push({ at: at.getTime(), t: L(`حان وقت: ${labels.get(id)}`, `Time for: ${labels.get(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });
+      out.push({ at: at.getTime(), id, day:k, ar:AR(), goal:g?.amount||1, t: L(`حان وقت: ${labels.get(id)}`, `Time for: ${labels.get(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });
     });
   }
   out.sort((a, b) => a.at - b.at);
