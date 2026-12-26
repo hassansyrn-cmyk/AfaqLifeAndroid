@@ -1,6 +1,9 @@
 name: Bottom bar screenshots
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/afaq-horizon-fixed]
+    paths: ['app/src/main/assets/web/**', 'tests/nav-shots.cjs', '.github/workflows/nav-check.yml']
 permissions:
   contents: read
 jobs:
