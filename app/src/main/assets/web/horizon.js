@@ -416,11 +416,15 @@ function boot(){
   home();
   const last=read('last',''),returning=last&&last<dayKey(-6);
   save('last',todayKey());
+  // Pro offer: never on the first day the app is used, and at most once every 7 days.
+  let first=read('first','');
+  if(!first){first=last||todayKey();save('first',first);}
+  const offerDue=first<todayKey()&&!(read('offer','')>dayKey(-7));
   setTimeout(()=>{
     if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show'))return;
     if(returning&&!read('course',null)){
       open(art('AFAQ',tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
-    } else if(!pro()&&!read('hide',false)&&read('offer','')!==todayKey()){
+    } else if(!pro()&&!read('hide',false)&&offerDue){
       save('offer',todayKey());compare();
     }
   },950);

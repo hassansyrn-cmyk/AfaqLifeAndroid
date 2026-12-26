@@ -44,7 +44,8 @@ class AfaqAndroid(
     fun readTodaySteps() { mainHandler.post { (context as? MainActivity)?.showSteps() } }
 
     @JavascriptInterface
-    fun vaultEnabled(): Boolean = BuildConfig.DEBUG
+    // Partner challenges and device sync stay off until accounts, account deletion and the server are ready.
+    fun vaultEnabled(): Boolean = false
 
     private val vault by lazy { AfaqVault(context as MainActivity) }
 
