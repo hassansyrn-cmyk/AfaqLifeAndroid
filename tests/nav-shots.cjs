@@ -14,6 +14,8 @@ const {chromium}=require('playwright'),fs=require('node:fs');
         await p.evaluate(t=>goTab(t),tab); await p.waitForTimeout(500);
         const r=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect(),a=document.querySelector('#bottomNav .nav-btn.active').getBoundingClientRect();return {inside:a.left>=n.left-0.5&&a.right<=n.right+0.5,tab:document.querySelector('#bottomNav .nav-btn.active').dataset.tab};});
         if(!r.inside||r.tab!==tab){bad++;console.log('BAD',lang,width,tab,JSON.stringify(r));}
+        // Hide the page behind the see-through bar so only the bar itself is measured.
+        await p.addStyleTag({content:'.screen,.topbar,#hzHome{visibility:hidden!important}'}); await p.waitForTimeout(200);
         const box=await p.locator('#bottomNav').boundingBox();
         // Find the highlight in the real pixels: scan one row near the top of the bar for the tinted span.
         const png=(await p.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).toString('base64');
