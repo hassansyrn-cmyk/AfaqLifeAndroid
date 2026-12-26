@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
           return {lo:Math.min(...b.map(x=>x.left))-n.left+2,hi:Math.max(...b.map(x=>x.right))-n.left-2,fl:f.left-n.left-2,fr:f.right-n.left+2};});
         const span=await p.evaluate(async ([src,sk])=>{const img=new Image();img.src='data:image/png;base64,'+src;await img.decode();
           const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
-          const y=22; // 11 CSS px down: inside the highlight, above the icons and the gold lineconst d=g.getImageData(0,y,img.width,1).data;const px=[];for(let x=0;x<img.width;x++)px.push([d[x*4],d[x*4+1],d[x*4+2]]);
+          const y=22; /* 11 CSS px down: inside the highlight, above the icons and the gold line */ const d=g.getImageData(0,y,img.width,1).data;const px=[];for(let x=0;x<img.width;x++)px.push([d[x*4],d[x*4+1],d[x*4+2]]);
           const sorted=px.map(q=>q[0]+q[1]+q[2]).slice().sort((a,b)=>a-b);const bg=sorted[Math.floor(sorted.length*0.8)];
           let l=-1,r=-1;px.forEach((q,x)=>{const cx=x/2;if(cx<sk.lo||cx>sk.hi||(cx>sk.fl&&cx<sk.fr))return;if(bg-(q[0]+q[1]+q[2])>9){if(l<0)l=x;r=x;}});return {l:l/2,r:r/2};},[png,skip]);
         const btn=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect(),a=document.querySelector('#bottomNav .nav-btn.active').getBoundingClientRect();return {l:a.left-n.left,r:a.right-n.left};});
