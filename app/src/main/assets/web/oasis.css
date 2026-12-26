@@ -76,3 +76,4 @@
 .week-beads .oi{width:17px}
 #bottomNav button{touch-action:manipulation}
 #screen-home.active,#screen-tools.active,#screen-settings.active,#screen-insights.active,#screen-insights .v2-stagger>*{animation:none!important}
+#start26 #preview>span{display:flex;justify-content:space-between;gap:10px;align-items:center}

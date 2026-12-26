@@ -57,7 +57,12 @@ function welcome(){
    wake=read('wake');mode=read('workMode');start=read('begin');end=read('end');
    box.querySelector('#hours').hidden=mode==='none';
    const times=wake&&(mode==='none'||(start&&end&&start!==end))?slots(wake,start,end,mode):[];
-   box.querySelector('#preview').textContent=times.length?ids.filter(x=>x.on).map((x,i)=>E.label(x.id)+' '+times[i]).join(' · '):t('تحقّق من الأوقات واترك وقتًا لعاداتك.','Check your hours and leave time for habits.');
+   const previewBox=box.querySelector('#preview');
+   previewBox.textContent=times.length?'':t('تحقّق من الأوقات واترك وقتًا لعاداتك.','Check your hours and leave time for habits.');
+   if(times.length)ids.filter(x=>x.on).forEach((x,i)=>{
+     const row=document.createElement('span'),time=document.createElement('bdi');
+     time.textContent=times[i];row.append(E.label(x.id),time);previewBox.append(row);
+   });
    return times;
  }
  function finish(){
@@ -102,6 +107,7 @@ function schedules(){
  sh.querySelector('[data-dates-close]').onclick=()=>afaqCloseTopSheet();
  sh.tabIndex=-1;sh.focus();
  for(const c of cards)sh.querySelector('#dateOptions').append(c.el);
+ translateLabels('#dateOptions [data-i18n]');
  initReminder();window.afaqRefreshDates();
 }
 window.afaqRefreshDates=()=>{

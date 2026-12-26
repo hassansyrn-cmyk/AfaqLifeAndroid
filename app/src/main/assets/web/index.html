@@ -2279,11 +2279,10 @@ function toggleLanguage(){
   else if(currentActiveScreen === 'programs') renderPrograms();
 }
 
-function translateVisibleScreen(){
-  const lang = currentLang();
-  
+function translateLabels(selector){
+  const lang=currentLang();
   // ترجمة العناصر الحاملة للسمة المخصصة i18n
-  document.querySelectorAll('.screen.active [data-i18n],#bottomNav [data-i18n]').forEach(el => {
+  document.querySelectorAll(selector).forEach(el => {
     const key = el.getAttribute('data-i18n');
     if(I18N_DICT[lang][key]) {
       // الحفاظ على عناصر SVG الداخلية في التبويبات والأزرار
@@ -2296,6 +2295,11 @@ function translateVisibleScreen(){
     }
   });
 
+}
+function translateVisibleScreen(){
+  const lang = currentLang();
+  
+  translateLabels('.screen.active [data-i18n],#bottomNav [data-i18n]');
   // ترجمة عناصر نصوص الإدخال (Placeholders)
   const pMaps = {
     'reflectionAnswer': 'text_placeholder',

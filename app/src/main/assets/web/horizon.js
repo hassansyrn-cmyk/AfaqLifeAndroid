@@ -84,7 +84,11 @@ function garden(){
  }).join('');
  const labels=[tr('برعم','Sprout'),tr('شتلة','Sapling'),tr('شجرة مثمرة','Fruit tree'),tr('شجرة مزهرة','Blossom')];
  const stage=n=>n>=90?3:n>=30?2:n>=7?1:0;
- const beds=ids.map((id,i)=>'<button type="button" class="seed" data-seed="'+i+'" aria-pressed="false">'+plant(stage(days[i]))+'<span>'+esc(E.label(id))+'</span><strong>'+days[i]+' '+tr('يوم','days')+'</strong></button>').join('');
+ function duration(n){
+   const ar=n===1?'يوم واحد':n===2?'يومان':n+' '+(n%100>=3&&n%100<=10?'أيام':n%100>=11?'يومًا':'يوم');
+   return tr(ar,n+(n===1?' day':' days'));
+ }
+ const beds=ids.map((id,i)=>'<button type="button" class="seed" data-seed="'+i+'" aria-pressed="false">'+plant(stage(days[i]))+'<span>'+esc(E.label(id))+'</span><strong>'+duration(days[i])+'</strong></button>').join('');
  const sh=open('<div class="grove"><header><h2>'+tr('حديقتي','My garden')+'</h2>'+btn('hub',tr('العودة','Back'))+'</header>'+
     '<div class="scenic meadow">'+view+'<b>'+oasisIcon('grow')+'<bdi>'+planted+' / 12</bdi></b></div>'+
     '<div class="harvest"><b>'+tr('إجمالي الإنجازات','Completions')+' · '+count+'</b><small>'+(planted===12?tr('اكتملت حديقتك!','Your garden is full!'):tr('للشجرة التالية','Next tree')+' <bdi>'+count%3+' / 3</bdi>')+'</small></div>'+
@@ -98,7 +102,7 @@ function garden(){
      const d=dayKey(k-6),done=!!prog[id]?.days?.[d];
      return '<span class="'+(done?'done':'')+'" aria-label="'+d+' '+(done?tr('مكتمل','Done'):tr('لم يُسجّل','No entry'))+'">'+(done?oasisIcon('check'):Number(d.slice(-2)))+'</span>';
    }).join('');
-   sh.querySelector('.growth').innerHTML='<div class="harvest"><b>'+labels[st]+'</b><small><bdi>'+n+' / '+goal+'</bdi> '+tr('يومًا','days')+'</small></div>'+
+   sh.querySelector('.growth').innerHTML='<div class="harvest"><b>'+labels[st]+'</b><small><bdi>'+n+' / '+goal+'</bdi> '+tr(goal===7?'أيام':'يومًا','days')+'</small></div>'+
      '<progress value="'+Math.min(n,goal)+'" max="'+goal+'" aria-label="'+esc(E.label(id))+'"></progress>'+
      '<small>'+tr('آخر سبعة أيام','Last seven days')+'</small><div class="week-beads">'+history+'</div>'+
      (ids.includes(links[id])?'<p>'+tr('بعدها · ','Followed by · ')+esc(E.label(links[id]))+'</p>':'')+
