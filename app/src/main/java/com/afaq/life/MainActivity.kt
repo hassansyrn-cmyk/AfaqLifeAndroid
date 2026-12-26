@@ -32,6 +32,11 @@ import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    private val horizonSteps = if (Build.VERSION.SDK_INT >= 28) HorizonSteps(this) else null
+    fun showSteps() {
+        if (Build.VERSION.SDK_INT >= 28) horizonSteps?.read()
+        else callJs("window.hzSteps && window.hzSteps(-1)")
+    }
     private lateinit var webView: WebView
     private lateinit var notificationHelper: NotificationHelper
     private lateinit var consentManager: AdConsentManager
@@ -231,7 +236,6 @@ class MainActivity : ComponentActivity() {
 
 
         notificationHelper = NotificationHelper(this)
-        requestNotificationPermissionIfNeeded()
 
         consentManager = AdConsentManager(this)
         proBilling = ProBilling(this)

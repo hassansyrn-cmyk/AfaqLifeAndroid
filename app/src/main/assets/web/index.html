@@ -2410,7 +2410,7 @@ function initReminder(){
 function toggleReminder(){
   const enabled = document.getElementById('reminderToggle').checked;
   const r = getData(K.REMINDER, {enabled:false, time:'20:00'});
-  r.enabled = enabled; setData(K.REMINDER, r);
+  r.enabled = enabled; setData(K.REMINDER, r); if(enabled) window.AfaqAndroid?.requestNotificationPermission?.();
   if(enabled){
     if(!window.AfaqAndroid && 'Notification' in window && Notification.permission!=='granted'){
       Notification.requestPermission().then(()=>{ startReminderWatch(); });
@@ -2455,7 +2455,7 @@ function startReminderWatch(){
 
 function toggleSmartNotifications(){
   const v = document.getElementById('smartNotifyToggle').checked;
-  setData(K.SMART_NOTIFY, v);
+  setData(K.SMART_NOTIFY, v); if(v) window.AfaqAndroid?.requestNotificationPermission?.();
   showToast(currentLang() === 'ar' ? 'تم حفظ التفضيلات' : 'Preferences saved');
 }
 function saveSmartNotifyInterval(){
@@ -3656,9 +3656,10 @@ function toggleOnboardChip(idx){
 }
 function saveOnboarding(){
   if(!onboardSelected.length){ showToast(currentLang()==='ar'?'اختر مجالًا واحدًا على الأقل':'Please select at least one area'); return; }
-  reward(25);
-  showToast(currentLang()==='ar'?'تم حفظ تفضيلات التهيئة الذكية!':'Onboarding parameters saved safely!');
+  setData(P+'hz_interests', onboardSelected);
+  rewardOnce('horizon-onboard',25);
   goTab('home');
+  window.afaqP4BuildDay();
 }
 
 /* ===== v2.0: العادات المخصصة صارت تظهر بلوحة العادات (كانت تنحفظ بس ما تنتابع) ===== */
@@ -4857,8 +4858,7 @@ window.addEventListener('DOMContentLoaded', () => {
       renderHome();
     }
     translateVisibleScreen();
-    // v1.4: اعرض طلب تفعيل الإشعارات الدقيقة عند فتح التطبيق
-    afaqShowPreciseNotifyPrompt();
+
     // v1.8: زامن الماء والمهام من الودجة عند فتح التطبيق (عكسي)
     setTimeout(()=>{
       afaqSyncWaterFromWidget();

@@ -293,7 +293,7 @@ function bdBody(){
     <div class="btn-row">${bd.step > 0 ? `<button class="btn btn-outline" onclick="afaqP4Bd('back')">${L('رجوع', 'Back')}</button>` : `<button class="btn btn-outline" onclick="afaqCloseTopSheet()">${L('إلغاء', 'Cancel')}</button>`}
     ${bd.step < last ? `<button class="btn btn-primary" ${canNext ? '' : 'disabled'} onclick="afaqP4Bd('next')">${L('التالي', 'Next')}</button>` : `<button class="btn btn-primary" onclick="afaqP4BdApply()">${L('ابنِ روتيني', 'Build my routine')}</button>`}</div>`;
 }
-window.afaqP4BuildDay = function(){ bd = { step: 0, wake: '06:30', work: 'fixed', workStart: '08:00', workEnd: '17:00', prayer: !!prayerCfg(), goals: [], mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
+window.afaqP4BuildDay = function(){ bd = { step: 0, wake: '06:30', work: 'fixed', workStart: '08:00', workEnd: '17:00', prayer: !!prayerCfg(), goals: getData(P+"hz_interests",[]).map(i=>["exercise","reading","breathe","family"][i]).filter(Boolean), mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
 window.afaqP4Bd = function(f, v){
   if(!bd) return;
   if(f === 'next') bd.step = Math.min(5, bd.step + 1); else if(f === 'back') bd.step = Math.max(0, bd.step - 1);
@@ -311,6 +311,7 @@ window.afaqP4BdApply = function(){
   setData(K.HABITS_SEL, sel); setData(K4.BUILT, todayKey()); E().bust();
   afaqCloseTopSheet(); haptic('success'); if(window.afaqConfetti) window.afaqConfetti(80);
   showToast(L(`أصبح روتينك جاهزًا ✓ ${added} عادات جديدة${skipped ? '، و' + skipped + ' تنتظر برو' : ''}`, `Routine ready ✓ ${added} new habits${skipped ? ', ' + skipped + ' waiting for Pro' : ''}`));
+  if(plan.some(x=>x.s.remind||x.s.remindPrayer))window.AfaqAndroid?.requestNotificationPermission?.();
   const shifts = bd.work === 'shifts'; bd = null; refresh(); syncAlarms();
   if(shifts) setTimeout(() => isPro() ? afaqP4ShiftSetup() : showToast(L('جدول المناوبات متاح من الإعدادات مع برو', 'Shift rotation is in settings with Pro')), 600);
 };

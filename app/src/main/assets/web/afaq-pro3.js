@@ -250,6 +250,7 @@ window.afaqP3Draft = function(field, v, v2){
   haptic('tap'); const b = document.getElementById('p3SchedBody'); if(b) b.innerHTML = schedBody();
 };
 window.afaqP3SaveSched = function(){
+  if(draft?.remind||draft?.remindPrayer)window.AfaqAndroid?.requestNotificationPermission?.();
   if(!draft) return;
   if(draft.freq === 'days' && !draft.days.length) draft.freq = 'daily';
   if(draft.goal && draft.goal.amount <= 1) draft.goal = null;

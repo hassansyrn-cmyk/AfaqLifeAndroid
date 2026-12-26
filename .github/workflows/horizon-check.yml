@@ -29,5 +29,5 @@ jobs:
       - name: Android debug and unit tests
         if: always()
         run: |
-          sdkmanager "platforms;android-36"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           bash gradlew testDebugUnitTest assembleDebug

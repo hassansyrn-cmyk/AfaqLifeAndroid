@@ -34,3 +34,11 @@
 [data-theme=dark].hz-oled{--bg:#000;--surface:#101614}
 .hz-sheet{max-height:92vh!important;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.hz-sheet:focus{outline:none}
+.v2-today{background:linear-gradient(90deg,#082a2890,#103833db),#173d35 url(horizon.webp) left center/cover no-repeat}
+.v2-today:after{opacity:.08}
+.pw-sheet[data-source=launch] .pw-feats,.pw-sheet[data-source=launch] .pw-sun{display:none}
+.pw-sheet[data-source=launch] .pw-hero{padding:18px;background:linear-gradient(90deg,#0e312eaa,#092b27c9),url(horizon.webp) center/cover}
+#hzHome{order:-1;margin:0}
+.v2-home>.v2-hello,.v2-home>.v2-chips,.v2-home>.v2-today{order:-2}
+@media(max-height:780px){#hzCompare .art{min-height:95px;padding:12px}#hzCompare td,#hzCompare th{padding:6px 3px}#hzCompare table{margin:9px 0}}

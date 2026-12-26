@@ -22,7 +22,7 @@ function open(html,title){
     if(e.key==='Escape'){e.preventDefault();close();}
     if(e.key!=='Tab')return;
     const list=Array.from(sh.querySelectorAll('button,input,select,summary')).filter(x=>x.offsetWidth);
-    if((e.shiftKey && (e.target===list[0]||e.target===sh))||(!e.shiftKey&&e.target===list.at(-1))){
+    if((e.shiftKey && (e.target===list[0]||e.target===sh))||(!e.shiftKey&&e.target===list[list.length-1])){
       e.preventDefault();list[e.shiftKey?list.length-1:0]?.focus();
     }
   });
@@ -113,7 +113,7 @@ function report(ids){
   }).join('');
 }
 function hub(section=''){
-  const ids=E.selected(),opts=choices(ids),coach=E.coach(),links=read('links',{});
+  const ids=E.selected(),opts=choices(ids),coach=pro()?E.coach():{},links=read('links',{});
   const prefs=[['simple',tr('واجهة مبسطة','Simple home')],['large',tr('نص أكبر','Larger text')],['contrast',tr('تباين أعلى','High contrast')],['oled',tr('أسود ليلي','OLED dark')],['hide',tr('إخفاء عرض برو عند الفتح','Hide startup offer')]];
   const content=art(tr('آفاق  /  اليوم','AFAQ  /  TODAY'),tr('كل خطوة تنمو معك','Every step grows'))+
     '<div class="row">'+btn('build',tr('ابنِ يومي','Build my day'),'primary')+btn('weekly',tr('حصاد الأسبوع','Weekly report'))+'</div>'+
@@ -124,6 +124,7 @@ function hub(section=''){
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
     details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids):btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+
     details(tr('شريك الالتزام','Accountability partner'),'<p>'+tr('شارك نتيجة عادة واحدة فقط عبر تطبيق تختاره.','Share one habit result through an app of your choice.')+'</p><select aria-label="Habit" id="hzShare">'+opts+'</select>'+btn('share',tr('معاينة الرسالة','Preview message'),'full'))+
+    (native?.readTodaySteps?details(tr('خطوات اليوم','Today’s steps'),'<p>'+tr('قراءة من Health Connect لهذا اليوم فقط، دون حفظ العدد أو رفعه.','Read today’s total from Health Connect without storing or uploading the count.')+'</p><output id="hzSteps" aria-live="polite"></output>'+btn('steps',tr('قراءة خطواتي','Read steps'),'full')):'')+
     details(tr('المظهر والتفضيلات','Appearance & preferences'),prefs.map(([key,label])=>btn('pref-'+key,(read(key,false)?'✓ ':'○ ')+label,'full')).join(''),section==='prefs')+
     btn('vault',tr('نقل مشفّر بين أجهزتي','Encrypted device transfer'),'full')+btn('dismiss',tr('إغلاق','Close'),'full quiet');
   const sh=open(content,tr('حديقتي وخطتي','Garden & plan'));
@@ -184,6 +185,7 @@ window.hzVaultResult=(status,data)=>{
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-hz]'); if(!button)return;
   const a=button.dataset.hz,ids=E.selected(),val=id=>document.getElementById(id)?.value;
+  if(a==='steps'){native.readTodaySteps();return;}
   if(a==='tap'){
     const id=button.closest('#hzHome').dataset.next;
     if(ids.includes(id)&&!E.doneOn(id,todayKey()))afaqP3Tap(id,button);
@@ -234,6 +236,11 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();e.target.click();
   }
 });
+window.hzSteps=n=>{
+  const out=document.getElementById('hzSteps');
+  if(out)out.textContent=n===-2?tr('لم يُمنح الإذن','Permission declined'):n<0?tr('الخدمة غير متاحة','Service unavailable'):n+' '+tr('خطوة','steps');
+};
+window.addEventListener('afaq:subscription',()=>{if(pro()&&sheet?.id==='hzCompare')close();home();});
 function boot(){
   appearance();
   const root=document.getElementById('screen-home');
@@ -249,7 +256,7 @@ function boot(){
   const last=read('last',''),returning=last&&last<dayKey(-6);
   save('last',todayKey());
   setTimeout(()=>{
-    if(document.hidden||navStack.at(-1)!=='home'||document.querySelector('.v2-sheet.show'))return;
+    if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show'))return;
     if(returning&&!read('course',null)){
       open(art('AFAQ',tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
     } else if(!pro()&&!read('hide',false)&&read('offer','')!==todayKey()){

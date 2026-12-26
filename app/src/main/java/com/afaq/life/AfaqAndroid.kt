@@ -34,6 +34,9 @@ class AfaqAndroid(
     private val notificationHelper: NotificationHelper
 ) {
 
+    @JavascriptInterface
+    fun readTodaySteps() { mainHandler.post { (context as? MainActivity)?.showSteps() } }
+
     private val vault by lazy { AfaqVault(context as MainActivity) }
 
     @JavascriptInterface

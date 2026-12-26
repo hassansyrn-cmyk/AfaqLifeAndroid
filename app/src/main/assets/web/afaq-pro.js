@@ -54,13 +54,14 @@ let paywallOpen = false;
 function priceText(p){
   const live = prices && prices.ready && prices[p] && prices[p].price;
   if(live) return esc(prices[p].price);
-  return p === 'monthly' ? L('9.99 درهم', 'AED 9.99') : L('59.99 درهم', 'AED 59.99');
+  return '—';
 }
 function trialFor(p){
   if(prices && prices.ready){ return prices[p] ? trialDays(prices[p].trialPeriod) : 0; }
-  return 7;
+  return 0;
 }
 function fineText(){
+  if(!prices?.ready || !prices[plan]?.price)return L('تعذّر عرض السعر. تحقّق من اتصال Google Play قبل الاشتراك.', 'Price unavailable. Check your Google Play connection.');
   const d = trialFor(plan); const price = priceText(plan);
   const per = plan === 'monthly' ? L('شهريًا', 'per month') : L('سنويًا', 'per year');
   const first = d ? L(`بعد ${d} أيام مجانية يصبح السعر ${price} ${per}، ويتجدد تلقائيًا.`, `After ${d} free days it's ${price} ${per}, renewing automatically.`)
@@ -107,14 +108,14 @@ function planBtn(p){
   const on = plan === p;
   const yearly = p === 'yearly';
   return `<button type="button" class="pw-plan${on ? ' on' : ''}" aria-pressed="${on}" onclick="afaqProPick('${p}')">
-    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}</b><small>${yearly ? L('أي نحو نصف سعر الاشتراك الشهري', 'About half the monthly price') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
+    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}</b><small>${yearly ? L('دفعة واحدة كل عام', 'Billed once a year') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
     <span class="pw-plan-price">${yearly ? `<em>${L('الأوفر', 'Best value')}</em>` : ''}<b>${priceText(p)}</b></span></button>`;
 }
 function paywallHtml(source){
   const d = trialFor(plan);
   const custom = window.AFAQ_P4 && typeof window.AFAQ_P4.paywallHead === 'function' ? window.AFAQ_P4.paywallHead(source) : null;
   const head = custom || [L('يومك يتغيّر، وروتينك يتكيّف معك', 'Your day changes, and your routine adapts'), L('آفاق برو: مناوبات، مواقيت صلاة، إنقاذ يومك، ومدرب يفهم أسبوعك.', 'Afaq Pro: shifts, prayer times, rough-day rescue and a coach that gets your week.')];
-  const preview = window.AFAQ_P3 && typeof window.AFAQ_P3.paywallPreview === 'function' ? window.AFAQ_P3.paywallPreview() : '';
+  const preview = source!=='launch' && window.AFAQ_P3 && typeof window.AFAQ_P3.paywallPreview === 'function' ? window.AFAQ_P3.paywallPreview() : '';
   return `<div class="pw">
     <div class="pw-top"><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button>
       <button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -125,7 +126,7 @@ function paywallHtml(source){
     <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${d ? L(`ابدأ ${d} أيام مجانية`, `Start ${d} free days`) : L('اشترك', 'Subscribe')}</button>
     <p class="pw-fine" id="pwFine">${fineText()}</p>
     <div class="pw-compare"><div class="pw-crow head"><span></span><b>${L('مجاني', 'Free')}</b><b>${L('برو', 'Pro')}</b></div>${COMPARE().map(r => `<div class="pw-crow"><span>${r[0]}</span><b>${r[1]}</b><b class="pro">${r[2]}</b></div>`).join('')}</div>
-    <p class="pw-fine">${L('أرخص من معظم تطبيقات العادات المدفوعة، وتبقى بياناتك على جوالك.', 'Cheaper than most paid habit apps, and your data stays on your phone.')}</p></div>`;
+    <p class="pw-fine">${L('بياناتك محلية ما لم تختر النسخ السحابي.', 'Your data stays local unless you choose cloud backup.')}</p></div>`;
 }
 function openPaywall(source){
   if(isPro()){ toast(L('برو مفعّل لديك ✓', 'Pro is already on ✓')); return; }
@@ -145,6 +146,7 @@ window.afaqOpenPaywall = openPaywall;
 window.afaqProPick = function(p){ plan = p === 'monthly' ? 'monthly' : 'yearly'; haptic('tap'); rerenderPaywall(); };
 window.afaqProBuy = function(){
   if(!has('buyPro')){ toast(L('الاشتراك متاح من تطبيق آفاق على أندرويد', 'Subscribe from the Afaq Android app')); return; }
+  if(!prices?.ready || !prices[plan]?.price){ prices=readPrices(); rerenderPaywall();toast(L('تأكد من السعر ثم اضغط مجددًا','Check the price and tap again'));return; }
   haptic('tap'); bridge().buyPro(plan);
 };
 window.afaqProRestore = function(){
@@ -160,6 +162,7 @@ window.afaqOnProState = function(s){
   setData(PK.CACHE, { active: isPro(), at: Date.now() });
   if(isPro() && !was && paywallOpen) afaqCloseTopSheet();
   refreshProUI();
+  window.dispatchEvent(new Event("afaq:subscription"));
 };
 window.afaqOnProEvent = function(ev){
   const msg = {
