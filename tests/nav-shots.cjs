@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
           const at=x=>{const d=g.getImageData(Math.round(x*2),22,1,1).data;return d[0]+d[1]+d[2];};
           return tabs.map(t=>({tab:t.tab,active:t.active,mid:at((t.l+t.r)/2),edgeIn:at(t.l+6),edgeOut:at(t.l-2)}));},[png,tabs]);
         const act=lum.find(x=>x.active),others=lum.filter(x=>!x.active);
-        const ok=act&&others.every(o=>act.mid<o.mid-6)&&Math.abs(act.mid-act.edgeIn)<10;
+        const ok=act&&others.every(o=>act.mid<o.mid-30); // the corners of the highlight are rounded, so only the middle is compared
         console.log(lang,width,tab,JSON.stringify(lum));
         if(!ok){bad++;console.log('BAD highlight',lang,width,tab);}
         await p.screenshot({path:`captures/nav-${lang}-${width}-${tab}.png`,clip:{x:0,y:box.y-40,width,height:box.height+60}});
