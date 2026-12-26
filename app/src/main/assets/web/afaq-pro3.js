@@ -40,8 +40,17 @@ function allSched(){ return cached(KS.SCHED, {}); }
 function sched(id){ const s = Object.assign({}, DEF, allSched()[id] || {}); if(!Array.isArray(s.days)) s.days = []; return s; }
 function setSched(id, s){ const all = getData(KS.SCHED, {}); all[id] = s; setData(KS.SCHED, all); bust(); }
 function flexDay(k){ return cached(K.FLEX_DAYS, {})[k] || ''; }
-// يوم غير معلّم: الجمعة والسبت إجازة، والباقي دوام (يقدر المستخدم يغيّرها من "أسبوعك بطريقتك")
-function isWork(k){ const f = flexDay(k); if(f) return f === 'work'; const d = fromKey(k).getDay(); return d !== 5 && d !== 6; }
+const KM = { MODE: P + 'day_mode', SHIFT: P + 'shift', PARTIAL: P + 'habit_partial', TIMES: P + 'habit_times' };
+// دورة المناوبات (برو): نمط يتكرر من تاريخ بداية
+function rotationKind(k){
+  const sh = cached(KM.SHIFT, null); if(!sh || !Array.isArray(sh.pattern) || !sh.pattern.length || !sh.start || !isPro()) return '';
+  const n = Math.round((fromKey(k) - fromKey(sh.start)) / 86400000); const L2 = sh.pattern.length;
+  return sh.pattern[((n % L2) + L2) % L2] || '';
+}
+// يوم غير معلّم: المناوبة إذا موجودة، وإلا الجمعة والسبت إجازة والباقي دوام
+function isWork(k){ const f = flexDay(k); if(f) return f === 'work'; const r = rotationKind(k); if(r) return r !== 'off'; const d = fromKey(k).getDay(); return d !== 5 && d !== 6; }
+function dayMode(k){ const m = cached(KM.MODE, {})[k]; if(m === 'tired' || m === 'travel' || m === 'excused') return m; return isWork(k) ? 'work' : 'off'; }
+function isPartial(id, k){ const pa = cached(KM.PARTIAL, {}); return !!(pa[id] && pa[id][k]); }
 function doneOn(id, k){ const p = cached(K.HABIT_PROG, {}); return !!(p[id] && p[id].days && p[id].days[k]); }
 function weekCount(id, k, uptoExclusive){
   let n = 0, d = weekStart(k);
@@ -49,7 +58,9 @@ function weekCount(id, k, uptoExclusive){
   return n;
 }
 function isDue(id, k){
-  const s = sched(id), dow = fromKey(k).getDay();
+  const s = sched(id), dow = fromKey(k).getDay(), mode = dayMode(k);
+  if(mode === 'excused') return false;                              // عذر اليوم: ولا عادة مطلوبة
+  if(s.modes && s.modes[mode] && s.modes[mode].skip) return false;
   if(s.freq === 'days') return s.days.length ? s.days.includes(dow) : true;
   if(s.freq === 'work') return isWork(k);
   if(s.freq === 'off') return !isWork(k);
@@ -61,6 +72,7 @@ function status(id, k){
   if(doneOn(id, k)) return 'done';
   const t = today(); if(k >= t) return 'rest';
   const f = firstDay(id); if(!f || k < f) return 'rest';           // قبل ما تبدأ العادة ما في تفويت
+  if(dayMode(k) === 'excused') return 'rest';
   const s = sched(id);
   if(s.freq === 'weekly'){
     const ws = weekStart(k), we = addDays(ws, 6);
@@ -132,10 +144,21 @@ function correlation(sel){
 /* ---------- amount goals (Pro) ---------- */
 function qtyGet(id, k){ return ((getData(KS.QTY, {})[id] || {})[k]) || 0; }
 function qtySet(id, k, v){ const q = getData(KS.QTY, {}); q[id] = q[id] || {}; q[id][k] = v; setData(KS.QTY, q); bust(); }
-function hasGoal(id){ const s = sched(id); return isPro() && s.goal && s.goal.amount > 1; }
+function goalFor(id, k){
+  if(!isPro()) return null; const s = sched(id); const mode = dayMode(k || today());
+  const base = s.goal && s.goal.amount > 1 ? s.goal : null; const mt = s.modes && s.modes[mode];
+  if(mt && mt.amount > 0) return { amount: mt.amount, unit: (base && base.unit) || L('مرة', 'times') };
+  if(!base) return null;
+  if(mode === 'tired') return { amount: Math.max(1, Math.round(base.amount / 4)), unit: base.unit, lite: true };
+  return base;
+}
+function hasGoal(id){ const g = goalFor(id, today()); return !!(g && g.amount > 1); }
 function setDone(id, k, on){
   const prog = getData(K.HABIT_PROG, {}); if(!prog[id]) prog[id] = { days: {} }; if(!prog[id].days) prog[id].days = {};
-  prog[id].days[k] = !!on; setData(K.HABIT_PROG, prog); bust();
+  prog[id].days[k] = !!on; setData(K.HABIT_PROG, prog);
+  if(on && k === today()){ const tm = getData(KM.TIMES, {}); tm[id] = tm[id] || {}; const d = new Date(); tm[id][k] = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); setData(KM.TIMES, tm); }
+  const pa = getData(KM.PARTIAL, {}); pa[id] = pa[id] || {}; if(on && dayMode(k) === 'tired') pa[id][k] = true; else delete pa[id][k]; setData(KM.PARTIAL, pa);
+  bust();
   if(on) rewardOnce('habit:' + id + ':' + k, 5);
 }
 
@@ -155,6 +178,23 @@ function freqText(s){
 
 /* ---------- schedule sheet ---------- */
 let draft = null, draftId = null;
+const MODES = () => [['work', L('دوام', 'Work')], ['off', L('إجازة', 'Day off')], ['tired', L('متعب', 'Tired')], ['travel', L('سفر', 'Travel')]];
+const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+function prayerLinksUsed(){ const all = allSched(); return Object.keys(all).filter(id => id !== draftId && all[id] && all[id].tod === 'prayer' && selected().includes(id)).length; }
+function prayerPart(s){
+  const P4 = window.AFAQ_P4; const pt = P4 && P4.prayerToday ? P4.prayerToday() : null; const pr = s.prayer || { p: 'fajr', off: 15 };
+  if(!pt) return `<button type="button" class="p3-lockrow" onclick="afaqCloseTopSheet(); afaqP4PrayerSetup()">${L('اختر مدينتك أول حتى نحسب مواقيت الصلاة على جوالك', 'Pick your city first so prayer times can be calculated on your phone')}</button>`;
+  const offs = [-30, -15, 0, 10, 15, 30, 60];
+  const offTxt = o => o === 0 ? L('وقتها', 'At it') : o < 0 ? L(`قبل ${-o} د`, `${-o} min before`) : L(`بعد ${o} د`, `${o} min after`);
+  return `<div class="p3-chips">${PRAYERS.map(p => chip(pr.p === p, `${esc(P4.prayerName(p))} ${P4.fmt(pt[p])}`, `afaqP3Draft('prayer','${p}')`)).join('')}</div>
+    <div class="p3-chips">${offs.map(o => chip((pr.off || 0) === o, offTxt(o), `afaqP3Draft('poff',${o})`)).join('')}</div>`;
+}
+function modesPart(s){
+  const goal = s.goal && s.goal.amount > 1; const m = s.modes || {};
+  return MODES().filter(([k]) => goal || k === 'tired' || k === 'travel').map(([k, t]) => { const v = m[k] || {}; const skip = !!v.skip; const amt = v.amount || (goal ? (k === 'tired' ? Math.max(1, Math.round(s.goal.amount / 4)) : s.goal.amount) : 0);
+    return `<div class="p3-mrow"><span>${t}</span>${goal && !skip ? `<button type="button" aria-label="${L('أقل', 'Less')}" onclick="afaqP3Draft('mamount',-1,'${k}')">−</button><b>${amt}</b><button type="button" aria-label="${L('أكثر', 'More')}" onclick="afaqP3Draft('mamount',1,'${k}')">+</button>` : `<span class="p3-mflex"></span>`}
+      ${k === 'work' || k === 'off' ? '' : chip(skip, L('تخطّى', 'Skip'), `afaqP3Draft('mskip',1,'${k}')`)}</div>`; }).join('');
+}
 function chip(on, txt, act, locked){ return `<button type="button" class="p3-chip${on ? ' on' : ''}${locked ? ' locked' : ''}" aria-pressed="${on}" onclick="${act}">${txt}${locked ? ' <b class="pro-badge">' + L('برو', 'Pro') + '</b>' : ''}</button>`; }
 function schedBody(){
   const s = draft, pro = isPro(); const tods = TOD();
@@ -165,7 +205,13 @@ function schedBody(){
     ${s.freq === 'weekly' ? `<div class="p3-step"><button type="button" aria-label="${L('أقل', 'Fewer')}" onclick="afaqP3Draft('times',-1)">−</button><b>${s.times}</b><span>${L('مرات بالأسبوع', 'times a week')}</span><button type="button" aria-label="${L('أكثر', 'More')}" onclick="afaqP3Draft('times',1)">+</button></div>` : ''}
     ${s.freq === 'days' ? `<div class="p3-chips">${[6, 0, 1, 2, 3, 4, 5].map(d => chip(s.days.includes(d), dowName(d, true), `afaqP3Draft('day',${d})`)).join('')}</div>` : ''}
     ${s.freq === 'work' || s.freq === 'off' ? `<p class="p3-note">${L('تعلّم أيام دوامك وإجازتك من "أسبوعك بطريقتك". اليوم غير المعلّم: الجمعة والسبت إجازة.', 'Mark your work days and days off in "Your Week". Unmarked: Friday and Saturday are days off.')}</p>` : ''}
-    <div class="p3-lbl">${L('وقت اليوم', 'Time of day')}</div><div class="p3-chips">${Object.keys(tods).map(v => chip(s.tod === v, tods[v], `afaqP3Draft('tod','${v}')`)).join('')}</div>
+    <div class="p3-lbl">${L('وقت اليوم', 'Time of day')}</div><div class="p3-chips">${Object.keys(tods).map(v => chip(s.tod === v, tods[v], `afaqP3Draft('tod','${v}')`)).join('')}${chip(s.tod === 'prayer', L('حول الصلاة', 'Around prayer'), `afaqP3Draft('tod','prayer')`, !pro && prayerLinksUsed() >= 1 && s.tod !== 'prayer')}</div>
+    ${s.tod === 'prayer' ? prayerPart(s) : ''}
+    <div class="p3-lbl">${L('تذكير', 'Reminder')}</div>
+    ${s.tod === 'prayer' ? `<div class="p3-chips">${chip(!!s.remindPrayer, L('ذكّرني بوقتها', 'Remind me then'), `afaqP3Draft('remindPrayer',1)`)}</div>`
+      : `<div class="p3-step"><input type="time" id="p3Remind" value="${esc(s.remind || '')}" aria-label="${L('وقت التذكير', 'Reminder time')}" onchange="afaqP3Draft('remind',this.value)">${s.remind ? `<button type="button" aria-label="${L('بدون تذكير', 'No reminder')}" onclick="afaqP3Draft('remind','')">×</button>` : ''}</div>`}
+    <div class="p3-lbl">${L('هدف حسب نوع اليوم', 'Target by day type')} ${pro ? '' : '<b class="pro-badge">' + L('برو', 'Pro') + '</b>'}</div>
+    ${pro ? modesPart(s) : `<button type="button" class="p3-lockrow" onclick="afaqCloseTopSheet(); afaqOpenPaywall('modes')">${L('مثلًا: قراءة 10 دقائق بالدوام و30 بالإجازة وصفحتين باليوم المتعب، أو تخطيها بالسفر', 'E.g. read 10 min on work days, 30 on days off, 2 pages when tired, skip when travelling')}</button>`}
     <div class="p3-lbl">${L('هدف كمّي', 'Amount goal')} ${pro ? '' : '<b class="pro-badge">' + L('برو', 'Pro') + '</b>'}</div>
     ${pro ? `<div class="p3-step"><button type="button" aria-label="${L('أقل', 'Less')}" onclick="afaqP3Draft('amount',-1)">−</button><b>${(s.goal && s.goal.amount) || 1}</b>
       <select aria-label="${L('الوحدة', 'Unit')}" onchange="afaqP3Draft('unit',this.value)">${units.map(u => `<option ${s.goal && s.goal.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
@@ -179,12 +225,21 @@ function openSchedule(id){
   const sh = window.afaqOpenSheet(`<div id="p3SchedBody">${schedBody()}</div>`); sh.classList.add('p3-sheet');
 }
 window.afaqP3Schedule = openSchedule;
-window.afaqP3Draft = function(field, v){
+window.afaqP3Draft = function(field, v, v2){
   if(!draft) return;
+  if(field === 'tod' && v === 'prayer' && !isPro() && prayerLinksUsed() >= 1){ afaqCloseTopSheet(); paywall('prayer'); return; }
+  if(field === 'prayer'){ draft.prayer = { p: v, off: (draft.prayer && draft.prayer.off) || 15 }; }
+  else if(field === 'poff'){ draft.prayer = { p: (draft.prayer && draft.prayer.p) || 'fajr', off: v }; }
+  else if(field === 'remind'){ draft.remind = /^\d{2}:\d{2}$/.test(v) ? v : ''; }
+  else if(field === 'remindPrayer'){ draft.remindPrayer = !draft.remindPrayer; }
+  else if(field === 'mamount' || field === 'mskip'){ draft.modes = draft.modes || {}; const cur = draft.modes[v2] || {};
+    if(field === 'mskip') cur.skip = !cur.skip;
+    else { const base = draft.goal && draft.goal.amount > 1 ? draft.goal.amount : 1; const start = cur.amount || (v2 === 'tired' ? Math.max(1, Math.round(base / 4)) : base); cur.amount = Math.max(1, Math.min(999, start + v)); }
+    draft.modes[v2] = cur; }
   if(field === 'freq') draft.freq = v;
   else if(field === 'times') draft.times = Math.max(1, Math.min(7, (draft.times || 3) + v));
   else if(field === 'day'){ const i = draft.days.indexOf(v); if(i >= 0) draft.days.splice(i, 1); else draft.days.push(v); }
-  else if(field === 'tod') draft.tod = v;
+  else if(field === 'tod'){ draft.tod = v; if(v === 'prayer' && !draft.prayer) draft.prayer = { p: 'fajr', off: 15 }; }
   else if(field === 'amount'){ const a = Math.max(1, Math.min(999, ((draft.goal && draft.goal.amount) || 1) + v)); draft.goal = { amount: a, unit: (draft.goal && draft.goal.unit) || (AR() ? 'مرة' : 'times') }; }
   else if(field === 'unit'){ draft.goal = { amount: (draft.goal && draft.goal.amount) || 1, unit: v }; }
   haptic('tap'); const b = document.getElementById('p3SchedBody'); if(b) b.innerHTML = schedBody();
@@ -193,6 +248,7 @@ window.afaqP3SaveSched = function(){
   if(!draft) return;
   if(draft.freq === 'days' && !draft.days.length) draft.freq = 'daily';
   if(draft.goal && draft.goal.amount <= 1) draft.goal = null;
+  const ri = document.getElementById('p3Remind'); if(ri && draft.tod !== 'prayer') draft.remind = /^\d{2}:\d{2}$/.test(ri.value) ? ri.value : '';
   setSched(draftId, draft); draft = null; afaqCloseTopSheet(); showToast(L('انحفظت الجدولة ✓', 'Schedule saved ✓')); haptic('success');
   refreshAll();
 };
@@ -318,7 +374,7 @@ function renderChallenges(){
 let statsId = null;
 function heatHtml(id, weeks){
   const cells = heat(id, weeks);
-  return `<div class="p3-heat" dir="ltr" style="grid-template-columns:repeat(${weeks},minmax(0,1fr))">${cells.map(c => `<i class="${c.st}" title="${c.k}"></i>`).join('')}</div>`;
+  return `<div class="p3-heat" dir="ltr" style="grid-template-columns:repeat(${weeks},minmax(0,1fr))">${cells.map(c => `<i class="${c.st === 'done' && isPartial(id, c.k) ? 'done partial' : c.st}" title="${c.k}"></i>`).join('')}</div>`;
 }
 function bars(vals, labels, hi){
   return vals.map((v, i) => `<div class="p3-bar"><span>${labels[i]}</span><div><i style="width:${v === null ? 0 : v}%" class="${hi === i ? 'hi' : ''}"></i></div><b>${v === null ? '—' : v + '%'}</b></div>`).join('');
@@ -335,7 +391,7 @@ function renderStats(){
   const R = 34, C = 2 * Math.PI * R;
   const unit = s.freq === 'weekly' ? L('أسبوع', 'wk') : L('يوم', 'd');
   const deep = `<div class="card"><h3>${L('آخر 6 شهور', 'Last 6 months')}</h3>${heatHtml(id, 26)}
-      <div class="p3-legend"><i class="done"></i>${L('منجز', 'Done')}<i class="missed"></i>${L('فات', 'Missed')}<i class="rest"></i>${L('مو مطلوب', 'Not due')}</div></div>
+      <div class="p3-legend"><i class="done"></i>${L('منجز', 'Done')}<i class="done partial"></i>${L('مخفف', 'Light')}<i class="missed"></i>${L('فات', 'Missed')}<i class="rest"></i>${L('مو مطلوب', 'Not due')}</div></div>
     <div class="card"><h3>${L('أي يوم أقوى لك؟', 'Your strongest day')}</h3>${bars(wrO, order.map(d => dowName(d, true)), hi)}</div>
     <div class="card"><h3>${L('آخر 8 أسابيع', 'Last 8 weeks')}</h3><div class="p3-trend">${trend.map(v => `<div><i style="height:${v === null ? 4 : Math.max(4, v)}%"></i></div>`).join('')}</div></div>
     ${corr ? `<div class="card p3-corr"><small>${L('ارتباط بين عاداتك', 'A link between your habits')}</small><p>${L(`بالأيام اللي تسوي فيها "${esc(label(corr.a))}"، تنجز "${esc(label(corr.b))}" أكثر بـ ${corr.diff}%.`, `On days you do "${esc(label(corr.a))}", you do "${esc(label(corr.b))}" ${corr.diff}% more.`)}</p></div>` : ''}
@@ -359,7 +415,7 @@ let enhancing = false;
 function tapHabit(id, el){
   const t = today();
   if(hasGoal(id)){
-    const g = sched(id).goal; let q = qtyGet(id, t);
+    const g = goalFor(id, t); let q = qtyGet(id, t);
     if(doneOn(id, t) && q >= g.amount){ qtySet(id, t, 0); setDone(id, t, false); haptic('tap'); }
     else { q = Math.min(g.amount, q + 1); qtySet(id, t, q); if(q >= g.amount){ setDone(id, t, true); haptic('success'); if(window.afaqConfetti) window.afaqConfetti(40); } else haptic('tap'); }
   } else {
@@ -369,12 +425,12 @@ function tapHabit(id, el){
 }
 window.afaqP3Tap = function(id, el){ tapHabit(id, el); };
 function habitTile(id){
-  const t = today(), done = doneOn(id, t), st = streak(id), s = sched(id), goal = hasGoal(id);
-  const q = goal ? qtyGet(id, t) : 0;
-  const sub = goal ? `${q}/${s.goal.amount} ${esc(s.goal.unit)}` : st ? '🔥 ' + st : L('سجّل اليوم', 'Tap to log');
+  const t = today(), done = doneOn(id, t), st = streak(id), goal = hasGoal(id), g = goal ? goalFor(id, t) : null;
+  const q = goal ? qtyGet(id, t) : 0; const mode = dayMode(t);
+  const sub = goal ? `${q}/${g.amount} ${esc(g.unit)}` : mode === 'tired' && !done ? L('نسخة مخففة اليوم', 'Light version today') : st ? '🔥 ' + st : L('سجّل اليوم', 'Tap to log');
   return `<div class="v2-habit ${done ? 'done' : ''}" data-habit="${esc(id)}" onclick="afaqP3Tap(this.dataset.habit, this)">
     <div class="hc">${done ? '<svg class="icon" viewBox="0 0 24 24"><polyline points="5,12.5 10,17 19,7.5"/></svg>' : ic(iconOf(id))}</div>
-    <div class="hn">${esc(label(id))}</div><div class="hs">${sub}</div>${goal ? `<div class="p3-qbar"><i style="width:${Math.round(q / s.goal.amount * 100)}%"></i></div>` : ''}</div>`;
+    <div class="hn">${esc(label(id))}</div><div class="hs">${sub}</div>${goal ? `<div class="p3-qbar"><i style="width:${Math.round(q / g.amount * 100)}%"></i></div>` : ''}</div>`;
 }
 function enhanceHome(){
   const scr = document.getElementById('screen-home'); if(!scr || enhancing) return;
@@ -383,18 +439,23 @@ function enhanceHome(){
   try{
     const t = today(); const sel = selected(); const tods = TOD();
     const due = sel.filter(id => isDue(id, t)), notDue = sel.filter(id => !isDue(id, t));
-    const groups = ['morning', 'noon', 'evening', 'any'].map(g => ({ g, ids: due.filter(id => (sched(id).tod || 'any') === g) })).filter(x => x.ids.length);
+    const P4 = window.AFAQ_P4; const pt = P4 && P4.prayerToday ? P4.prayerToday() : null;
+    const anchor = id => { const sc = sched(id); if(sc.tod === 'prayer' && pt && sc.prayer){ return { key: 'p_' + sc.prayer.p, min: pt[sc.prayer.p] + (sc.prayer.off || 0), base: pt[sc.prayer.p], p: sc.prayer.p }; }
+      const tod = sc.tod === 'prayer' ? 'any' : (sc.tod || 'any'); const m = { morning: 480, noon: 780, evening: 1140, any: 1500 }[tod] || 1500; return { key: tod, min: m }; };
+    const gmap = {}; due.forEach(id => { const a = anchor(id); (gmap[a.key] = gmap[a.key] || { key: a.key, min: a.min, base: a.base, p: a.p, ids: [] }); gmap[a.key].min = Math.min(gmap[a.key].min, a.min); gmap[a.key].ids.push(id); });
+    const groups = Object.values(gmap).sort((a, b) => a.min - b.min);
+    const glabel = g => g.p ? `${esc(P4.prayerName(g.p))} · ${P4.fmt(g.base)}` : esc(tods[g.key] || tods.any);
     const addTile = `<div class="v2-habit add" onclick="go('habit')"><div class="hc">${ic('grid4')}</div><div class="hn">${L('عدّل عاداتك', 'Edit habits')}</div><div class="hs">${isPro() ? L('بلا حد', 'unlimited') : L('حتى 5', 'up to 5')}</div></div>`;
-    const html = groups.length > 1 || (groups[0] && groups[0].g !== 'any')
-      ? groups.map(x => `<div class="p3-tod">${esc(tods[x.g])}</div>${x.ids.map(habitTile).join('')}`).join('') + addTile
-      : due.map(habitTile).join('') + addTile;
-    box.innerHTML = html; box.dataset.p3 = '1'; box.classList.toggle('p3-grouped', groups.length > 1 || !!(groups[0] && groups[0].g !== 'any'));
+    const grouped = groups.length > 1 || !!(groups[0] && groups[0].key !== 'any');
+    const html = grouped ? groups.map(x => `<div class="p3-tod">${glabel(x)}</div>${x.ids.map(habitTile).join('')}`).join('') + addTile : due.map(habitTile).join('') + addTile;
+    box.innerHTML = html; box.dataset.p3 = '1'; box.classList.toggle('p3-grouped', grouped);
     if(notDue.length){ const n = document.createElement('div'); n.className = 'p3-notdue'; n.textContent = L('مو مطلوبة اليوم: ', 'Not due today: ') + notDue.map(label).join('، '); box.after(n); }
     const today2 = scr.querySelector('.v2-today');
     if(today2 && !document.getElementById('p3CoachCard')) today2.insertAdjacentHTML('afterend', coachCard());
+    if(window.AFAQ_P4 && window.AFAQ_P4.homeExtras) window.AFAQ_P4.homeExtras(scr);
     const x = activeCh();
-    const anchor = scr.querySelector('.v2-section-title');
-    if(x && anchor && !document.getElementById('p3HomeCh')) anchor.insertAdjacentHTML('beforebegin', `<div class="card p3-ch-card" id="p3HomeCh">${chActiveHtml(x, true)}</div>`);
+    const secT = scr.querySelector('.v2-section-title');
+    if(x && secT && !document.getElementById('p3HomeCh')) secT.insertAdjacentHTML('beforebegin', `<div class="card p3-ch-card" id="p3HomeCh">${chActiveHtml(x, true)}</div>`);
     syncWidget();
   } finally { enhancing = false; }
 }
@@ -475,7 +536,7 @@ function refreshAll(){
   if(document.getElementById('p3ThemeCard')) enhanceSettings();
   enhanceHubs(); syncWidget();
 }
-window.AFAQ_P3 = { sched, setSched, isDue, status, strength, streak, bestStreak, rate, weekdayRates, heat, coach, correlation, weekStart, CH, activeCh, refreshAll, heatHtml,
+window.AFAQ_P3 = { dayMode, isWork, rotationKind, goalFor, isPartial, doneOn, label, selected, setDone, cached, bust, KM, sched, setSched, isDue, status, strength, streak, bestStreak, rate, weekdayRates, heat, coach, correlation, weekStart, CH, activeCh, refreshAll, heatHtml,
   paywallPreview: function(){ const id = selected()[0]; return id ? heatHtml(id, 12) : ''; } };
 
 const _go = window.go;

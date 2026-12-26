@@ -392,6 +392,13 @@ class AfaqAndroid(
         }
     }
 
+    // ===== v2.3: تذكير لكل عادة =====
+    @JavascriptInterface
+    fun scheduleHabitAlarms(json: String) {
+        if (json.length > 50_000) return
+        HabitAlarms.schedule(context, json)
+    }
+
     // ===== v2.2: ودجة عاداتك اليوم =====
     @JavascriptInterface
     fun updateHabitsWidget(json: String, title: String) {

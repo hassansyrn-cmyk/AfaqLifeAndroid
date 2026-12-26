@@ -174,3 +174,64 @@
 [data-theme="dark"][data-pro-theme="rose"]{ --primary:#E3A3B3; --primary-dark:#F3D0D9; }
 [data-theme="dark"][data-pro-theme="olive"]{ --primary:#C2CC8C; --primary-dark:#E2E8C2; }
 @media (prefers-reduced-motion: reduce){ .p3-qbar i{ transition:none; } }
+
+/* ===== 2.3: day types, rescue, shifts, prayer times, build my day, weekly harvest ===== */
+.p4-modecard{ padding:14px 14px 12px; }
+.p4-modes{ display:flex; gap:8px; overflow-x:auto; align-items:center; scrollbar-width:none; padding-bottom:2px; }
+.p4-modes::-webkit-scrollbar{ display:none; }
+.p4-modes-l{ flex:none; font-size:13px; font-weight:800; color:var(--text-secondary); }
+.p4-mode{ flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text-primary); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:transform .2s var(--ease-spring), border-color .2s; }
+.p4-mode:active{ transform:scale(.96); }
+.p4-mode.on{ border-color:var(--primary); background:color-mix(in srgb,var(--primary) 14%,var(--surface)); color:var(--primary); }
+.p4-modenote{ margin:10px 2px 0; font-size:13px; line-height:1.6; color:var(--text-secondary); }
+.p4-quick{ display:flex; gap:8px; margin-top:10px; }
+.p4-quick button{ flex:1; min-height:44px; border-radius:14px; border:0; background:var(--surface-2); color:var(--text-primary); font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.p4-lite{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.p4-lite > div, .p4-lite > label{ display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:48px; padding:8px 14px; border-radius:14px; background:var(--surface-2); }
+.p4-lite b{ font-size:15px; color:var(--text-primary); }
+.p4-lite span{ font-size:13px; color:var(--text-secondary); text-align:end; }
+.p4-ptimes{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.p4-ptimes > div{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; border-radius:14px; background:var(--surface-2); }
+.p4-ptimes small{ font-size:12px; color:var(--text-secondary); }
+.p4-ptimes b{ font-size:16px; color:var(--text-primary); font-variant-numeric:tabular-nums; }
+.p4-next, .p4-pattern{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+.p4-next::-webkit-scrollbar, .p4-pattern::-webkit-scrollbar{ display:none; }
+.p4-cal{ flex:none; width:52px; min-height:66px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-radius:14px; border:0; font-family:inherit; background:var(--surface-2); color:var(--text-primary); }
+.p4-cal small{ font-size:11px; opacity:.75; }
+.p4-cal b{ font-size:16px; }
+.p4-cal span{ font-size:11px; font-weight:700; }
+.p4-pattern .p4-cal{ cursor:pointer; min-height:56px; }
+.p4-cal.work{ background:color-mix(in srgb,var(--primary) 18%,var(--surface)); color:var(--primary); }
+.p4-cal.day{ background:color-mix(in srgb,#E8A33C 22%,var(--surface)); color:color-mix(in srgb,#B4731A 80%,var(--text-primary)); }
+.p4-cal.night{ background:color-mix(in srgb,#5B5FC7 22%,var(--surface)); color:color-mix(in srgb,#4A4EB0 75%,var(--text-primary)); }
+.p4-cal.off{ background:var(--surface-2); color:var(--text-secondary); }
+.p4-date{ width:100%; min-height:48px; padding:0 14px; border-radius:14px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text-primary); font-family:inherit; font-size:15px; }
+.p4-buildcard, .p4-reportcard{ display:flex; flex-direction:column; gap:6px; cursor:pointer; border:1.5px solid color-mix(in srgb,var(--primary) 30%,transparent); background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 10%,var(--surface)),var(--surface)); }
+.p4-buildcard b, .p4-reportcard b{ font-size:16px; color:var(--text-primary); }
+.p4-buildcard p{ margin:0 0 6px; font-size:14px; line-height:1.6; color:var(--text-secondary); }
+.p4-reportcard span{ font-size:14px; color:var(--text-secondary); }
+.p4-report h3{ margin-bottom:10px; }
+.p4-rhead{ display:flex; align-items:baseline; gap:10px; padding:14px 16px; margin-bottom:10px; border-radius:18px; background:color-mix(in srgb,var(--primary) 12%,var(--surface)); }
+.p4-rhead b{ font-size:34px; font-weight:900; color:var(--primary); font-variant-numeric:tabular-nums; }
+.p4-rhead span{ font-size:14px; color:var(--text-secondary); }
+.p4-rline{ display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:48px; padding:6px 4px; border-bottom:1px solid var(--border); }
+.p4-rline span{ font-size:14px; color:var(--text-secondary); }
+.p4-rline b{ font-size:15px; color:var(--text-primary); text-align:end; }
+.p4-rtip{ margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--surface-2); }
+.p4-rtip small{ font-size:12px; font-weight:800; color:var(--primary); }
+.p4-rtip p{ margin:4px 0 0; font-size:14px; line-height:1.6; color:var(--text-primary); }
+.p4-srow{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:56px; padding:8px 2px; border:0; border-bottom:1px solid var(--border); background:none; font-family:inherit; color:var(--text-primary); text-align:start; cursor:pointer; }
+.p4-srow:last-child{ border-bottom:0; }
+.p4-srow > span{ display:flex; flex-direction:column; gap:2px; }
+.p4-srow b{ font-size:15px; }
+.p4-srow small{ font-size:13px; color:var(--text-secondary); }
+.p4-srow .chev{ color:var(--text-secondary); font-size:20px; }
+html[dir="ltr"] .p4-srow .chev{ transform:scaleX(-1); }
+.p3-mrow{ display:flex; align-items:center; gap:8px; min-height:48px; padding:4px 0; }
+.p3-mrow > span{ flex:1; font-size:14px; font-weight:700; color:var(--text-primary); }
+.p3-mrow button{ width:44px; height:44px; border-radius:22px; border:1.5px solid var(--border); background:var(--surface-2); color:var(--text-primary); font-family:inherit; font-size:18px; font-weight:800; cursor:pointer; }
+.p3-mrow b{ min-width:32px; text-align:center; font-variant-numeric:tabular-nums; }
+.p3-mflex{ display:flex; flex-wrap:wrap; gap:8px; }
+.p3-heat i.done.partial{ background:color-mix(in srgb,var(--primary) 45%,transparent); }
+.p3-legend i.partial{ background:color-mix(in srgb,var(--primary) 45%,transparent); }
+@media (prefers-reduced-motion: reduce){ .p4-mode{ transition:none; } }
