@@ -33,11 +33,8 @@ function compare(){
   if(pro()) return;
   const rows=[
     [tr('العادات','Habits'),'5',tr('بلا حدود','Unlimited')],
-    [tr('إنقاذ اليوم','Rough days'),tr('مرتان شهريًا','2 per month'),tr('بلا حدود','Unlimited')],
     [tr('الجدول','Schedule'),tr('دوام وإجازة','Work & rest'),tr('مناوبات متكررة','Rotating shifts')],
     [tr('التقدّم','Progress'),tr('أساسي','Basic'),tr('تحليل معمّق','Deep insights')],
-    [tr('الإعلانات','Ads'),tr('تظهر','Included'),tr('بلا إعلانات','Ad-free')],
-    [tr('النسخ الاحتياطي','Backups'),tr('محلي','Local'),tr('سحابي مشفّر','Encrypted cloud')]
   ];
   const copy='<button type="button" class="hz-close" data-hz="dismiss" aria-label="'+tr('إغلاق','Close')+'">×</button>'+art('AFAQ  ✦  PRO',tr('روتين يتكيّف مع يومك','A routine that adapts'))+
     '<p>'+tr('تتبدّل مناوباتك؟ دع آفاق يرتّب عاداتك حول أوقات عملك وراحتك.','Changing shifts? Fit your habits around work and days off.')+'</p>'+
@@ -63,7 +60,7 @@ function home(){
   const next=due.includes(preferred)?preferred:due[0];
   const reminder=next&&time(next)<1440?' · '+AFAQ_P4.fmt(time(next)):'';
   const content=window.AfaqMonth.banner()+(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  +','full primary'):'')+
-    '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+(!pro()?btn('compare',tr('✦ آفاق برو','✦ Afaq Pro'),'gold'):btn('weekly',tr('حصاد الأسبوع','Weekly review')))+'</div>';
+    '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+btn('dates',tr('مواعيدك','Your reminders'))+'</div>';
   if(box.innerHTML!==content)box.innerHTML=content;
   box.dataset.next=next||'';
   document.querySelectorAll('.v2-habit[onclick],.v2-level[onclick],.v2-chip[onclick]').forEach(el=>{
@@ -154,7 +151,7 @@ function report(ids){
 }
 function hub(section=''){
   const ids=E.selected(),opts=choices(ids),coach=pro()?E.coach():{},links=read('links',{});
-  const prefs=[['simple',tr('واجهة مبسطة','Simple home')],['large',tr('نص أكبر','Larger text')],['contrast',tr('تباين أعلى','High contrast')],['oled',tr('أسود ليلي','OLED dark')],['hide',tr('إخفاء عرض برو عند الفتح','Hide startup offer')]];
+  const prefs=[['simple',tr('واجهة مبسطة','Simple home')],['large',tr('نص أكبر','Larger text')],['contrast',tr('تباين أعلى','High contrast')],['oled',tr('أسود ليلي','OLED dark')],['hide',tr('إخفاء عرض برو بعد الإنجاز','Hide Pro after milestones')]];
   const content=art(tr('آفاق  /  اليوم','AFAQ  /  TODAY'),tr('كل خطوة تنمو معك','Every step grows'))+
     '<div class="row">'+btn('build',tr('ابنِ يومي','Build my day'),'primary')+btn('weekly',tr('حصاد الأسبوع','Weekly report'))+'</div>'+
     btn('ramadan',tr('رمضان · خطتي ووردي','Ramadan · My plan'),'full rm-link')+
@@ -346,6 +343,7 @@ document.addEventListener('click',e=>{
   if(a.startsWith('pair-')){pairClick(a.slice(5));return;}
   if(a==='partner'){close();partner();return;}
   if(a==='invite'){if(pairCode)native?.shareText(pairCode);return;}
+  if(a==='dates')return window.afaqDates();
   if(a==='tap'){
     const id=button.closest('#hzHome').dataset.next;
     if(ids.includes(id)&&!E.doneOn(id,todayKey()))afaqP3Tap(id,button);
@@ -392,7 +390,25 @@ document.addEventListener('click',e=>{
   if(a==='finish'){save('history',[...read('history',[]),read('course',null)]);save('course',null);}
   hub('course');
 });
+let milestone;
 window.addEventListener('afaq:done',e=>{
+  const today=todayKey();
+  const allDone=k=>{
+    const due=E.selected().filter(id=>E.isDue(id,k));
+    return due.length>0&&due.every(id=>E.doneOn(id,k));
+  };
+  const week=()=>Array.from({length:7},(_,i)=>dayKey(-i)).every(allDone);
+  clearTimeout(milestone);
+  const id=e.detail;
+  milestone=setTimeout(()=>{
+    if(document.hidden||today!==todayKey()||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show,#start26')||!E.doneOn(id,today))return;
+    if(!read('reviewed',false)&&native?.requestWeekReview&&week()){
+      save('reviewed',true);save('reviewDay',today);native.requestWeekReview();return;
+    }
+    if(read('reviewDay','')===today||pro()||read('hide',false)||read('first',today)>=today||
+       read('offer','')>dayKey(-7)||Date.now()-Number(read('offerTime',0))<604800000)return;
+    save('offer',today);save('offerTime',Date.now());compare();
+  },1800);
   scheduleSync(2200);
   preferred=read('links',{})[e.detail]||'';
   home();
@@ -432,13 +448,12 @@ function boot(){
   // Pro offer: never on the first day the app is used, and at most once every 7 days.
   let first=read('first','');
   if(!first){first=last||todayKey();save('first',first);}
-  const offerDue=first<todayKey()&&!(read('offer','')>dayKey(-7));
+
   setTimeout(()=>{
     if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show'))return;
     if(returning&&!read('course',null)){
       open(art('AFAQ',tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
-    } else if(!pro()&&!read('hide',false)&&offerDue){
-      save('offer',todayKey());compare();
+
     }
   },950);
 }

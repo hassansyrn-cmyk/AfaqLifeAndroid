@@ -104,28 +104,33 @@ const COMPARE = () => [
   [L('الإعلانات', 'Ads'), L('بانر', 'Banner'), L('لا إعلانات', 'None')]
 ];
 function sun(){ return `<svg class="pw-sun" viewBox="0 0 350 96" aria-hidden="true"><circle cx="175" cy="78" r="44" fill="#D6A262"/><circle cx="175" cy="78" r="30" fill="#EBC594"/><g stroke="#D6A262" stroke-width="3" stroke-linecap="round"><path d="M175 14v12M120 36l9 8M230 36l-9 8M98 66h12M240 66h12"/></g><path d="M0 78 C70 66 120 84 175 78 C230 72 280 86 350 76 L350 96 L0 96 Z" fill="#3E6A5E"/><path d="M0 88 C80 80 140 94 200 88 C260 82 300 92 350 86 L350 96 L0 96 Z" fill="#2B4A41"/></svg>`; }
+function monthlyEquivalent(){
+  const y=prices?.ready&&prices.yearly;
+  if(!y?.currency||!(y.micros>0))return '';
+  try{
+    const money=new Intl.NumberFormat(currentLang()==='ar'?'ar-AE':'en',{style:'currency',currency:y.currency}).format(y.micros/12000000);
+    return L('نحو ','About ')+esc(money)+L(' شهريًا · ',' per month · ');
+  }catch{return '';}
+}
 function planBtn(p){
   const on = plan === p;
   const yearly = p === 'yearly';
   return `<button type="button" class="pw-plan${on ? ' on' : ''}" aria-pressed="${on}" onclick="afaqProPick('${p}')">
-    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}</b><small>${yearly ? L('دفعة واحدة كل عام', 'Billed once a year') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
+    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}</b><small>${yearly ? monthlyEquivalent()+L('دفعة واحدة كل عام', 'Billed once a year') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
     <span class="pw-plan-price">${yearly ? `<em>${L('الأوفر', 'Best value')}</em>` : ''}<b>${priceText(p)}</b></span></button>`;
 }
 function paywallHtml(source){
   const d = trialFor(plan);
   const custom = window.AFAQ_P4 && typeof window.AFAQ_P4.paywallHead === 'function' ? window.AFAQ_P4.paywallHead(source) : null;
   const head = custom || [L('يومك يتغيّر، وروتينك يتكيّف معك', 'Your day changes, and your routine adapts'), L('آفاق برو: مناوبات، مواقيت صلاة، إنقاذ يومك، ومدرب يفهم أسبوعك.', 'Afaq Pro: shifts, prayer times, rough-day rescue and a coach that gets your week.')];
-  const preview = source!=='launch' && window.AFAQ_P3 && typeof window.AFAQ_P3.paywallPreview === 'function' ? window.AFAQ_P3.paywallPreview() : '';
   return `<div class="pw">
     <div class="pw-top"><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button>
       <button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="pw-hero">${sun()}<h2>${head[0]}</h2><p>${head[1]}</p></div>
-    ${preview ? `<div class="pw-preview"><small>${L('هذه خريطة عادتك من بياناتك أنت. مع برو ترى 6 أشهر، وأقوى أيامك، والارتباط بين عاداتك.', 'This is your own habit map. With Pro you see 6 months, your best days and how your habits connect.')}</small>${preview}</div>` : ''}
-    <div class="pw-feats">${FEATURES().map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div>
+    <div class="pw-feats">${[FEATURES()[0],FEATURES()[4],FEATURES()[8]].map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div>
     <div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div>
     <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${d ? L(`ابدأ ${d} أيام مجانية`, `Start ${d} free days`) : L('اشترك', 'Subscribe')}</button>
     <p class="pw-fine" id="pwFine">${fineText()}</p>
-    <div class="pw-compare"><div class="pw-crow head"><span></span><b>${L('مجاني', 'Free')}</b><b>${L('برو', 'Pro')}</b></div>${COMPARE().map(r => `<div class="pw-crow"><span>${r[0]}</span><b>${r[1]}</b><b class="pro">${r[2]}</b></div>`).join('')}</div>
     <p class="pw-fine">${L('بياناتك محلية ما لم تختر النسخ السحابي.', 'Your data stays local unless you choose cloud backup.')}</p></div>`;
 }
 function openPaywall(source){

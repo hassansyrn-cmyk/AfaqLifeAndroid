@@ -16,6 +16,12 @@ for i in 1 2 3; do
     if grep -q HomeReady "device/ready-$i.txt"; then break; fi
     sleep 1
   done
+  if [ "$i" = 1 ]; then
+    sleep 4
+    adb exec-out screencap -p >device/welcome.png
+    adb shell input tap 55 60
+    sleep 2
+  fi
   for frame in {1..12}; do
     adb exec-out screencap -p >"device/launch-$i.png"
     if java -cp device HomeFrame "device/launch-$i.png"; then break; fi

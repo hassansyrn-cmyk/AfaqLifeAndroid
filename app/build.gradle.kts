@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    implementation("com.google.android.play:review:2.0.2")
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.core:core-ktx:1.13.1")

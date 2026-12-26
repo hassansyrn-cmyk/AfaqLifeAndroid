@@ -4,16 +4,22 @@ on:
   push:
     branches:
       - main
+      - feature/afaq-ramadan-26
   workflow_dispatch:
 
 jobs:
   build:
+    if: github.ref != 'refs/heads/feature/afaq-ramadan-26' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[signed]')
+    permissions:
+      contents: read
     name: Build Signed AAB and Debug APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -57,7 +63,10 @@ jobs:
 
       - name: Verify signed AAB
         run: |
+          set -euo pipefail
           jarsigner -verify -verbose -certs signed-output/afaq-release-signed.aab
+          keytool -printcert -jarfile signed-output/afaq-release-signed.aab >/dev/null
+          rm -f afaq-upload-key.jks
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4

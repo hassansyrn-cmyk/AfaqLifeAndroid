@@ -145,9 +145,9 @@ function renderHomeV2(){
     <div class="v2-today">
       <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="v2GoldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D3A3"/><stop offset="1" stop-color="#D6A262"/></linearGradient></defs></svg>
       <div class="v2-today-top">
-        <div class="v2-ring"><svg viewBox="0 0 118 118"><circle class="track" cx="59" cy="59" r="${R}" fill="none" stroke-width="11"/><circle class="bar" id="v2RingBar" cx="59" cy="59" r="${R}" fill="none" stroke-width="11" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="v2-ring" ${p.done?'':'hidden style="display:none"'}><svg viewBox="0 0 118 118"><circle class="track" cx="59" cy="59" r="${R}" fill="none" stroke-width="11"/><circle class="bar" id="v2RingBar" cx="59" cy="59" r="${R}" fill="none" stroke-width="11" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
           <div class="center"><div class="pct"><span id="v2Pct">0</span><small>%</small></div><div class="lbl">${p.done}/5 ${L('خطوات', 'steps')}</div></div></div>
-        <div><h2>${hTitle}</h2><p>${hSub}</p></div>
+        <div><h2>${hTitle}</h2><p>${p.done?hSub:L('اختر خطوة صغيرة أدناه لتبدأ يومك.', 'Choose one small step below to begin.')}</p></div>
       </div>
       <div class="v2-plan">${p.items.map(i => `<div class="v2-plan-item ${i.done ? 'done' : ''}" onclick="go('${i.go}')"><div class="pi">${ic(i.icon)}</div>${i.label}</div>`).join('')}</div>
     </div>
@@ -449,6 +449,12 @@ function moodScore(k){ const m = getData(K.MOOD_HISTORY, {})[k]; return m ? (MOO
 function renderInsights(){
   ensureInsightsScreen();
   const lang = currentLang(); const wrap = document.getElementById('v2InsightsWrap');
+  const records=getData(K.HABIT_PROG,{});
+  if(!Object.values(records).some(h=>Object.values(h.days||{}).some(Boolean))&&
+     !Object.keys(getData(K.MOOD_HISTORY,{})).length&&!Object.keys(getData(P+'focus_log',{})).length){
+    wrap.innerHTML='<div class="card"><h2>'+L('هنا تبدأ قصّة تقدّمك','Your progress starts here')+'</h2><p>'+L('سجّل عادة أو جلسة تركيز لنرسم صورة أسبوعك.','Log a habit or focus session to start your weekly view.')+'</p><button class="btn btn-primary" onclick="goTab(\'home\')">'+L('اختر خطوة اليوم','Choose a step')+'</button></div>';
+    return;
+  }
   const log = getData(K.ACTIVITY_LOG, {}); const visits = typeof afaqGetVisits === 'function' ? afaqGetVisits() : {};
   const focus = getData(P + 'focus_log', {}); const sel = getData(K.HABITS_SEL, ['water', 'reading']); const pool = afaqHabitPool(lang);
   const sumRange = (obj, a, b) => { let s = 0; for(let i = a; i < b; i++) s += (obj[dateKeyOffset(i)] || 0); return s; };

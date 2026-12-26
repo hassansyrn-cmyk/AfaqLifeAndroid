@@ -35,6 +35,57 @@ class AfaqAndroid(
 ) {
 
     @JavascriptInterface
+    fun reminderStatus(): String {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val channel = Build.VERSION.SDK_INT < 26 ||
+            manager.getNotificationChannel("afaq_reminders")?.importance != NotificationManager.IMPORTANCE_NONE
+        val alarm = context.getSystemService(android.app.AlarmManager::class.java)
+        val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
+        return org.json.JSONObject().put("notifications", manager.areNotificationsEnabled() && channel)
+            .put("exact", exact).put("battery", context.getSystemService(PowerManager::class.java)
+                .isIgnoringBatteryOptimizations(context.packageName)).toString()
+    }
+
+    @JavascriptInterface
+    fun reminderSettings(kind: String) {
+        mainHandler.post {
+            val uri = Uri.parse("package:" + context.packageName)
+            val info = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+            val target = when {
+                kind == "notifications" && Build.VERSION.SDK_INT >= 26 ->
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                kind == "exact" && Build.VERSION.SDK_INT >= 31 ->
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, uri)
+                kind == "battery" -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                else -> info
+            }
+            runCatching { context.startActivity(target) }.onFailure { runCatching { context.startActivity(info) } }
+        }
+    }
+
+    @JavascriptInterface
+    fun testReminder(ar: Boolean) {
+        mainHandler.post {
+            notificationHelper.showNotification(if (ar) "تذكير تجريبي" else "Test reminder",
+                if (ar) "وصل إشعار آفاق بنجاح." else "Your Afaq reminder arrived.", "home")
+        }
+    }
+
+    @JavascriptInterface
+    fun requestWeekReview() {
+        mainHandler.post {
+            val activity = context as? MainActivity ?: return@post
+            val prefs = context.getSharedPreferences("play_review", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("requested", false) || activity.isFinishing || activity.isDestroyed) return@post
+            prefs.edit().putBoolean("requested", true).apply()
+            val manager = com.google.android.play.core.review.ReviewManagerFactory.create(activity)
+            manager.requestReviewFlow().addOnSuccessListener(activity) { info ->
+                if (activity.hasWindowFocus()) manager.launchReviewFlow(activity, info)
+            }
+        }
+    }
+
+    @JavascriptInterface
     fun homePainted() {
         if (BuildConfig.DEBUG) android.util.Log.i("AfaqQA","HomeReady")
     }

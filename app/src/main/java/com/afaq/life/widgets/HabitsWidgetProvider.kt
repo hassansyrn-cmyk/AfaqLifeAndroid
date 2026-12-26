@@ -92,7 +92,14 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             val n = minOf(arr.length(), rows.coerceIn(1, MAX_ROWS))
             for (i in 0 until arr.length()) if (arr.optJSONObject(i)?.optBoolean("done") == true) done++
             views.setTextViewText(R.id.widgetHabitsTitle, p.getString(KEY_TITLE, null) ?: context.getString(R.string.widget_habits_title))
-            views.setTextViewText(R.id.widgetHabitsCount, "$done / ${arr.length()}")
+            val arabic = p.getString(KEY_TITLE, "")?.any { it in 'ء'..'ي' } == true
+            val total = arr.length()
+            val count = when {
+                total == 0 -> if (arabic) "ابدأ هنا" else "Start here"
+                done == total -> "✓ $done / $total"
+                else -> "$done / $total"
+            }
+            views.setTextViewText(R.id.widgetHabitsCount, count)
             views.setViewVisibility(R.id.widgetHabitsEmpty, if (n == 0) View.VISIBLE else View.GONE)
             for (i in 0 until MAX_ROWS) {
                 if (i >= n) { views.setViewVisibility(rowIds[i], View.GONE); continue }
@@ -102,7 +109,12 @@ class HabitsWidgetProvider : AppWidgetProvider() {
                 val goal = o.optInt("goal", 1)
                 val label = o.optString("label").take(32) + if (goal > 1) " · " + o.optInt("qty") + "/" + goal else ""
                 views.setTextViewText(labelIds[i], label)
-                views.setContentDescription(rowIds[i], label + if (isDone) " ✓" else "")
+                val hint = when {
+                    isDone -> if (arabic) "مكتملة، اضغط للتراجع" else "Completed, tap to undo"
+                    goal > 1 -> if (arabic) "أضف وحدة" else "Add one"
+                    else -> if (arabic) "سجّل الإنجاز" else "Mark complete"
+                }
+                views.setContentDescription(rowIds[i], "$label · $hint")
                 views.setImageViewResource(checkIds[i], if (isDone) R.drawable.widget_check_on else R.drawable.widget_check_off)
                 val tap = Intent(context, HabitsWidgetProvider::class.java).apply {
                     action = ACTION_TOGGLE

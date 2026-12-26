@@ -470,6 +470,36 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    private var lastRecovery = -60000L
+
+    @android.annotation.TargetApi(26)
+    private fun replaceRenderer(view: WebView) {
+        if (view !== webView || isFinishing || isDestroyed) return
+        pageLoaded = false
+        val params = view.layoutParams
+        rootLayout.removeView(view)
+        view.destroy()
+        webView = WebView(this)
+        webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
+        configureWebView()
+        rootLayout.addView(webView, 0, params)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastRecovery >= 30000L) {
+            lastRecovery = now
+            webView.loadUrl(LOCAL_INDEX_URL)
+        } else {
+            // A broken page must not send Android into an automatic reload loop.
+            val retry = android.widget.Button(this)
+            retry.text = if (java.util.Locale.getDefault().language == "ar") "إعادة فتح آفاق" else "Reopen Afaq"
+            rootLayout.addView(retry, 0)
+            retry.setOnClickListener {
+                rootLayout.removeView(retry)
+                lastRecovery = android.os.SystemClock.elapsedRealtime()
+                webView.loadUrl(LOCAL_INDEX_URL)
+            }
+        }
+    }
+
     private fun configureWebView() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -502,6 +532,12 @@ class MainActivity : ComponentActivity() {
         webView.webChromeClient = WebChromeClient()
 
         webView.webViewClient = object : WebViewClient() {
+            @android.annotation.TargetApi(26)
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                replaceRenderer(view)
+                return true
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -516,6 +552,7 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                if (view !== webView) return
                 // Set the debug flag on JavaScript for conditional layouts/options
                 val isDebug = BuildConfig.DEBUG
                 webView.evaluateJavascript("window.isAfaqDebug = $isDebug;", null)
@@ -624,6 +661,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         adView?.resume()
         if (servicesStarted) proBilling.refresh()
+        if (pageLoaded) webView.evaluateJavascript("window.afaqRefreshDates?.()", null)
     }
 
     /**

@@ -12,6 +12,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const shot=async n=>{await p.waitForTimeout(600);await p.screenshot({path:'captures/'+n+width+'.png'});};
  await p.waitForTimeout(1400);await shot('first');
  assert.equal(await p.locator('#hzCompare').count(),0);
+ await p.click('[data-start=skip]');
+ await p.click('[data-hz=dates]');await shot('dates');await p.click('[data-close]');await p.waitForTimeout(500);
  await p.click('[data-hz=hub]');await p.click('[data-hz=ramadan]');await shot('setup');
  await p.fill('#rmStart',await p.evaluate(()=>AfaqMonth.local()));
  await p.click('[data-rm=save]');await p.waitForTimeout(500);
@@ -24,6 +26,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.reload();await p.waitForTimeout(1300);assert.equal(await p.locator('#hzCompare').count(),0);
  await p.evaluate(()=>setData('afaq3_hz_offer',dateKeyOffset(7)));
  await p.reload();await p.waitForTimeout(1400);await shot('launch');
+ assert.equal(await p.locator('#hzCompare').count(),0);
+ await p.click('[data-hz=tap]');await p.waitForTimeout(2100);await shot('success');
  assert.equal(await p.locator('#hzCompare').count(),1);
  assert.ok(await p.locator('#hzCompare').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await p.click('[data-hz=subscribe]');await shot('plans');
@@ -32,7 +36,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.click('[data-hz=hub]');await shot('garden');
  await p.click('.hz-sheet [data-hz=dismiss]');await p.reload();await p.waitForTimeout(1300);
  assert.equal(await p.locator('#hzCompare').count(),0);
- await p.click('[data-hz=tap]');
  await p.waitForTimeout(450);
  assert.equal(await p.evaluate(()=>AFAQ_P3.doneOn('water',todayKey())),true);
  await p.click('[data-hz=hub]');await p.click('details:has(#hzFrom) summary');

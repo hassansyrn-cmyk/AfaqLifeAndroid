@@ -513,8 +513,7 @@ window.afaqP3PinWidget = function(){
 /* ---------- Pro hub on tools & insights ---------- */
 function hubHtml(){
   const pro = isPro();
-  return `<div class="card p3-hub" id="p3Hub"><div class="p3-hub-head"><b>${L('آفاق برو', 'Afaq Pro')}</b>${pro ? `<span class="pro-badge">${L('مفعّل', 'Active')}</span>` : `<button class="p3-link" onclick="afaqOpenPaywall('hub')">${L('جرّب 7 أيام مجانًا', 'Try 7 days free')}</button>`}</div>
-    <div class="p3-hub-grid">
+  return `<div class="card p3-hub" id="p3Hub">    <div class="p3-hub-grid">
       <button type="button" onclick="go('habit-stats')">${ic('trending')}<b>${L('تحليلات العادات', 'Habit analytics')}</b><small>${L('قوة كل عادة وأقوى أيامك', 'Strength and your best days')}</small></button>
       <button type="button" onclick="go('pro-challenges')">${ic('flag')}<b>${L('التحديات', 'Challenges')}</b><small>${L('خطوة بالعربية كل يوم', 'One step a day')}</small></button>
     </div></div>`;

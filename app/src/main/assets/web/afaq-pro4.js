@@ -433,7 +433,7 @@ if(typeof window.addCustomHabit === 'function'){
 }
 
 /* ---------- tips library: 14 topics + general, no repeats ---------- */
-try{
+window.afaqLoadTips=function(){
   const T = window.AFAQ_TIPS;
   if(T && typeof TIPS_VAULT !== 'undefined'){
     const map = { 'إنتاجية': 'productivity', 'صحة': 'health', 'وعي': 'mind', 'Productivity': 'productivity', 'Health': 'health', 'Mindset': 'mind' };
@@ -448,7 +448,7 @@ try{
       v.cats = T.cats.map(c => c[li]).concat([general]); v.items = items;
     });
   }
-}catch(e){}
+};
 /* new tip: never show a tip again until the whole library has been seen */
 if(typeof pickRandom === 'function'){
   const _pick = pickRandom;
@@ -509,7 +509,7 @@ window.go = go = function(name){ _go(name); if(name === 'settings') enhanceSetti
 const _goTab = window.goTab;
 window.goTab = goTab = function(tab){ _goTab(tab); if(tab === 'settings') enhanceSettings(); };
 const _save = window.afaqP3SaveSched;
-window.afaqP3SaveSched = function(){ _save(); syncAlarms(); };
+window.afaqP3SaveSched = function(){ _save(); syncAlarms(); window.afaqRefreshDates?.(); };
 const _tap = window.afaqP3Tap;
 window.afaqP3Tap = function(id, el){ _tap(id, el); syncAlarms(); };
 const _onPro = window.afaqOnProState;

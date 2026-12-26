@@ -9,9 +9,12 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>آفاق | تطوير الحياة</title>
-<script src="afaq-content.js"></script>
-<script src="afaq-tips.js"></script>
-<script src="afaq-books.js"></script>
+<script>
+try {
+  window.firstAfaqVisit=!Object.keys(localStorage).some(k=>k.startsWith('afaq3_')&&!['afaq3_lang','afaq3_theme'].includes(k));
+  if(window.firstAfaqVisit)localStorage.setItem('afaq3_smart_notify','false');
+} catch { window.firstAfaqVisit=false; }
+</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root{
@@ -1410,7 +1413,7 @@ const I18N_DICT = {
     wheel_avg: 'Overall average', wheel_high: 'Highest area', wheel_low: 'Lowest area',
     pomo_sub: 'Focused work sessions with short breaks', minute: 'min', focus: 'Focus', reset: 'Reset',
     pomo_sound_note: 'A soft sound and vibration will trigger when the focus session ends.', water_sub: 'Click a cup to update your daily water intake',
-    today_cups: 'Today\'s Cups', habit_board_sub_long: 'Choose up to 5 habits to track weekly (Click day to log)', matrix_sub: 'Type a task, then pick its quadrant',
+    today_cups: 'Today\'s Cups', habit_board_sub_long: 'Choose up to 5 habits to track weekly (Tap a day to record your progress)', matrix_sub: 'Type a task, then pick its quadrant',
     urgent_important: 'Urgent & Important', important_not_urgent: 'Important Not Urgent', urgent_not_important: 'Urgent Not Important', not_urgent_not_important: 'Not Urgent & Lazy',
     todo_list: 'To-Do List', todo_list_sub: 'Quick list with ✓ button to cross off done', todo_sub: 'Write your tasks and cross them off with a tap',
     all_tasks: 'All', home_todo_placeholder: 'Add a quick task...',
@@ -1418,11 +1421,11 @@ const I18N_DICT = {
     morning: 'Morning', evening: 'Evening', add: 'Add', journal_prompt: 'How was your day? What\'s on your mind?',
     goals_sub: 'A big goal is achieved through tiny milestones', add_new_goal: 'Add New Goal', weekly_review_sub: 'Take 5 minutes every week to evaluate your path',
     save_review: 'Save Review', reading_sub: 'Track the self-development books you read', add_book: 'Add Book',
-    quick_suggestions: 'Quick Suggestions', onboarding_sub: 'Choose the life domains you want to grow first.',
+    quick_suggestions: 'Quick Suggestions', onboarding_sub: 'Choose what you want to work on first.',
     your_first_goal: 'Your First Goal', save_start: 'Save and Start', custom_habit_sub: 'Build habits via loops: cue → routine → reward.',
     add_habit_btn: 'Add Habit', cue: 'Cue', cue_sub: 'When to start?', routine_act: 'Routine', routine_act_sub: 'What action?',
     reward: 'Reward', reward_sub: 'What satisfaction?', life_areas_sub_long: 'Rate your main areas, then pick one area to improve this week.',
-    tips_library_sub: 'Practical insights categorized by life spheres.', programs_sub: 'Short challenges turning book wisdom into habit systems.',
+    tips_library_sub: 'Practical tips for different areas of your life.', programs_sub: 'Short challenges turning book wisdom into habit systems.',
     stats_sub_long: 'A comprehensive overview of your development history', longest_streak: 'Longest Streak', total_points: 'Total Points',
     focus_minutes: 'Focus Minutes', entries_answers: 'Entries & Answers', activity_last_30: 'Activity Last 30 Days',
     view_achievements_btn: 'View Achievements & Badges', achievements_sub_long: 'Badges earned by maintaining your habits.',
@@ -4375,8 +4378,7 @@ renderPomodoro = function(){ if(!afaqPomoBaseMinutes) afaqPomoBaseMinutes=25; re
 /* ===== Afaq v1.2: Book of the Day + Progress Sharing + Smart Notify Engine ===== */
 function afaqDailyBookPick(){
   const pool = [
-    ...(AFAQ_LIBRARY.ar.books||[]), ...(AFAQ_LIBRARY.ar.audio||[]),
-    ...(AFAQ_LIBRARY.en.books||[]), ...(AFAQ_LIBRARY.en.audio||[])
+    ...(AFAQ_LIBRARY[currentLang()].books||[]), ...(AFAQ_LIBRARY[currentLang()].audio||[])
   ].filter(b=>b.embedUrl && b.title && !b.title.includes('تصفح') && !b.title.includes('مجموعة') && !b.title.includes('search'));
   if(!pool.length) return null;
   const dayIndex = new Date().getFullYear()*400 + new Date().getMonth()*31 + new Date().getDate();
@@ -4884,5 +4886,31 @@ window.addEventListener('DOMContentLoaded', () => {
 <link rel="stylesheet" href="horizon.css">
 <script src="ramadan.js"></script>
 <script src="horizon.js"></script>
+<script src="start.js"></script>
+<script src="access.js"></script>
+<script>
+// Preserve references already held by the home screen and the offline tools.
+function loadReadingAssets(){
+  const load=name=>new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.onload=script.onerror=resolve;
+    script.src=name+'.js';document.head.appendChild(script);
+  });
+  Promise.all(['afaq-content','afaq-tips','afaq-books'].map(load)).then(()=>{
+    const c=window.AFAQ_CONTENT||{};
+    for(const [list,items] of [[AR_DAILY_TIPS,c.AR_DAILY_TIPS],[EN_DAILY_TIPS,c.EN_DAILY_TIPS],
+      [AR_AFFIRMATIONS,c.AR_AFFIRMATIONS],[EN_AFFIRMATIONS,c.EN_AFFIRMATIONS],
+      [REFLECTIONS_DATA.ar,c.AR_REFLECTIONS],[REFLECTIONS_DATA.en,c.EN_REFLECTIONS],
+      [CHALLENGES_DATA.ar,c.AR_CHALLENGES],[CHALLENGES_DATA.en,c.EN_CHALLENGES]]){
+      if(items?.length)list.splice(0,list.length,...items);
+    }
+    if(c.MOODS_DATA)Object.assign(MOODS_DATA,c.MOODS_DATA);
+    window.afaqLoadTips();
+    if(currentLibraryType==='picks')renderLibrary('picks');
+    if(navStack[navStack.length-1]==='tips-library')renderTipsLibrary();
+  });
+}
+requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(loadReadingAssets,200)));
+</script>
 </body>
 </html>
