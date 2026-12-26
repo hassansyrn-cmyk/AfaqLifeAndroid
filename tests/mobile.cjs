@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const b=await chromium.launch({channel:'chrome',args:['--allow-file-access-from-files']});
  try{
  fs.mkdirSync('captures',{recursive:true});
- for(const width of [360,412]){
+ for(const width of [320,360,412]){
  const p=await b.newPage({viewport:{width,height:800},locale:'ar-AE',timezoneId:'Asia/Dubai'});
  p.setDefaultTimeout(7000);
  const errors=[];p.on('pageerror',e=>{console.error(e);errors.push(e.message)});
@@ -13,6 +13,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.waitForTimeout(1400);await shot('first');
  assert.equal(await p.locator('#hzCompare').count(),0);
  await p.click('[data-start=skip]');
+ if(width===320){
+   await p.setViewportSize({width,height:640});await shot('compact');
+   const bounds=await p.evaluate(()=>({
+     rows:new Set([...document.querySelectorAll('.v2-plan-item')].map(el=>el.offsetTop)).size,
+     next:document.querySelector('[data-hz=tap]').getBoundingClientRect().bottom,
+     nav:document.querySelector('#v2Fab').getBoundingClientRect().top
+   }));
+   assert.equal(bounds.rows,1);assert.ok(bounds.next<bounds.nav,JSON.stringify(bounds));
+   await p.setViewportSize({width,height:800});
+ }
  await p.click('[data-hz=dates]');await shot('dates');await p.click('[data-dates-close]');await p.waitForTimeout(500);
  await p.click('[data-hz=hub]');await p.click('[data-hz=ramadan]');await shot('setup');
  await p.fill('#rmStart',await p.evaluate(()=>AfaqMonth.local()));

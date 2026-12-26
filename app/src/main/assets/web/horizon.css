@@ -145,3 +145,17 @@
 #start26 .areas button[aria-pressed=true]{background:#d7ede2;color:#0e5144}
 
 @media(max-width:365px){.v2-plan{gap:5px}.v2-plan-item{padding-inline:1px}}
+/* Reserve the first viewport for the daily action on compact Android screens. */
+@media(max-width:350px){
+ #screen-home{padding-inline:12px}
+ .v2-home{gap:9px}
+ .v2-home .v2-chip{padding:6px 7px}
+ .v2-today{padding:14px}
+ .v2-plan{gap:4px;margin-top:12px}
+ .v2-plan-item{flex-basis:2.55rem;min-width:44px;padding:8px 1px}
+ .v2-today-top{gap:10px}
+ .v2-today-top .v2-ring{flex-shrink:0}
+ .v2-today-top>div:last-child{flex-basis:105px}
+}
+.blob,.v2-today::before{animation:none}
+.blob{display:none}
