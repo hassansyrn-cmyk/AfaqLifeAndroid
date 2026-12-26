@@ -17,7 +17,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const shot=async name=>{await page.waitForTimeout(650);await page.screenshot({path:'captures/'+lang+'-'+name+'.png'})};
   const click=s=>page.click(s);
   await click('[data-start=area0]');await click('[data-start=area1]');await shot('welcome');
-  await click('[data-start=next]');await shot('habits');await click('[data-start=next]');await shot('schedule');await click('[data-start=next]');
+  await click('[data-start=next]');await shot('habits');await click('[data-start=next]');await shot('schedule');
+  assert.equal(await page.locator('#preview bdi').count(),3);
+  await click('[data-start=next]');
   await click('[data-hz=dates]');await shot('dates');await click('[data-dates-close]');await page.waitForTimeout(500);
   await page.evaluate(()=>{
    const prog={};AFAQ_P3.selected().forEach((id,i)=>{const days={};for(let j=1;j<=[8,4,2][i];j++)days[dateKeyOffset(j)]=true;prog[id]={days};});
@@ -25,6 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   });
   await click('[data-hz=hub]');await click('[data-hz=garden]');await shot('garden');
   assert.equal(await page.locator('.plot').count(),5);
+  if(lang==='ar')assert.deepEqual(await page.locator('.seed strong').allTextContents(),['8 أيام','4 أيام','يومان']);
   await click('[data-seed="1"]');assert.equal(await page.locator('.growth progress').getAttribute('value'),'4');
   await click('[data-schedule]');await page.waitForSelector('#p3SchedBody');
   await page.evaluate(()=>{afaqCloseTopSheet();afaqCloseTopSheet()});await page.waitForTimeout(550);
