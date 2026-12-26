@@ -85,9 +85,9 @@ If you do not have JDK/Android SDK installed, use the GitHub Actions workflow.
 
 - Package name: `com.afaq.life`
 - Main activity: `com.afaq.life.MainActivity`
-- minSdk: `23`
-- targetSdk: `35`
-- compileSdk: `35`
+- minSdk: `24`
+- targetSdk: `36`
+- compileSdk: `36`
 - Local WebView entry point: `file:///android_asset/web/index.html`
 
 To change the package name later, update:

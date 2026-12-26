@@ -17,7 +17,10 @@ class NotificationHelper(private val context: Context) {
         createChannel()
     }
 
-    fun showNotification(title: String, body: String) {
+    fun showNotification(title: String, body: String) = showNotification(title, body, null)
+
+    /** v2.0: الإشعار بيفتح الشاشة المناسبة لما تضغط عليه. */
+    fun showNotification(title: String, body: String, targetScreen: String?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -26,6 +29,7 @@ class NotificationHelper(private val context: Context) {
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            if (targetScreen != null) putExtra("target_screen", targetScreen)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
