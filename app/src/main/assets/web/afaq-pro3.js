@@ -546,10 +546,13 @@ function hubHtml(){
 function enhanceHubs(){
   ['screen-tools', 'screen-insights'].forEach(sid => {
     const scr = document.getElementById(sid); if(!scr) return;
-    const old = scr.querySelector('#p3Hub'); if(old) old.remove();
+    const old=scr.querySelector('#p3Hub');
+    if(old?.dataset.locale===currentLang())return;
+    if(old)old.remove();
     const target = sid === 'screen-tools' ? scr.querySelector('.hero-sub') : (document.getElementById('v2InsightsWrap') || scr.firstElementChild);
     if(!target) return;
-    if(sid === 'screen-tools') target.insertAdjacentHTML('afterend', hubHtml()); else target.insertAdjacentHTML('afterbegin', hubHtml());
+    target.insertAdjacentHTML(sid==='screen-tools'?'afterend':'afterbegin',hubHtml());
+    scr.querySelector('#p3Hub').dataset.locale=currentLang();
   });
 }
 

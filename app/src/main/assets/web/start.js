@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const icon=window.oasisIcon;
 const E=window.AFAQ_P3, N=window.AfaqAndroid;
 const t=(a,b)=>currentLang()==='ar'?a:b;
 const key=P+'start26', esc=escapeHtml;
@@ -29,18 +30,24 @@ function welcome(){
  const background=[...document.body.children].filter(e=>e!==box&&!['SCRIPT','STYLE'].includes(e.tagName)&&!e.inert);
  background.forEach(e=>e.inert=true);
  let step=0,chosen=[],ids=[],mode='work',wake='06:30',start='08:00',end='16:00';
- const btn=(id,text,cls='',on)=>'<button type="button" data-start="'+id+'" class="'+cls+'" '+(on===undefined?'':'aria-pressed="'+on+'"')+'>'+esc(text)+'</button>';
+ const btn=(id,text,cls='',on)=>{
+   const pick=on!==undefined;
+   return '<button type="button" data-start="'+id+'" class="'+cls+(pick?' pick':'')+'" '+(pick?'aria-pressed="'+on+'"':'')+'>'+
+     (pick?'<span class="gem">'+icon(id)+'</span>':'')+'<span>'+esc(text)+'</span>'+
+     (pick?'<i class="mark">'+(on?icon('check'):'')+'</i>':id==='next'?icon(step===2?'notifications':'arrow'):'')+'</button>';
+ };
  const input=(id,name,value)=>'<label>'+name+'<input type="time" id="'+id+'" value="'+value+'"></label>';
  function paint(){
    const titles=[t('ما الذي تودّ تحسينه؟','What would you like to improve?'),t('ثلاث عادات تناسبك','Three habits for you'),t('متى يبدأ يومك؟','When does your day start?')];
    const intro=[t('اختر مجالًا أو أكثر لنقترح خطواتك الأولى.','Pick one or more areas to begin.'),t('يمكنك الاكتفاء بعادة واحدة، وتعديل خطتك لاحقًا.','Keep even just one habit. You can edit your plan later.'),t('يمكن أن ينتهي الدوام في اليوم التالي. أدخل ساعات مناوبتك الحالية.','Overnight hours are welcome. Enter your current shift.')];
-   const form=step===0?'<div class="areas">'+categories.map(([id,a,b],i)=>btn('area'+i,(chosen.includes(i)?'✓  ':'')+t(a,b),'full',chosen.includes(i))).join('')+'</div>':
-    step===1?ids.map(x=>btn(x.id,(x.on?'✓  ':'')+E.label(x.id),'full',x.on)).join(''):
+   const form=step===0?'<div class="areas">'+categories.map(([id,a,b],i)=>btn('area'+i,t(a,b),'full',chosen.includes(i))).join('')+'</div>':
+    step===1?ids.map(x=>btn(x.id,E.label(x.id),'full',x.on)).join(''):
     input('wake',t('الاستيقاظ','Wake up'),wake)+'<label>'+t('نظام العمل','Work pattern')+'<select id="workMode">'+
      [['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work hours')]].map(([id,n])=>'<option value="'+id+'" '+(mode===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
      '<div id="hours" '+(mode==='none'?'hidden':'')+'>'+input('begin',t('بداية الدوام','Start'),start)+input('end',t('نهاية الدوام','End'),end)+'</div><p id="preview"></p>';
+   box.dataset.step=step;
    box.innerHTML='<div class="start-wrap"><div class="start-head"><b>'+t('آفاق','Afaq')+' · '+(step+1)+t(" من "," of ")+'3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
-    '<div class="start-art"><h1 id="startTitle" tabindex="-1">'+titles[step]+'</h1><p>'+intro[step]+'</p></div>'+form+
+    '<div class="steps" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=step?'lit':'')+'"></i>').join('')+'</div><div class="sunrise scenic"></div><div class="intro"><h1 id="startTitle" tabindex="-1">'+titles[step]+'</h1><p>'+intro[step]+'</p></div>'+form+
     '<small role="alert"></small>'+btn('next',step===2?t('حفظ وتفعيل التذكيرات','Save with reminders'):t('متابعة','Continue'),'full primary')+
     (step===2?btn('silent',t('حفظ دون إشعارات','Save without notifications'),'full'):'')+(step?btn('back',t('السابق','Back'),'full'):'')+'</div>';
    box.scrollTop=0;box.querySelector('h1').focus({preventScroll:true});if(step===2)preview();
@@ -67,7 +74,9 @@ function welcome(){
    if(id!=='next'&&id!=='silent'){
      if(!step){const i=Number(id.slice(4));if(chosen.includes(i))chosen=chosen.filter(j=>i!==j);else chosen.push(i);}
      else {const item=ids.find(x=>x.id===id);item.on=!item.on;}
-     paint();box.querySelector('[data-start="'+id+'"]').focus();return;
+     b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+     b.querySelector('.mark').innerHTML=b.getAttribute('aria-pressed')==='true'?icon('check'):'';
+     box.querySelector('small').textContent='';return;
    }
    if(!step){
      if(!chosen.length)return fail(t('اختر مجالًا واحدًا على الأقل.','Choose at least one area.'));
@@ -86,7 +95,7 @@ function welcome(){
 }
 function schedules(){
  const title=t('مواعيدك','Your reminders');
- const sh=afaqOpenSheet('<div class="hz"><div class="row"><h2>'+title+'</h2><button data-dates-close>'+t('إغلاق','Close')+'</button></div><div id="dateStatus"></div><div id="dateHabits"></div><div id="dateOptions"></div></div>',()=>{
+ const sh=afaqOpenSheet('<div class="hz appointment"><div class="twilight scenic"><button data-dates-close aria-label="'+t('إغلاق','Close')+'">'+icon('close')+'</button><h2>'+title+'</h2></div><div id="dateHabits"></div><div id="dateStatus"></div><div id="dateOptions"></div></div>',()=>{
    for(const c of cards)c.anchor.after(c.el);
  });
  sh.classList.add('hz-sheet');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',title);
@@ -98,11 +107,12 @@ function schedules(){
 window.afaqRefreshDates=()=>{
  const status=document.getElementById('dateStatus');if(!status)return;
  let s={};try{s=JSON.parse(N.reminderStatus());}catch{}
- const line=(id,text,on)=>'<button type="button" class="full" data-setting="'+id+'">'+text+' · '+(on===undefined?t('غير متاح','Unavailable'):on?t('مفعّل','On'):t('غير مفعّل','Off'))+'</button>';
- status.innerHTML=line('notifications',t('الإشعارات','Notifications'),s.notifications)+line('exact',t('التنبيه الدقيق','Exact alarms'),s.exact)+
- line('battery',t('السماح بالعمل دون قيود البطارية','Unrestricted battery use'),s.battery)+
- '<small>'+t('إن تأخّرت التنبيهات، افتح معلومات التطبيق وراجع تشغيل الخلفية والتشغيل التلقائي، خاصة في أجهزة شاومي وأوبو وهواوي.','For delayed reminders check background activity and auto-start in app info, especially on Xiaomi, Oppo and Huawei.')+'</small>'+
- '<div class="row"><button data-setting="info">'+t('معلومات التطبيق','App info')+'</button><button class="primary" data-setting="test">'+t('إشعار تجريبي','Test notification')+'</button></div>';
+ const line=(id,text,on)=>'<button type="button" class="schedule-row" data-setting="'+id+'"><span class="gem">'+icon(id)+'</span><b>'+text+'</b><span class="state '+(on===undefined?'':on?'on':'off')+'">'+(on===undefined?t('غير متاح','Unavailable'):on?t('مفعّل','On'):t('متوقف','Off'))+'</span></button>';
+ status.innerHTML='<h3>'+t('فحص التذكيرات','Reminder check')+'</h3><div class="checks">'+
+    line('notifications',t('الإشعارات','Notifications'),s.notifications)+line('exact',t('التنبيه الدقيق','Exact alarms'),s.exact)+
+    line('battery',t('عمل دون قيود البطارية','Unrestricted battery'),s.battery)+'</div>'+
+    '<button class="primary full send" data-setting="test">'+icon('test')+t('إرسال إشعار تجريبي','Send test notification')+'</button>'+
+    '<details><summary>'+t('هل تتأخّر التذكيرات؟','Are reminders late?')+'</summary><p>'+t('راجع إعدادات التشغيل في الخلفية والتشغيل التلقائي، خاصة على أجهزة شاومي وأوبو وهواوي.','Check background activity and auto-start, especially on Xiaomi, Oppo and Huawei.')+'</p><button data-setting="info">'+t('معلومات التطبيق','App info')+'</button></details>';
  status.onclick=e=>{
    const a=e.target.closest('button')?.dataset.setting;if(!a)return;
    if(!N?.reminderSettings)return showToast(t('متاح في تطبيق أندرويد.','Available on Android.'));
@@ -112,11 +122,12 @@ window.afaqRefreshDates=()=>{
    }else N.reminderSettings(a);
  };
  const ids=E.selected(),list=document.getElementById('dateHabits');
- list.innerHTML='<h3>'+t('توقيت كل عادة','Habit times')+'</h3>'+ids.map((id,i)=>{
+ list.innerHTML='<h3>'+t('مواعيد العادات','Habit schedule')+'</h3>'+ids.map((id,i)=>{
    const f=E.sched(id),time=f.tod==='prayer'?(f.remindPrayer?t('حسب الصلاة','Prayer time'):''):f.remind;
-   return '<button class="full" data-index="'+i+'">'+esc(E.label(id))+' · '+esc(time||t('حدّد وقتًا','Set time'))+'</button>';
+   return '<button class="schedule-row" data-index="'+i+'"><span class="gem">'+icon(id)+'</span><b>'+esc(E.label(id))+'</b><span class="time-tag">'+icon(time?'clock':'plus')+'<bdi>'+esc(time||t('تحديد وقت','Set time'))+'</bdi></span></button>';
  }).join('');
- list.onclick=e=>{const b=e.target.closest('button');if(!b)return;afaqP3Schedule(ids[+b.dataset.index]);};
+ if(!ids.length)list.innerHTML+='<button data-pick>'+t('اختر عادتك الأولى','Choose a habit')+'</button>';
+ list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-pick')){afaqCloseTopSheet();go('habit');return;}afaqP3Schedule(ids[+b.dataset.index]);};
 };
 let cards=[];
 function boot(){

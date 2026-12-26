@@ -1446,7 +1446,13 @@ const I18N_DICT = {
 };
 
 function getData(key, fb){ try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; }catch(e){ return fb; } }
-function setData(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+function setData(key, v){
+  try{
+    const value=JSON.stringify(v);
+    if(localStorage.getItem(key)===value)return;
+    localStorage.setItem(key,value);window.invalidateAfaqTabs?.();
+  }catch(e){}
+}
 function pickRandom(arr, exclude){ if(arr.length===1) return arr[0]; let c=arr[Math.floor(Math.random()*arr.length)],a=0; while(c===exclude&&a<8){ c=arr[Math.floor(Math.random()*arr.length)]; a++; } return c; }
 function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
@@ -2168,19 +2174,22 @@ const SCREEN_TITLES = {
 let navStack = ['home'];
 
 function showScreen(name){
-  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  const previous=document.querySelector('.screen.active');
+  if(previous?.id!=='screen-'+name)previous?.classList.remove('active');
   const targetScreen = document.getElementById('screen-'+name);
   if(targetScreen) targetScreen.classList.add('active');
   
   const currentL = currentLang();
   document.getElementById('screenTitle').textContent = SCREEN_TITLES[currentL][name] || 'Afaq';
   
-  const isTopLevel = (name === 'home' || name === 'tools' || name === 'settings');
+  const isTopLevel = (name === 'home' || name === 'tools' || name === 'settings' || name === 'insights');
   document.getElementById('backBtn').style.display = isTopLevel ? 'none' : 'flex';
   document.getElementById('bottomNav').style.display = isTopLevel ? 'flex' : 'none';
-  window.scrollTo(0,0);
-  if(name!=='breathing') resetBreathingUI();
-  translateVisibleScreen();
+  if(window.scrollY)window.scrollTo(0,0);
+  if(name!=='breathing'&&previous?.id==='screen-breathing')resetBreathingUI();
+  if(targetScreen&&targetScreen.dataset.translated!==currentL){
+    translateVisibleScreen();targetScreen.dataset.translated=currentL;
+  }
 }
 
 function go(name){
@@ -2208,7 +2217,7 @@ function goBack(){
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===navStack[0]));
   }
 }
-function goTab(tab){ navStack=[tab]; showScreen(tab); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab)); if(tab==='home') renderHome(); setTimeout(translateVisibleScreen,0); }
+function goTab(tab){navStack=[tab];showScreen(tab);if(tab==='home')renderHome();}
 
 let toastTimer;
 function showToast(msgKeyOrDirect){
@@ -2226,6 +2235,7 @@ function toggleLanguage(){
   const current = currentLang();
   const nextLang = current === 'ar' ? 'en' : 'ar';
   setData(K.LANG, nextLang);
+  document.querySelectorAll('.screen').forEach(el=>delete el.dataset.translated);
   
   if (window.AfaqAndroid && typeof window.AfaqAndroid.updateLanguage === 'function') {
     window.AfaqAndroid.updateLanguage(nextLang);
@@ -2273,7 +2283,7 @@ function translateVisibleScreen(){
   const lang = currentLang();
   
   // ترجمة العناصر الحاملة للسمة المخصصة i18n
-  document.querySelectorAll('[data-i18n]').forEach(el => {
+  document.querySelectorAll('.screen.active [data-i18n],#bottomNav [data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if(I18N_DICT[lang][key]) {
       // الحفاظ على عناصر SVG الداخلية في التبويبات والأزرار
@@ -4906,6 +4916,8 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="afaq-pro4.js"></script>
 <link rel="stylesheet" href="horizon.css">
 <script src="ramadan.js"></script>
+<link rel="stylesheet" href="oasis.css">
+<script src="oasis.js"></script>
 <script src="horizon.js"></script>
 <script src="start.js"></script>
 <script src="access.js"></script>

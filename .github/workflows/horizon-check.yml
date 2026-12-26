@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [journey, mobile, nav-shots]
+        suite: [oasis, journey, mobile, nav-shots]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

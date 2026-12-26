@@ -71,22 +71,42 @@ function home(){
 function details(label,body,expanded=false){return '<details '+(expanded?'open':'')+'><summary>'+esc(label)+'</summary>'+body+'</details>';}
 function choices(ids){return ids.map((id,i)=>'<option value="'+i+'">'+esc(E.label(id))+'</option>').join('');}
 const dayKey=offset=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-function garden(ids){
-  const prog=getData(K.HABIT_PROG,{}),links=read('links',{});
-  const trees=ids.map(id=>{
-    const n=Object.values(prog[id]?.days||{}).filter(Boolean).length;
-    const levels=[0,7,30,90,365],stage=levels.filter(x=>n>=x).length-1;
-    const target=levels[stage+1]||365;
-    const link=ids.includes(links[id])?' ← '+esc(E.label(links[id])):'';
-    return '<div class="bed"><span class="tree">'+['🌱','🌿','🌳','🌸','🌴'][stage]+'</span> '+esc(E.label(id))+link+' · '+n+' '+tr(n===1?'يوم':n>=3&&n<=10?'أيام':'يومًا',n===1?'day':'days')+'<progress aria-label="'+esc(E.label(id))+'" max="'+target+'" value="'+Math.min(n,target)+'"></progress></div>';
-  }).join('');
-  if(!trees)return btn('build',tr('أنشئ روتينك','Build your routine'));
-  const count=ids.reduce((sum,id)=>sum+Object.values(prog[id]?.days||{}).filter(Boolean).length,0);
-  const scene=Array.from({length:Math.min(12,1+Math.floor(count/3))},(_,i)=>{
-    const height=18+Math.min(49,count+3)+(i%3)*7;
-    return '<i style="height:'+height+'px;left:'+((i*37+9)%94)+'%;bottom:'+(8+(i%2)*13)+'px"></i>';
-  }).join('');
-  return '<div class="orchard" aria-hidden="true">'+scene+'</div><p>'+tr('تنمو شجرة جديدة كل ثلاثة إنجازات حتى تكتمل الحديقة.','A new tree grows every three completions until your garden is full.')+'</p>'+trees;
+function garden(){
+ const ids=E.selected(),prog=getData(K.HABIT_PROG,{}),links=read('links',{});
+ const days=ids.map(id=>Object.values(prog[id]?.days||{}).filter(Boolean).length);
+ const count=days.reduce((a,b)=>a+b,0);
+ const planted=Math.min(12,1+Math.floor(count/3));
+ const positions=[[36,21],[59,27],[18,25],[76,22],[49,17],[26,15],[67,13],[9,14],[83,12],[39,9],[56,8],[17,7]];
+ const plant=stage=>'<span class="plant p'+stage+'" aria-hidden="true"></span>';
+ const view=positions.slice(0,planted).sort((a,b)=>b[1]-a[1]).map(([x,y])=>{
+   const i=positions.findIndex(p=>p[0]===x),age=count-3*i;
+   return '<span class="plot" style="left:'+x+'%;bottom:'+y+'%;width:'+(age<3?14:age<6?19:24)+'%">'+plant(age<3?0:age<6?1:i%2?3:2)+'</span>';
+ }).join('');
+ const labels=[tr('برعم','Sprout'),tr('شتلة','Sapling'),tr('شجرة مثمرة','Fruit tree'),tr('شجرة مزهرة','Blossom')];
+ const stage=n=>n>=90?3:n>=30?2:n>=7?1:0;
+ const beds=ids.map((id,i)=>'<button type="button" class="seed" data-seed="'+i+'" aria-pressed="false">'+plant(stage(days[i]))+'<span>'+esc(E.label(id))+'</span><strong>'+days[i]+' '+tr('يوم','days')+'</strong></button>').join('');
+ const sh=open('<div class="grove"><header><h2>'+tr('حديقتي','My garden')+'</h2>'+btn('hub',tr('العودة','Back'))+'</header>'+
+    '<div class="scenic meadow">'+view+'<b>'+oasisIcon('grow')+'<bdi>'+planted+' / 12</bdi></b></div>'+
+    '<div class="harvest"><b>'+tr('إجمالي الإنجازات','Completions')+' · '+count+'</b><small>'+(planted===12?tr('اكتملت حديقتك!','Your garden is full!'):tr('للشجرة التالية','Next tree')+' <bdi>'+count%3+' / 3</bdi>')+'</small></div>'+
+    '<div class="seeds">'+(beds||btn('build',tr('أضف عادتك الأولى','Add a habit'),'full'))+'</div>'+
+    '<div class="growth" aria-live="polite"></div></div>',tr('حديقتي','My garden'));
+ if(!ids.length)return;
+ function select(i){
+   const id=ids[i],n=days[i],st=stage(n),goal=[7,30,90,365][st];
+   sh.querySelectorAll('[data-seed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.seed===i)));
+   const history=Array.from({length:7},(_,k)=>{
+     const d=dayKey(k-6),done=!!prog[id]?.days?.[d];
+     return '<span class="'+(done?'done':'')+'" aria-label="'+d+' '+(done?tr('مكتمل','Done'):tr('لم يُسجّل','No entry'))+'">'+(done?oasisIcon('check'):Number(d.slice(-2)))+'</span>';
+   }).join('');
+   sh.querySelector('.growth').innerHTML='<div class="harvest"><b>'+labels[st]+'</b><small><bdi>'+n+' / '+goal+'</bdi> '+tr('يومًا','days')+'</small></div>'+
+     '<progress value="'+Math.min(n,goal)+'" max="'+goal+'" aria-label="'+esc(E.label(id))+'"></progress>'+
+     '<small>'+tr('آخر سبعة أيام','Last seven days')+'</small><div class="week-beads">'+history+'</div>'+
+     (ids.includes(links[id])?'<p>'+tr('بعدها · ','Followed by · ')+esc(E.label(links[id]))+'</p>':'')+
+     '<button type="button" class="primary full" data-schedule>'+oasisIcon('clock')+tr('تعديل موعد العادة','Edit habit schedule')+'</button>';
+   sh.querySelector('[data-schedule]').onclick=()=>afaqP3Schedule(id);
+ }
+ sh.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>select(+b.dataset.seed));
+ select(0);
 }
 const programs=()=>[
   [tr('عودة هادئة','Gentle return'),7,[tr('اختر عادة واحدة وأنجز أصغر خطوة.','Take the smallest step on one habit.'),tr('كرّرها بعد نشاط ثابت في يومك.','Repeat after a daily cue.'),tr('حدّد ما سهّل عودتك واحتفظ به.','Keep what helped you return.')]],
@@ -162,13 +182,13 @@ function report(ids){
 function hub(section=''){
   const ids=E.selected(),opts=choices(ids),coach=pro()?E.coach():{},links=read('links',{});
   const prefs=[['simple',tr('واجهة مبسطة','Simple home')],['large',tr('نص أكبر','Larger text')],['contrast',tr('تباين أعلى','High contrast')],['oled',tr('أسود ليلي','OLED dark')],['hide',tr('إخفاء عرض برو بعد الإنجاز','Hide Pro after milestones')]];
-  const content=art(tr('آفاق  /  اليوم','AFAQ  /  TODAY'),tr('كل خطوة تنمو معك','Every step grows'))+
+  const content='<button type="button" class="scenic garden-entry full" data-hz="garden"><b>'+tr('حديقتي','My garden')+'</b><span>'+tr('شاهد نموّ عاداتك','See your habits grow')+' '+oasisIcon('arrow')+'</span></button>'+
     '<div class="row">'+btn('build',tr('ابنِ يومي','Build my day'),'primary')+btn('weekly',tr('حصاد الأسبوع','Weekly report'))+'</div>'+
     btn('ramadan',tr('رمضان · خطتي ووردي','Ramadan · My plan'),'full rm-link')+
     (coach.tip?'<div class="panel">'+esc(coach.tip.text)+btn('coach',tr('مراجعة الجدول','Review schedule'),'full')+'</div>':'')+
     details(tr('جدول اليوم','Day profile'),'<p>'+tr('تُخفّف الأهداف الكمية عند الانشغال أو الامتحانات. خصّص باقي الأهداف من لوحة العادات.','Busy and exam days reduce amount goals. Customize other targets on the habit board.')+'</p><div class="row">'+
       [['morning','دوام صباحي','Morning'],['evening','دوام مسائي','Evening'],['night','مناوبة ليلية','Night'],['busy','مزدحم','Busy'],['exam','امتحانات','Exams'],['ramadan','رمضان','Ramadan'],['work','دوام','Work'],['off','إجازة','Rest']].map(([key,ar,en])=>btn('mode-'+key,tr(ar,en),E.dayMode(todayKey())===key?'primary':'')).join('')+'</div>')+
-    details(tr('حديقتي','My garden'),garden(ids)+'<div class="row">'+[1,3,5].map(n=>btn('rows-'+n,tr('صفوف الودجة · ','Widget rows · ')+n,read('rows',5)===n?'primary':'')).join('')+'</div>'+btn('widget',tr('إضافة ودجة العادات','Add habits widget'),'full'),section==='garden')+
+    details(tr('ودجة العادات','Habit widget'),'<div class="row">'+[1,3,5].map(n=>btn('rows-'+n,tr('صفوف الودجة · ','Widget rows · ')+n,read('rows',5)===n?'primary':'')).join('')+'</div>'+btn('widget',tr('إضافة ودجة العادات','Add habits widget'),'full'),section==='widget')+
     details(tr('سلاسل العادات','Habit chains'),ids.length<2?tr('أضف عادتين أولًا.','Add two habits first.'):
       '<label>'+tr('بعد إنجاز','After')+'<select id="hzFrom">'+opts+'</select></label><label>'+tr('اقترح','Suggest')+'<select id="hzTo"><option value="">'+tr('دون رابط','No link')+'</option>'+opts+'</select></label>'+btn('link',tr('حفظ الرابط','Save link'),'full primary'),section==='links')+
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
@@ -372,7 +392,7 @@ document.addEventListener('click',e=>{
     try{save('links',HorizonCore.link(read('links',{}),from,to));}
     catch{showToast(tr('اختر رابطًا لا يعيدك إلى نقطة البداية.','Choose a link that does not form a loop.'));return;}
     showToast(tr('حُفظ الرابط','Link saved'));
-    close();hub('garden');return;
+    close();garden();return;
   }
   close();
   if(a==='dismiss')return;
@@ -380,11 +400,12 @@ document.addEventListener('click',e=>{
   if(a==='compare')return compare();
   if(a==='vault')return vault();
   if(a==='hub')return hub();
+  if(a==='garden')return garden();
   if(a==='build')return afaqP4BuildDay();
   if((a==='month'||a==='year')&&pro())return periodSummary(a);
   if(a==='learn')return go('tips-library');
   if(a.startsWith('mode-'))return afaqP4Mode(a.slice(5));
-  if(a.startsWith('rows-')){save('rows',Number(a.slice(5)));E.refreshAll();hub('garden');return;}
+  if(a.startsWith('rows-')){save('rows',Number(a.slice(5)));E.refreshAll();hub('widget');return;}
   if(a==='ramadan')return AfaqMonth.dashboard();
   if(a==='weekly')return afaqP4Report();
   if(a==='challenges')return go('pro-challenges');

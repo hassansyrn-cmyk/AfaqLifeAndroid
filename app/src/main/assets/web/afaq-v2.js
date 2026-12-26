@@ -283,7 +283,7 @@ function buildNav(){
   const nav = document.getElementById('bottomNav'); if(!nav) return;
   nav.classList.add('v2-nav');
   const btn = (tab, icon, ar, en) => `<button class="nav-btn" data-tab="${tab}" onclick="goTab('${tab}')"><svg class="icon" viewBox="0 0 24 24"><use href="#i-${icon}"></use></svg><span>${L(ar, en)}</span></button>`;
-  nav.innerHTML = `<div class="v2-nav-indicator" id="v2NavInd"></div>` +
+  nav.innerHTML = 
     btn('home', 'home', 'الرئيسية', 'Home') + btn('insights', 'trending', 'تقدّمي', 'Progress') +
     `<button class="v2-fab" id="v2Fab" onclick="afaqV2QuickAdd()" aria-label="${L('إضافة سريعة', 'Quick add')}"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>` +
     btn('tools', 'compass', 'الأدوات', 'Tools') + btn('settings', 'gear', 'الإعدادات', 'Settings');
@@ -291,13 +291,11 @@ function buildNav(){
 }
 function updateNav(){
   const tab = navStack[0];
-  document.querySelectorAll('#bottomNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const a = document.querySelector('#bottomNav .nav-btn.active'); const ind = document.getElementById('v2NavInd'); const nav = document.getElementById('bottomNav');
-  if(a && ind && nav){
-    const nr = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
-    const start = document.documentElement.dir === 'rtl' ? nr.right - r.right : r.left - nr.left;
-    ind.style.insetInlineStart = start + 'px'; ind.style.width = r.width + 'px'; ind.style.opacity = r.width ? 1 : 0;
-  }
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(b=>{
+    const active=b.dataset.tab===tab;
+    b.classList.toggle('active',active);
+    if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
 }
 window.afaqV2QuickAdd = function(){
   haptic('tap');
@@ -319,7 +317,7 @@ window.showScreen = showScreen = function(name){
   document.getElementById('backBtn').style.display = top ? 'none' : 'flex';
   document.getElementById('bottomNav').style.display = top ? 'flex' : 'none';
   const scr = document.getElementById('screen-' + name);
-  if(scr){ scr.classList.toggle('v2-back', navStack.length < lastDepth); scr.style.animation = 'none'; void scr.offsetWidth; scr.style.animation = ''; }
+  if(scr)scr.classList.toggle('v2-back',!top&&navStack.length<lastDepth);
   lastDepth = navStack.length;
   if(name === 'insights'){ const t = document.getElementById('screenTitle'); if(t) t.textContent = L('تقدّمي', 'My Progress'); }
   updateNav();
@@ -328,7 +326,6 @@ const _goTab = goTab;
 window.goTab = goTab = function(tab){
   if(tab === 'insights'){ navStack = ['insights']; showScreen('insights'); renderInsights(); return; }
   _goTab(tab);
-  updateNav();
 };
 const _go = go;
 window.go = go = function(name){
@@ -426,7 +423,7 @@ window.addXP = addXP = function(amount){
 
 /* ---------- touch feedback: ripple + haptic ---------- */
 document.addEventListener('pointerdown', e => {
-  const t = e.target.closest('.btn, .btn-chip, .tool-row, .nav-btn, .quick-card, .card[onclick], .v2-plan-item, .v2-qa button, .v2-mood, .hb-day, .fw-day, .fw-tick, .water-cup, .mood-item, .v2-chip');
+  const t = e.target.closest('.btn, .btn-chip, .tool-row, .quick-card, .card[onclick], .v2-plan-item, .v2-qa button, .v2-mood, .hb-day, .fw-day, .fw-tick, .water-cup, .mood-item, .v2-chip');
   if(!t) return;
   if(getComputedStyle(t).position === 'static') t.classList.add('v2-ripple-host');
   else t.style.overflow = t.style.overflow || 'hidden';
@@ -524,7 +521,7 @@ function renderInsights(){
     <div class="card" style="margin:0;"><h3>${ic('check-circle')} ${L('عاداتك في آخر 30 يومًا', 'Habits, last 30 days')}</h3>${habitsHtml || `<div class="v2-empty">${L('اختر عاداتك من لوحة العادات', 'Pick habits on the habit board')}</div>`}</div>
     <div class="btn-row"><button class="btn btn-outline" onclick="go('achievements')">🏅 ${L('شاراتك', 'Badges')}</button><button class="btn btn-primary" onclick="afaqShareProgress()">${L('شارك تقدّمك', 'Share progress')}</button></div>
   </div>`;
-  wrap.querySelectorAll('[data-cu]').forEach(el => countUp(el, Number(el.dataset.cu), 900));
+  wrap.querySelectorAll('[data-cu]').forEach(el=>el.textContent=el.dataset.cu);
 }
 window.renderInsights = renderInsights;
 
