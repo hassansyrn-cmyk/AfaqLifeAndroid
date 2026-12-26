@@ -1,0 +1,147 @@
+package com.afaq.life.widgets
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.view.View
+import android.widget.RemoteViews
+import com.afaq.life.MainActivity
+import com.afaq.life.R
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * آفاق 2.2: ودجة "عاداتك اليوم".
+ * تعرض حتى 5 عادات مستحقة اليوم، ولمسة على العادة تعلّمها منجزة (أو تلغيها).
+ * التطبيق يرسل قائمة اليوم (updateHabitsWidget)، والودجة تحفظ لمساتها في طابور
+ * يقرأه التطبيق عند الفتح (takeHabitsWidgetQueue) حتى تبقى البيانات بمكان واحد.
+ */
+class HabitsWidgetProvider : AppWidgetProvider() {
+
+    companion object {
+        private const val PREFS = "afaq_habits_widget"
+        private const val KEY_LIST = "list"
+        private const val KEY_DATE = "date"
+        private const val KEY_QUEUE = "queue"
+        private const val KEY_TITLE = "title"
+        const val ACTION_TOGGLE = "com.afaq.life.ACTION_TOGGLE_HABIT"
+        private const val EXTRA_INDEX = "habit_index"
+        private const val MAX_ROWS = 5
+
+        private val rowIds = intArrayOf(R.id.habitRow1, R.id.habitRow2, R.id.habitRow3, R.id.habitRow4, R.id.habitRow5)
+        private val checkIds = intArrayOf(R.id.habitCheck1, R.id.habitCheck2, R.id.habitCheck3, R.id.habitCheck4, R.id.habitCheck5)
+        private val labelIds = intArrayOf(R.id.habitLabel1, R.id.habitLabel2, R.id.habitLabel3, R.id.habitLabel4, R.id.habitLabel5)
+
+        fun todayKey(): String {
+            val d = java.util.Calendar.getInstance()
+            return "${d.get(java.util.Calendar.YEAR)}-${String.format("%02d", d.get(java.util.Calendar.MONTH) + 1)}-${String.format("%02d", d.get(java.util.Calendar.DAY_OF_MONTH))}"
+        }
+
+        /** من التطبيق: [{id,label,done}] لليوم + عنوان باللغة الحالية. */
+        fun update(context: Context, json: String, title: String) {
+            val arr = runCatching { JSONArray(json) }.getOrNull() ?: return
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_LIST, arr.toString())
+                .putString(KEY_DATE, todayKey())
+                .putString(KEY_TITLE, title.take(40))
+                .apply()
+            refreshAll(context)
+        }
+
+        /** يرجّع لمسات الودجة اللي ما وصلت للتطبيق بعد، ويفرّغ الطابور. */
+        fun takeQueue(context: Context): String {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val q = p.getString(KEY_QUEUE, "[]") ?: "[]"
+            p.edit().putString(KEY_QUEUE, "[]").apply()
+            return q
+        }
+
+        fun refreshAll(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, HabitsWidgetProvider::class.java))
+            for (id in ids) mgr.updateAppWidget(id, build(context, id))
+        }
+
+        fun requestPin(context: Context): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+            val mgr = context.getSystemService(AppWidgetManager::class.java) ?: return false
+            if (!mgr.isRequestPinAppWidgetSupported) return false
+            return runCatching { mgr.requestPinAppWidget(ComponentName(context, HabitsWidgetProvider::class.java), null, null) }.getOrDefault(false)
+        }
+
+        private fun list(context: Context): JSONArray {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val arr = runCatching { JSONArray(p.getString(KEY_LIST, "[]")) }.getOrDefault(JSONArray())
+            // يوم جديد: كل العادات ترجع غير منجزة لين يفتح التطبيق ويرسل قائمة اليوم
+            if (p.getString(KEY_DATE, "") != todayKey()) {
+                for (i in 0 until arr.length()) arr.optJSONObject(i)?.put("done", false)
+            }
+            return arr
+        }
+
+        private fun build(context: Context, widgetId: Int): RemoteViews {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val views = RemoteViews(context.packageName, R.layout.widget_habits)
+            val arr = list(context)
+            var done = 0
+            val n = minOf(arr.length(), MAX_ROWS)
+            for (i in 0 until arr.length()) if (arr.optJSONObject(i)?.optBoolean("done") == true) done++
+            views.setTextViewText(R.id.widgetHabitsTitle, p.getString(KEY_TITLE, null) ?: context.getString(R.string.widget_habits_title))
+            views.setTextViewText(R.id.widgetHabitsCount, "$done / ${arr.length()}")
+            views.setViewVisibility(R.id.widgetHabitsEmpty, if (n == 0) View.VISIBLE else View.GONE)
+            for (i in 0 until MAX_ROWS) {
+                if (i >= n) { views.setViewVisibility(rowIds[i], View.GONE); continue }
+                val o = arr.optJSONObject(i) ?: JSONObject()
+                val isDone = o.optBoolean("done")
+                views.setViewVisibility(rowIds[i], View.VISIBLE)
+                views.setTextViewText(labelIds[i], o.optString("label").take(40))
+                views.setImageViewResource(checkIds[i], if (isDone) R.drawable.widget_check_on else R.drawable.widget_check_off)
+                val tap = Intent(context, HabitsWidgetProvider::class.java).apply {
+                    action = ACTION_TOGGLE
+                    putExtra(EXTRA_INDEX, i)
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                }
+                views.setOnClickPendingIntent(
+                    rowIds[i],
+                    PendingIntent.getBroadcast(context, 700 + i, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                )
+            }
+            val open = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("target_screen", "home")
+            }
+            views.setOnClickPendingIntent(
+                R.id.widgetHabitsHeader,
+                PendingIntent.getActivity(context, 799, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
+            return views
+        }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (id in appWidgetIds) appWidgetManager.updateAppWidget(id, build(context, id))
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_TOGGLE) return
+        val idx = intent.getIntExtra(EXTRA_INDEX, -1)
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val arr = list(context)
+        val o = arr.optJSONObject(idx) ?: return
+        val now = !o.optBoolean("done")
+        o.put("done", now)
+        val queue = runCatching { JSONArray(p.getString(KEY_QUEUE, "[]")) }.getOrDefault(JSONArray())
+        queue.put(JSONObject().put("id", o.optString("id")).put("date", todayKey()).put("done", now))
+        p.edit()
+            .putString(KEY_LIST, arr.toString())
+            .putString(KEY_DATE, todayKey())
+            .putString(KEY_QUEUE, queue.toString())
+            .apply()
+        refreshAll(context)
+    }
+}

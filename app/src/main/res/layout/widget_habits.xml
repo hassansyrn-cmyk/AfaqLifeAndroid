@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetHabitsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <LinearLayout android:id="@+id/widgetHabitsHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/widget_icon_circle" android:layout_marginEnd="10dp" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/widgetHabitsTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/widget_habits_title" android:textColor="#26342F" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/widgetHabitsCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 0" android:textColor="#3E6A5E" android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/habitRow1" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <ImageView android:id="@+id/habitCheck1" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_check_off" android:contentDescription="@string/widget_habits_toggle" />
+        <TextView android:id="@+id/habitLabel1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:textColor="#26342F" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/habitRow2" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <ImageView android:id="@+id/habitCheck2" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_check_off" android:contentDescription="@string/widget_habits_toggle" />
+        <TextView android:id="@+id/habitLabel2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:textColor="#26342F" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/habitRow3" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <ImageView android:id="@+id/habitCheck3" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_check_off" android:contentDescription="@string/widget_habits_toggle" />
+        <TextView android:id="@+id/habitLabel3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:textColor="#26342F" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/habitRow4" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <ImageView android:id="@+id/habitCheck4" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_check_off" android:contentDescription="@string/widget_habits_toggle" />
+        <TextView android:id="@+id/habitLabel4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:textColor="#26342F" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/habitRow5" android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+        <ImageView android:id="@+id/habitCheck5" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_check_off" android:contentDescription="@string/widget_habits_toggle" />
+        <TextView android:id="@+id/habitLabel5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:textColor="#26342F" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/widgetHabitsEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_habits_empty" android:textColor="#5A6862" android:textSize="12sp" android:gravity="center" android:paddingTop="8dp" android:paddingBottom="8dp" android:visibility="gone" />
+</LinearLayout>

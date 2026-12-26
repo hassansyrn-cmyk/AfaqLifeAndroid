@@ -392,6 +392,19 @@ class AfaqAndroid(
         }
     }
 
+    // ===== v2.2: ودجة عاداتك اليوم =====
+    @JavascriptInterface
+    fun updateHabitsWidget(json: String, title: String) {
+        if (json.length > 20_000) return
+        com.afaq.life.widgets.HabitsWidgetProvider.update(context, json, title)
+    }
+
+    @JavascriptInterface
+    fun takeHabitsWidgetQueue(): String = com.afaq.life.widgets.HabitsWidgetProvider.takeQueue(context)
+
+    @JavascriptInterface
+    fun pinHabitsWidget(): Boolean = com.afaq.life.widgets.HabitsWidgetProvider.requestPin(context)
+
     // ===== آفاق برو =====
 
     /** حالة البرو كـ JSON. القرار من Google Play، وهذي نسخة محفوظة لآخر تحقق. */

@@ -69,12 +69,26 @@ function fineText(){
                    : L('تقدر تلغي من Google Play متى ما تبي.', 'Cancel anytime in Google Play.');
   return `${first} ${cancel} ${L('السعر النهائي يظهر من Google Play.', 'Google Play shows the final price.')}`;
 }
-const PERKS = () => [
-  L('بلا إعلانات، أبدًا', 'No ads, ever'),
-  L('عادات بلا حد', 'Unlimited habits'),
-  L('نسخ سحابي مشفّر لبياناتك', 'Encrypted cloud backup'),
-  L('مدرب أسبوعي وإحصائيات عميقة (قريبًا)', 'Weekly coach and deep stats (coming soon)'),
-  L('تحديات 21 و30 يوم بالعربي (قريبًا)', '21 and 30 day challenges (coming soon)')
+const FEATURES = () => [
+  ['trending', L('تحليل كل عادة', 'Per-habit analytics'), L('قوة العادة، خريطة 6 شهور، وأقوى أيامك', 'Strength, a 6-month map and your best days')],
+  ['sparkle', L('مدرب أسبوعي', 'Weekly coach'), L('اقتراح واحد مبني على أسبوعك، وتنبيه قبل ما تنكسر السلسلة', 'One tip from your week, and a warning before a streak breaks')],
+  ['flag', L('تحديات 21 و30 يوم', '21 and 30 day challenges'), L('خطوة عربية كل يوم: نوم، قراءة، مشي، امتنان', 'A daily step: sleep, reading, walking, gratitude')],
+  ['target', L('أهداف بالعدد', 'Amount goals'), L('8 أكواب، 20 دقيقة، 10 صفحات، بعدّاد على الرئيسية', '8 cups, 20 minutes, 10 pages, with a counter')],
+  ['check-circle', L('عادات بلا حد', 'Unlimited habits'), L('المجاني 5 عادات، والبرو بلا حد', 'Free has 5, Pro has no limit')],
+  ['cloud', L('نسخ سحابي مشفّر', 'Encrypted cloud backup'), L('على Google Drive، ما أحد يقدر يقرأه غيرك', 'On Google Drive, readable only by you')],
+  ['flower', L('6 ثيمات ألوان', '6 color themes'), L('غيّر شكل آفاق على ذوقك', 'Make Afaq yours')],
+  ['zap', L('بلا إعلانات', 'No ads'), L('ولا إعلان، أبدًا', 'Not a single ad')]
+];
+const COMPARE = () => [
+  [L('عدد العادات', 'Habits'), L('5', '5'), L('بلا حد', 'Unlimited')],
+  [L('جدولة ودوام وإجازة', 'Schedules, work/off days'), '✓', '✓'],
+  [L('السلسلة وقوة العادة', 'Streaks and strength'), '✓', '✓'],
+  [L('خريطة 6 شهور وأقوى أيامك', '6-month map, best days'), '—', '✓'],
+  [L('المدرب الأسبوعي', 'Weekly coach'), '—', '✓'],
+  [L('تحديات 21 و30 يوم', '21/30 day challenges'), L('تحدي واحد', '1 challenge'), L('8 تحديات', '8 challenges')],
+  [L('أهداف بالعدد', 'Amount goals'), '—', '✓'],
+  [L('نسخ سحابي مشفّر', 'Cloud backup'), '—', '✓'],
+  [L('الإعلانات', 'Ads'), L('بانر', 'Banner'), L('ولا إعلان', 'None')]
 ];
 function sun(){ return `<svg class="pw-sun" viewBox="0 0 350 96" aria-hidden="true"><circle cx="175" cy="78" r="44" fill="#D6A262"/><circle cx="175" cy="78" r="30" fill="#EBC594"/><g stroke="#D6A262" stroke-width="3" stroke-linecap="round"><path d="M175 14v12M120 36l9 8M230 36l-9 8M98 66h12M240 66h12"/></g><path d="M0 78 C70 66 120 84 175 78 C230 72 280 86 350 76 L350 96 L0 96 Z" fill="#3E6A5E"/><path d="M0 88 C80 80 140 94 200 88 C260 82 300 92 350 86 L350 96 L0 96 Z" fill="#2B4A41"/></svg>`; }
 function planBtn(p){
@@ -86,14 +100,18 @@ function planBtn(p){
 }
 function paywallHtml(){
   const d = trialFor(plan);
+  const preview = window.AFAQ_P3 && typeof window.AFAQ_P3.paywallPreview === 'function' ? window.AFAQ_P3.paywallPreview() : '';
   return `<div class="pw">
     <div class="pw-top"><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button>
       <button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="pw-hero">${sun()}<h2>${L('آفاق برو', 'Afaq Pro')}</h2><p>${L('عاداتك بلا حدود، وبياناتك بأمان', 'Unlimited habits, and your data kept safe')}</p></div>
-    <ul class="pw-perks">${PERKS().map(t => `<li><span class="pw-ck">✓</span>${t}</li>`).join('')}</ul>
+    <div class="pw-hero">${sun()}<h2>${L('آفاق برو', 'Afaq Pro')}</h2><p>${L('مدرب يفهم أسبوعك، وتحليل يوريك وين تتحسن', 'A coach that gets your week, and analytics that show where you grow')}</p></div>
+    ${preview ? `<div class="pw-preview"><small>${L('هذي خريطة عادتك من بياناتك أنت. مع برو تشوف 6 شهور، وأقوى أيامك، والارتباط بين عاداتك.', 'This is your own habit map. With Pro you see 6 months, your best days and how your habits connect.')}</small>${preview}</div>` : ''}
+    <div class="pw-feats">${FEATURES().map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div>
     <div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div>
     <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${d ? L(`ابدأ ${d} أيام مجانًا`, `Start ${d} free days`) : L('اشترك', 'Subscribe')}</button>
-    <p class="pw-fine" id="pwFine">${fineText()}</p></div>`;
+    <p class="pw-fine" id="pwFine">${fineText()}</p>
+    <div class="pw-compare"><div class="pw-crow head"><span></span><b>${L('مجاني', 'Free')}</b><b>${L('برو', 'Pro')}</b></div>${COMPARE().map(r => `<div class="pw-crow"><span>${r[0]}</span><b>${r[1]}</b><b class="pro">${r[2]}</b></div>`).join('')}</div>
+    <p class="pw-fine">${L('أرخص من أغلب تطبيقات العادات المدفوعة، وبياناتك تبقى على جوالك.', 'Cheaper than most paid habit apps, and your data stays on your phone.')}</p></div>`;
 }
 function openPaywall(source){
   if(isPro()){ toast(L('البرو مفعّل عندك ✓', 'Pro is already on ✓')); return; }
