@@ -2,6 +2,7 @@
 set -euo pipefail
 package=com.hassansyrn.afaqlife
 mkdir -p device
+javac -d device tests/HomeFrame.java
 adb wait-for-device
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell input keyevent 82
@@ -15,9 +16,13 @@ for i in 1 2 3; do
     if grep -q HomeReady "device/ready-$i.txt"; then break; fi
     sleep 1
   done
-  sleep 3
+  for frame in {1..12}; do
+    adb exec-out screencap -p >"device/launch-$i.png"
+    if java -cp device HomeFrame "device/launch-$i.png"; then break; fi
+    sleep 1
+  done
+  java -cp device HomeFrame "device/launch-$i.png"
   adb shell pidof "$package"
-  adb exec-out screencap -p >"device/launch-$i.png"
   grep -q HomeReady "device/ready-$i.txt"
 done
 adb shell dumpsys meminfo "$package" >device/memory.txt

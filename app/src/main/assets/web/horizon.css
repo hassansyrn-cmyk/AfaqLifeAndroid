@@ -78,3 +78,5 @@
 .v2-home.v2-stagger>*{animation:none}
 .v2-backdrop,.topbar,.bottom-nav.v2-nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 .bottom-nav.v2-nav,.topbar{background:var(--surface)}
+/* Never start the home viewport transparent while WebView is compositing. */
+#screen-home.screen,#screen-home .v2-stagger>*{animation:none!important}
