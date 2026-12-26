@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.waitForTimeout(1400);await shot('first');
  assert.equal(await p.locator('#hzCompare').count(),0);
  await p.click('[data-start=skip]');
- await p.click('[data-hz=dates]');await shot('dates');await p.click('[data-close]');await p.waitForTimeout(500);
+ await p.click('[data-hz=dates]');await shot('dates');await p.click('[data-dates-close]');await p.waitForTimeout(500);
  await p.click('[data-hz=hub]');await p.click('[data-hz=ramadan]');await shot('setup');
  await p.fill('#rmStart',await p.evaluate(()=>AfaqMonth.local()));
  await p.click('[data-rm=save]');await p.waitForTimeout(500);

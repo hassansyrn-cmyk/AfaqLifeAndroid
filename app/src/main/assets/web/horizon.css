@@ -125,3 +125,14 @@
 .hz .start-art{isolation:isolate}
 .pw-hero h2{line-height:1.35}
 .pw-plan-txt{flex:1 1 125px;min-width:0}
+
+[data-theme=dark] .topbar .title{color:#fff8e8!important}
+.pw-sheet .pw-hero{padding:10px 16px;background:linear-gradient(90deg,#0e312eb8,#092b27e0),url(horizon.webp) center/cover}
+.pw-sheet .pw-hero h2{font-size:1.3rem;line-height:1.45;margin:0}
+.pw .pw-feat{display:flex;align-items:center;flex-direction:row;gap:10px;padding:2px;background:none;border:none}
+.pw .pw-feat .icon{flex:none}
+.pw .pw-plans{padding-top:10px}
+.pw-plan-txt small{white-space:normal;line-height:1.5}
+.v2-mini .mv.empty{font-size:1rem;white-space:normal}
+.v2-plan{grid-template-columns:repeat(auto-fit,minmax(2.8rem,1fr))}
+@media(max-width:365px){.v2-plan{gap:5px}.v2-plan-item{padding-inline:1px}}

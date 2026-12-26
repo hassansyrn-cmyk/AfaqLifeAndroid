@@ -170,11 +170,11 @@ function renderHomeV2(){
 
     <div class="v2-duo">
       <div class="card v2-mini"><div class="mt"><span>💧 ${L('الماء', 'Water')}</span><span class="muted" onclick="go('water')" style="cursor:pointer">›</span></div>
-        <div class="mv">${p.cups}<small>/8</small></div>
+        ${p.cups?`<div class="mv">${p.cups}<small>/8</small></div>`:`<div class="mv empty">${L('سجّل أول كوب','Log your first cup')}</div>`}
         <div class="v2-water">${Array.from({ length: 8 }, (_, i) => `<i class="${i < p.cups ? 'f' : ''}"></i>`).join('')}</div>
         <button class="v2-plus" onclick="afaqV2AddWater()">+1 ${L('كوب', 'cup')}</button></div>
       <div class="card v2-mini"><div class="mt"><span>🎯 ${L('التركيز', 'Focus')}</span><span class="muted" onclick="go('pomodoro')" style="cursor:pointer">›</span></div>
-        <div class="mv">${focusMinToday}<small> ${L('دقيقة', 'min')}</small></div>
+        ${focusMinToday?`<div class="mv">${focusMinToday}<small> ${L('دقيقة', 'min')}</small></div>`:`<div class="mv empty">${L('اختر مهمة','Pick a task')}</div>`}
         <div class="muted" style="font-size:11.5px; line-height:1.5;">${focusMinToday ? L('ممتاز، واصل على الإيقاع نفسه.', 'Great, keep the rhythm.') : L('جلسة من 25 دقيقة تُحدث فرقًا كبيرًا.', 'One 25-min session goes far.')}</div>
         <button class="v2-plus v2-focusbtn" onclick="go('pomodoro')">▶ ${L('ابدأ', 'Start')}</button></div>
     </div>
@@ -667,7 +667,7 @@ function syncNativeReminders(){
     }
     if(typeof b.scheduleSmartReminders === 'function'){
       const enabled = getData(K.SMART_NOTIFY, true);
-      b.scheduleSmartReminders(!!enabled, parseInt(getData(K.SMART_NOTIFY_INT, '90'), 10) || 90, JSON.stringify(smartPool()));
+      b.scheduleSmartReminders(!!enabled, parseInt(getData(K.SMART_NOTIFY_INT, '90'), 10) || 90, JSON.stringify(enabled?smartPool():[]));
     }
   }catch(e){}
 }

@@ -46,7 +46,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    }
    await p.evaluate(()=>{goTab('home');afaqOpenPaywall('settings')});await shot('prices');
    assert.equal(await p.locator('.pw-feat').count(),3);
-   assert.match(await p.locator('#pwPlans').innerText(),/[5٥]/);
+   assert.match(await p.locator('#pwPlans .pw-plan-txt small').first().innerText(),/[5٥]/);
    await p.evaluate(()=>{afaqCloseTopSheet();setData(K.HABITS_SEL,['water']);setData(P+'hz_hide',true);
      const days={};for(let i=2;i<=6;i++)days[dateKeyOffset(i)]=true;
      setData(K.HABIT_PROG,{water:{days}});AFAQ_P3.bust();AFAQ_P3.refreshAll();
@@ -57,6 +57,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.waitForTimeout(2100);assert.equal(await p.evaluate(()=>reviews),1);
    await p.evaluate(()=>{afaqP3Tap('water');afaqP3Tap('water')});
    await p.waitForTimeout(2100);assert.equal(await p.evaluate(()=>reviews),1);
+   const proposal=await p.evaluate(()=>{
+     afaqOnProState({active:true});
+     const history={};
+     for(let i=41;i>=1;i--){const k=dateKeyOffset(i);history[k]=i===41||!AFAQ_P3.isWork(k);}
+     setData(K.HABIT_PROG,{water:{days:history}});
+     AFAQ_P3.setSched('water',{freq:'daily',goal:{amount:8,unit:'cups'}});
+     const tip=AFAQ_P3.coach().tip;
+     afaqP3ApplyTip();
+     const goals=[AFAQ_P3.sched('water').goal.amount,AFAQ_P3.sched('water').modes?.work.amount];
+     afaqUndoCoach();
+     return [tip?.kind,...goals,!!AFAQ_P3.sched('water').modes];
+   });
+   assert.deepEqual(proposal,['lighter',8,4,false]);
    await p.close();
  }
  assert.deepEqual(errors,[]);

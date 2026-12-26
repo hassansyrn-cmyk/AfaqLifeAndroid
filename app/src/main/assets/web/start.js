@@ -7,7 +7,9 @@ const categories=[
  ['water','الصحة والحركة','Wellness','walk','breathe'],
  ['reading','القراءة والتعلّم','Learning','write','tidy'],
  ['breathe','الهدوء والتوازن','Balance','walk','write'],
- ['tidy','التركيز والتنظيم','Focus','write','reading']
+ ['tidy','التركيز والتنظيم','Focus','write','reading'],
+ ['quran','العبادة والذكر','Spirituality','dhikr','gratitude'],
+ ['family','الأسرة والتواصل','Family','gratitude','nophone']
 ];
 const clock=m=>[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
 const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
@@ -37,7 +39,7 @@ function welcome(){
     input('wake',t('الاستيقاظ','Wake up'),wake)+'<label>'+t('نظام العمل','Work pattern')+'<select id="workMode">'+
      [['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work hours')]].map(([id,n])=>'<option value="'+id+'" '+(mode===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
      '<div id="hours" '+(mode==='none'?'hidden':'')+'>'+input('begin',t('بداية الدوام','Start'),start)+input('end',t('نهاية الدوام','End'),end)+'</div><p id="preview"></p>';
-   box.innerHTML='<div class="start-wrap"><div class="start-head"><b>آفاق · '+(step+1)+t(" من "," of ")+'3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
+   box.innerHTML='<div class="start-wrap"><div class="start-head"><b>'+t('آفاق','Afaq')+' · '+(step+1)+t(" من "," of ")+'3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
     '<div class="start-art"><h1 id="startTitle" tabindex="-1">'+titles[step]+'</h1><p>'+intro[step]+'</p></div>'+form+
     '<small role="alert"></small>'+btn('next',step===2?t('حفظ وتفعيل التذكيرات','Save with reminders'):t('متابعة','Continue'),'full primary')+
     (step===2?btn('silent',t('حفظ دون إشعارات','Save without notifications'),'full'):'')+(step?btn('back',t('السابق','Back'),'full'):'')+'</div>';
@@ -52,7 +54,7 @@ function welcome(){
    return times;
  }
  function finish(){
-   setData(key,true);box.remove();background.forEach(e=>e.inert=false);
+   setData(key,true);try{localStorage.removeItem('startPending26');}catch{}box.remove();background.forEach(e=>e.inert=false);
    E.bust();E.refreshAll();AFAQ_P4.syncAlarms();window.afaqSyncNativeReminders?.();
    document.querySelector('#hzHome button')?.focus({preventScroll:true});
  }
@@ -84,10 +86,11 @@ function welcome(){
 }
 function schedules(){
  const title=t('مواعيدك','Your reminders');
- const sh=afaqOpenSheet('<div class="hz"><h2>'+title+'</h2><div id="dateStatus"></div><div id="dateHabits"></div><div id="dateOptions"></div></div>',()=>{
+ const sh=afaqOpenSheet('<div class="hz"><div class="row"><h2>'+title+'</h2><button data-dates-close>'+t('إغلاق','Close')+'</button></div><div id="dateStatus"></div><div id="dateHabits"></div><div id="dateOptions"></div></div>',()=>{
    for(const c of cards)c.anchor.after(c.el);
  });
  sh.classList.add('hz-sheet');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',title);
+ sh.querySelector('[data-dates-close]').onclick=()=>afaqCloseTopSheet();
  sh.tabIndex=-1;sh.focus();
  for(const c of cards)sh.querySelector('#dateOptions').append(c.el);
  initReminder();window.afaqRefreshDates();
@@ -112,8 +115,8 @@ window.afaqRefreshDates=()=>{
  list.innerHTML='<h3>'+t('توقيت كل عادة','Habit times')+'</h3>'+ids.map((id,i)=>{
    const f=E.sched(id),time=f.tod==='prayer'?(f.remindPrayer?t('حسب الصلاة','Prayer time'):''):f.remind;
    return '<button class="full" data-index="'+i+'">'+esc(E.label(id))+' · '+esc(time||t('حدّد وقتًا','Set time'))+'</button>';
- }).join('')+'<button class="full" data-close>'+t('إغلاق','Close')+'</button>';
- list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))afaqCloseTopSheet();else afaqP3Schedule(ids[+b.dataset.index]);};
+ }).join('');
+ list.onclick=e=>{const b=e.target.closest('button');if(!b)return;afaqP3Schedule(ids[+b.dataset.index]);};
 };
 let cards=[];
 function boot(){

@@ -306,7 +306,10 @@ function bdBody(){
     <div class="btn-row">${bd.step > 0 ? `<button class="btn btn-outline" onclick="afaqP4Bd('back')">${L('رجوع', 'Back')}</button>` : `<button class="btn btn-outline" onclick="afaqCloseTopSheet()">${L('إلغاء', 'Cancel')}</button>`}
     ${bd.step < last ? `<button class="btn btn-primary" ${canNext ? '' : 'disabled'} onclick="afaqP4Bd('next')">${L('التالي', 'Next')}</button>` : `<button class="btn btn-primary" onclick="afaqP4BdApply()">${L('ابنِ روتيني', 'Build my routine')}</button>`}</div>`;
 }
-window.afaqP4BuildDay = function(){ bd = { step: 0, wake: '06:30', work: 'fixed', workStart: '08:00', workEnd: '17:00', prayer: !!prayerCfg(), goals: getData(P+"hz_interests",[]).map(i=>["exercise","reading","breathe","family"][i]).filter(Boolean), mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
+window.afaqP4BuildDay = function(){
+  const profile=getData(P+'start_profile',{});
+  const safeTime=(v,fallback)=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:fallback;
+  bd = { step: 0, wake:safeTime(profile.wake,'06:30'), work:['shifts','none'].includes(profile.mode)?profile.mode:'fixed', workStart:safeTime(profile.start,'08:00'), workEnd:safeTime(profile.end,'17:00'), prayer: !!prayerCfg(), goals: getData(P+"hz_interests",[]).map(i=>["exercise","reading","breathe","family"][i]).filter(Boolean), mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
 window.afaqP4Bd = function(f, v){
   if(!bd) return;
   if(f === 'next') bd.step = Math.min(5, bd.step + 1); else if(f === 'back') bd.step = Math.max(0, bd.step - 1);

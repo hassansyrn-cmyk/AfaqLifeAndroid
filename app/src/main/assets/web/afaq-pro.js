@@ -71,39 +71,10 @@ function fineText(){
   return `${first} ${cancel} ${L('يظهر السعر النهائي في Google Play.', 'Google Play shows the final price.')}`;
 }
 const FEATURES = () => [
-  ['calendar', L('روتين يتكيّف مع يومك', 'A routine that adapts'), L('دوام، إجازة، يوم متعب، سفر: لكل نوع يوم هدف مختلف بلمسة واحدة', 'Work, off, tired, travel: a different target per day type, one tap')],
-  ['moon', L('مناوبات ودوام ليلي', 'Shifts and night work'), L('4×4، صباحي وليلي، 12/36 أو نمطك الخاص، وينتهي يومك في الوقت الذي تختاره', '4×4, day/night, 12/36 or your own, and your day ends when you choose')],
-  ['sun', L('عاداتك حول صلاتك', 'Habits around your prayers'), L('اربط أي عادة بأي صلاة، ويتحرك التذكير مع المواقيت طوال السنة', 'Link any habit to any prayer, with reminders that move all year')],
-  ['leaf', L('إنقاذ يومك بلا حدود', 'Unlimited rough-day rescue'), L('نسخة أخف من عاداتك تُحتسب دون أن تنقطع السلسلة', 'A lighter version that counts and keeps your streak')],
-  ['sparkle', L('مدرب وحصاد أسبوعي', 'Weekly coach and harvest'), L('أقوى يوم، أفضل وقت، الدوام مقابل الإجازة، واقتراح واحد', 'Best day, best time, work vs off, and one tip')],
-  ['trending', L('تحليل كل عادة', 'Per-habit analytics'), L('قوة العادة، خريطة 6 أشهر، وأقوى أيامك', 'Strength, a 6-month map and your best days')],
-  ['flag', L('11 برنامجًا جاهزًا', '11 ready programs'), L('نوم، قراءة، تسويف، استعداد لرمضان، وغيرها', 'Sleep, reading, procrastination, Ramadan prep and more')],
-  ['target', L('أهداف بالعدد', 'Amount goals'), L('8 أكواب، 20 دقيقة، 10 صفحات، مع عدّاد في الرئيسية', '8 cups, 20 minutes, 10 pages, with a counter')],
-  ['check-circle', L('عادات بلا حدود', 'Unlimited habits'), L('المجاني 5 عادات، وبرو بلا حدود', 'Free has 5, Pro has no limit')],
-  ['cloud', L('نسخ سحابي مشفّر', 'Encrypted cloud backup'), L('على Google Drive، ولا يستطيع أحد غيرك قراءته', 'On Google Drive, readable only by you')],
-  ['flower', L('6 ثيمات ألوان', '6 color themes'), L('غيّر مظهر آفاق كما تحب', 'Make Afaq yours')],
-  ['zap', L('بلا إعلانات', 'No ads'), L('لا إعلانات إطلاقًا', 'Not a single ad')]
+  ['calendar',L('جدول يتكيّف مع مناوباتك','Scheduling for changing shifts')],
+  ['sparkle',L('اقتراح أسبوعي مبني على إنجازك','Weekly coaching based on your habits')],
+  ['check-circle',L('عادات بلا حدود ودون إعلانات','Unlimited habits and no ads')]
 ];
-const COMPARE = () => [
-  [L('عدد العادات', 'Habits'), L('5', '5'), L('بلا حدود', 'Unlimited')],
-  [L('تتبع الصلاة والعبادات', 'Prayer and worship tracking'), '✓', '✓'],
-  [L('جدولة ودوام وإجازة', 'Schedules, work/off days'), '✓', '✓'],
-  [L('عذر اليوم (مرض، ظرف)', 'Excused day (illness)'), '✓', '✓'],
-  [L('يوم متعب وسفر بأهداف مختلفة', 'Tired and travel day targets'), L('يوم متعب', 'Tired day'), '✓'],
-  [L('إنقاذ اليوم', 'Rough-day rescue'), L('مرتان في الشهر', '2 a month'), L('بلا حدود', 'Unlimited')],
-  [L('ربط العادات بالصلاة', 'Habits linked to prayers'), L('عادة واحدة', '1 habit'), L('كل العادات', 'All habits')],
-  [L('مناوبات ونهاية يوم مخصصة', 'Shift rotations, custom day end'), '—', '✓'],
-  [L('ابنِ يومي', 'Build my day'), '✓', L('مع العدّادات', 'With counters')],
-  [L('حصاد الأسبوع', 'Weekly harvest'), L('الأساسي', 'Basics'), L('كامل ومشاركة', 'Full, shareable')],
-  [L('خريطة 6 أشهر وأقوى أيامك', '6-month map, best days'), '—', '✓'],
-  [L('المدرب الأسبوعي', 'Weekly coach'), '—', '✓'],
-  [L('البرامج الجاهزة', 'Ready programs'), L('برنامجان', '2 programs'), L('11 برنامجًا', '11 programs')],
-  [L('أهداف بالعدد', 'Amount goals'), '—', '✓'],
-  [L('نسخة احتياطية في ملف', 'Backup to a file'), '✓', '✓'],
-  [L('نسخ سحابي مشفّر', 'Cloud backup'), '—', '✓'],
-  [L('الإعلانات', 'Ads'), L('بانر', 'Banner'), L('لا إعلانات', 'None')]
-];
-function sun(){ return `<svg class="pw-sun" viewBox="0 0 350 96" aria-hidden="true"><circle cx="175" cy="78" r="44" fill="#D6A262"/><circle cx="175" cy="78" r="30" fill="#EBC594"/><g stroke="#D6A262" stroke-width="3" stroke-linecap="round"><path d="M175 14v12M120 36l9 8M230 36l-9 8M98 66h12M240 66h12"/></g><path d="M0 78 C70 66 120 84 175 78 C230 72 280 86 350 76 L350 96 L0 96 Z" fill="#3E6A5E"/><path d="M0 88 C80 80 140 94 200 88 C260 82 300 92 350 86 L350 96 L0 96 Z" fill="#2B4A41"/></svg>`; }
 function monthlyEquivalent(){
   const y=prices?.ready&&prices.yearly;
   if(!y?.currency||!(y.micros>0))return '';
@@ -122,12 +93,12 @@ function planBtn(p){
 function paywallHtml(source){
   const d = trialFor(plan);
   const custom = window.AFAQ_P4 && typeof window.AFAQ_P4.paywallHead === 'function' ? window.AFAQ_P4.paywallHead(source) : null;
-  const head = custom || [L('يومك يتغيّر، وروتينك يتكيّف معك', 'Your day changes, and your routine adapts'), L('آفاق برو: مناوبات، مواقيت صلاة، إنقاذ يومك، ومدرب يفهم أسبوعك.', 'Afaq Pro: shifts, prayer times, rough-day rescue and a coach that gets your week.')];
+  const head = custom || [L('يومك يتغيّر، وروتينك يتكيّف معك', 'Your day changes, and your routine adapts'), L('اختر خطتك وراجع السعر قبل الاشتراك.', 'Choose a plan and review the price before subscribing.')];
   return `<div class="pw">
     <div class="pw-top"><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button>
       <button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="pw-hero">${sun()}<h2>${head[0]}</h2><p>${head[1]}</p></div>
-    <div class="pw-feats">${[FEATURES()[0],FEATURES()[4],FEATURES()[8]].map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b><small>${f[2]}</small></div>`).join('')}</div>
+    <div class="pw-hero"><h2>${head[0]}</h2><p>${head[1]}</p></div>
+    <div class="pw-feats">${FEATURES().map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b></div>`).join('')}</div>
     <div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div>
     <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${d ? L(`ابدأ ${d} أيام مجانية`, `Start ${d} free days`) : L('اشترك', 'Subscribe')}</button>
     <p class="pw-fine" id="pwFine">${fineText()}</p>
@@ -136,9 +107,12 @@ function paywallHtml(source){
 function openPaywall(source){
   if(isPro()){ toast(L('برو مفعّل لديك ✓', 'Pro is already on ✓')); return; }
   prices = readPrices();
+  if(paywallOpen)return;
   paywallOpen = true;
   const sh = afaqOpenSheet(paywallHtml(source), () => { paywallOpen = false; });
   sh.classList.add('pw-sheet'); sh.dataset.source = source || '';
+  sh.setAttribute('role','dialog');sh.setAttribute('aria-label',L('خطط آفاق برو','Afaq Pro plans'));
+  sh.tabIndex=-1;sh.focus({preventScroll:true});
 }
 function rerenderPaywall(){
   const sh = document.querySelector('.v2-sheet.pw-sheet'); if(!sh) return;

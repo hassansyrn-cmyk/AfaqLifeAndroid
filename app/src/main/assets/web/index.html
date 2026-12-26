@@ -11,8 +11,11 @@
 <title>آفاق | تطوير الحياة</title>
 <script>
 try {
-  window.firstAfaqVisit=!Object.keys(localStorage).some(k=>k.startsWith('afaq3_')&&!['afaq3_lang','afaq3_theme'].includes(k));
-  if(window.firstAfaqVisit)localStorage.setItem('afaq3_smart_notify','false');
+  window.firstAfaqVisit=localStorage.getItem('startPending26')==='1'||!Object.keys(localStorage).some(k=>k.startsWith('afaq3_')&&!['afaq3_lang','afaq3_theme'].includes(k));
+  if(window.firstAfaqVisit){
+    if(localStorage.getItem('afaq3_habits_sel')!==null)window.firstAfaqVisit=false;
+    else {localStorage.setItem('startPending26','1');localStorage.setItem('afaq3_smart_notify','false');}
+  }
 } catch { window.firstAfaqVisit=false; }
 </script>
 <link rel="stylesheet" href="fonts.css">
@@ -3146,11 +3149,13 @@ function renderWater(){
   const currentWater = getData(K.WATER, {date: todayKey(), cups: 0});
   if(currentWater.date !== todayKey()){ currentWater.date = todayKey(); currentWater.cups = 0; setData(K.WATER, currentWater); }
   
-  document.getElementById('waterCountText').textContent = `${currentWater.cups}/8`;
+  const counter=document.getElementById('waterCountText');
+  counter.textContent=currentWater.cups?`${currentWater.cups}/8`:(currentLang()==='ar'?'اضغط على كوب لتسجيله.':'Tap a cup to log it.');
+  counter.style.fontSize=currentWater.cups?'28px':'17px';
   let html = '';
   for(let i=1; i<=8; i++){
     const isFilled = i <= currentWater.cups ? 'filled' : '';
-    html += `<div class="water-cup ${isFilled}" onclick="triggerWaterCup(${i})"><div class="fill"></div></div>`;
+    html += `<div class="water-cup ${isFilled}" role="button" tabindex="0" data-key-action="1" aria-pressed="${!!isFilled}" aria-label="${currentLang()==='ar'?'كوب الماء رقم ':'Water cup '}${i}" onclick="triggerWaterCup(${i})"><div class="fill"></div></div>`;
   }
   document.getElementById('waterGrid').innerHTML = html;
   // v1.4: أظهر بانر الودجة
@@ -3563,6 +3568,7 @@ function renderWeekly(){
   document.getElementById('weeklyForm').innerHTML = html;
   
   const history = getData(K.WEEKLY, []);
+  if(!history.length){document.getElementById('weeklyHistory').textContent=lang==='ar'?'أجب عن سؤال واحد واحفظ أول مراجعة لك.':'Answer a question and save your first review.';return;}
   document.getElementById('weeklyHistory').innerHTML = history.slice().reverse().map(h => `
     <details class="entry-item weekly-entry">
       <summary><span class="date">📅 ${lang==='ar'?'مراجعة أسبوع':'Week review'}: ${h.date}</span>
@@ -3836,6 +3842,11 @@ function renderStats(){
   document.getElementById('statXp').textContent = xp;
   document.getElementById('statFocusMin').textContent = focusMin;
   document.getElementById('statEntries').textContent = journalCount;
+  for(const [id,value,ar,en] of [['statFocusMin',focusMin,'ابدأ جلسة','Start a session'],['statEntries',journalCount,'دوّن فكرة','Write a thought']]){
+    const el=document.getElementById(id);
+    el.style.fontSize=value?'':'1rem';
+    if(!value)el.textContent=lang==='ar'?ar:en;
+  }
   
   // بناء الخريطة الحرارية للنشاطات التفاعلية Heatmap
   const log = getData(K.ACTIVITY_LOG, {});

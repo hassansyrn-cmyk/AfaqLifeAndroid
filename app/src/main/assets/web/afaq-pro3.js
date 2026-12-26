@@ -410,6 +410,10 @@ function renderStats(){
   const wrap = document.getElementById('p3StatsWrap'); if(!wrap) return;
   const sel = selected(); if(!statsId || !sel.includes(statsId)) statsId = sel[0];
   if(!statsId){ wrap.innerHTML = `<p class="hero-sub">${L('اختر عاداتك أولًا من لوحة العادات.', 'Pick your habits first on the habit board.')}</p>`; return; }
+  if(!sel.some(id=>firstDay(id))){
+    wrap.innerHTML=`<div class="card"><p>${L('أنجز عادتك الأولى اليوم لتبدأ متابعة انتظامك.','Complete your first habit today to start tracking consistency.')}</p><button class="btn btn-primary" onclick="goTab('home')">${L('العودة إلى خطتي','Back to my plan')}</button></div>`;
+    return;
+  }
   const id = statsId, pro = isPro(), s = sched(id);
   const str = strength(id), cur = streak(id), best = bestStreak(id), r30 = rate(id, 30);
   const wr = weekdayRates(id, 91); const order = [6, 0, 1, 2, 3, 4, 5]; const wrO = order.map(i => wr[i]);
