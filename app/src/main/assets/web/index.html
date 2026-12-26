@@ -1431,7 +1431,7 @@ const I18N_DICT = {
     view_achievements_btn: 'View Achievements & Badges', achievements_sub_long: 'Badges earned by maintaining your habits.',
     nav_home: 'Home', nav_tools: 'Tools', nav_settings: 'Settings',
     text_placeholder: 'Write here...', done_checked: 'Your attendance is logged today ✓', checkin_reward: 'Check-in Today (+20)',
-    no_habits: 'No habits selected yet', achievements_count: 'achievements this week', saved_already: 'Already saved',
+    no_habits: 'Choose a habit above to start', achievements_count: 'achievements this week', saved_already: 'Already saved',
     tip_saved_success: 'Tip saved successfully', text_copied: 'Copied to clipboard', last_7_days: 'Last 7 Days',
     write_answer_first: 'Please write an answer first', save_success: 'Answer saved successfully (+10)', write_something: 'Please write something first',
     gratitude_saved: 'Gratitude logged successfully (+10)', task_placeholder: 'Write a new task...', goal_name: 'Goal title...',
@@ -2572,7 +2572,7 @@ function shareTip(){
 function renderSavedTips(){ 
   const s=getData(K.SAVED_TIPS,[]); 
   const w=document.getElementById('savedTipsWrap'); 
-  if(!s.length){ w.innerHTML=''; return; } 
+  if(!s.length){w.textContent=currentLang()==='ar'?'احفظ نصيحة أعجبتك لتجدها هنا.':'Save a helpful tip to find it here.';return;} 
   const title = I18N_DICT[currentLang()]['saved_tips_label'];
   w.innerHTML=`<p class="muted" style="margin:18px 0 8px;">${title} (${s.length})</p>`+s.slice(-3).reverse().map(t=>`<div class="entry-item">${t}</div>`).join(''); 
 }
@@ -2741,7 +2741,7 @@ function renderGratitudeEntries(){
       <div>${escapeHtml(item.text)}</div>
     </div>
   `).join('');
-  document.getElementById('gratitudeEntries').innerHTML = html;
+  document.getElementById('gratitudeEntries').innerHTML = html||(currentLang()==='ar'?'اكتب شيئًا واحدًا أسعدك اليوم.':'Write down one thing that made you smile.');
 }
 
 /* ===== Micro Challenges Module ===== */
@@ -3460,6 +3460,7 @@ function renderJournal(){
   document.getElementById('journalInput').value = '';
   
   const items = getData(K.JOURNAL, []);
+  if(!items.length){document.getElementById('journalEntries').textContent=currentLang()==='ar'?'ابدأ بجملة عن يومك، وستظهر تدويناتك هنا.':'Write one sentence about your day to begin.';return;}
   document.getElementById('journalEntries').innerHTML = items.slice(-4).reverse().map(j => `
     <div class="entry-item">
       <div class="date">${j.date}</div>
@@ -3511,7 +3512,7 @@ function renderGoals(){
       </div>
     `;
   });
-  document.getElementById('goalsList').innerHTML = html || `<p class="muted" style="text-align:center;">${currentLang()==='ar'?'لا توجد أهداف مضافة حاليًا':'No goals added yet.'}</p>`;
+  document.getElementById('goalsList').innerHTML = html || `<p class="muted" style="text-align:center;">${currentLang()==='ar'?'اكتب هدفًا واحدًا وحدّد أول خطوة لتحقيقه.':'Add one goal and choose a first step.'}</p>`;
   translateVisibleScreen();
 }
 function addGoal(){
@@ -3598,6 +3599,7 @@ function renderReading(){
   `).join('');
   
   const list = getData(K.BOOKS, []);
+  if(!list.length){document.getElementById('booksList').textContent=lang==='ar'?'اختر عنوانًا من الاقتراحات وأضفه إلى قائمتك.':'Choose a suggestion and add it to your list.';return;}
   document.getElementById('booksList').innerHTML = list.map((b, idx) => `
     <div class="book-item">
       <div class="bi-info">

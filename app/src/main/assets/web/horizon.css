@@ -117,3 +117,11 @@
  .v2-today-top{flex-wrap:wrap}
  .v2-habit .hn,.nav-btn span{white-space:normal;line-height:1.35}
 }
+
+.orchard{position:relative;overflow:hidden;height:116px;border-radius:18px;background:linear-gradient(transparent,#163a3890),url(horizon.webp) center 62%/cover}
+.orchard i{position:absolute;width:4px;background:#413323;border-radius:30%;box-shadow:0 2px 4px #092725}
+.orchard i:before{content:"";position:absolute;width:32px;height:72%;top:-5px;left:-14px;background:linear-gradient(115deg,#bdd67c,#3b885c 58%,#184a3e);border-radius:50% 50% 42% 42%;box-shadow:inset 3px 1px 3px #f4db8659,2px 4px 5px #061e2d44}
+.orchard i:nth-child(3n):before{background:linear-gradient(120deg,#f2dc9d,#ca913b 65%,#765d37)}
+.hz .start-art{isolation:isolate}
+.pw-hero h2{line-height:1.35}
+.pw-plan-txt{flex:1 1 125px;min-width:0}

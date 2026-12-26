@@ -5,6 +5,26 @@ on:
 permissions:
   contents: read
 jobs:
+  interface:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [journey, mobile, nav-shots]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check mobile layouts
+        run: |
+          npm install --no-save playwright@1.55.1
+          node tests/${{ matrix.suite }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.suite }}
+          path: captures/*.png
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -17,16 +37,6 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: node tests/horizon.cjs && node tests/ramadan.cjs
-      - name: Check mobile layouts
-        run: |
-          npm install --no-save playwright@1.55.1
-          node tests/mobile.cjs
-          node tests/nav-shots.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ramadan-screens
-          path: captures/*.png
       - name: Android debug and unit tests
         if: always()
         run: |

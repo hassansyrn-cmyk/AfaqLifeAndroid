@@ -73,19 +73,29 @@ function choices(ids){return ids.map((id,i)=>'<option value="'+i+'">'+esc(E.labe
 const dayKey=offset=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 function garden(ids){
   const prog=getData(K.HABIT_PROG,{}),links=read('links',{});
-  return ids.map(id=>{
+  const trees=ids.map(id=>{
     const n=Object.values(prog[id]?.days||{}).filter(Boolean).length;
     const levels=[0,7,30,90,365],stage=levels.filter(x=>n>=x).length-1;
     const target=levels[stage+1]||365;
     const link=ids.includes(links[id])?' ← '+esc(E.label(links[id])):'';
     return '<div class="bed"><span class="tree">'+['🌱','🌿','🌳','🌸','🌴'][stage]+'</span> '+esc(E.label(id))+link+' · '+n+' '+tr(n===1?'يوم':n>=3&&n<=10?'أيام':'يومًا',n===1?'day':'days')+'<progress aria-label="'+esc(E.label(id))+'" max="'+target+'" value="'+Math.min(n,target)+'"></progress></div>';
-  }).join('')||btn('build',tr('أنشئ روتينك','Build your routine'));
+  }).join('');
+  if(!trees)return btn('build',tr('أنشئ روتينك','Build your routine'));
+  const count=ids.reduce((sum,id)=>sum+Object.values(prog[id]?.days||{}).filter(Boolean).length,0);
+  const scene=Array.from({length:Math.min(12,1+Math.floor(count/3))},(_,i)=>{
+    const height=18+Math.min(49,count+3)+(i%3)*7;
+    return '<i style="height:'+height+'px;left:'+((i*37+9)%94)+'%;bottom:'+(8+(i%2)*13)+'px"></i>';
+  }).join('');
+  return '<div class="orchard" aria-hidden="true">'+scene+'</div><p>'+tr('تنمو شجرة جديدة كل ثلاثة إنجازات حتى تكتمل الحديقة.','A new tree grows every three completions until your garden is full.')+'</p>'+trees;
 }
 const programs=()=>[
   [tr('عودة هادئة','Gentle return'),7,[tr('اختر عادة واحدة وأنجز أصغر خطوة.','Take the smallest step on one habit.'),tr('كرّرها بعد نشاط ثابت في يومك.','Repeat after a daily cue.'),tr('حدّد ما سهّل عودتك واحتفظ به.','Keep what helped you return.')]],
   [tr('صباح هادئ','Calm mornings'),14,[tr('جهّز ليلًا ما تحتاجه صباحًا.','Prepare your morning essentials tonight.'),tr('ابدأ بخمس دقائق دون شاشة.','Start with five minutes away from screens.'),tr('أنجز أولويتك الأولى قبل الرسائل.','Do one priority before messages.')]],
   [tr('استعادة التركيز','Regain focus'),21,[tr('أغلق المشتتات لخمس دقائق.','Remove distractions for five minutes.'),tr('أكمل جلسة تركيز مدتها 15 دقيقة.','Complete a 15-minute focus block.'),tr('أكمل جلسة 25 دقيقة وسجّل النتيجة.','Finish a 25-minute session and log it.')]],
-  [tr('العودة للقراءة','Read again'),30,[tr('اقرأ صفحة وسمّ الفكرة الأهم.','Read a page and name its key idea.'),tr('اقرأ خمس صفحات واكتب سؤالًا.','Read five pages and note a question.'),tr('طبّق فكرة من قراءتك اليوم.','Act on one idea you read today.')]]
+  [tr('العودة للقراءة','Read again'),30,[tr('اقرأ صفحة وسمّ الفكرة الأهم.','Read a page and name its key idea.'),tr('اقرأ خمس صفحات واكتب سؤالًا.','Read five pages and note a question.'),tr('طبّق فكرة من قراءتك اليوم.','Act on one idea you read today.')]],
+  [tr('أسبوع التنظيم','A week of order'),7,[tr('رتّب مساحة واحدة لخمس دقائق.','Clear one space for five minutes.'),tr('اختر ثلاث مهام للغد.','Choose three tasks for tomorrow.'),tr('راجع قائمتك واحذف مهمة غير ضرورية.','Remove a task you no longer need.')]],
+  [tr('دفتر الامتنان','Gratitude practice'),21,[tr('دوّن لحظة جميلة من يومك.','Write down one good moment.'),tr('اشكر شخصًا على موقف محدد.','Thank someone for a specific kindness.'),tr('اكتب ما تعلّمته من يوم صعب.','Write a lesson from a hard day.')]],
+  [tr('مشروعي الصغير','My small project'),30,[tr('حدّد خطوة واحدة واعمل عليها عشر دقائق.','Choose one task and spend ten minutes on it.'),tr('أنجز جزءًا صغيرًا يمكن مراجعته.','Complete a small part you can review.'),tr('راجع ما أنجزته وحسّن تفصيلًا واحدًا.','Review your work and refine one detail.')]]
 ];
 function course(){
   const state=read('course',null),p=programs()[state?.id];
@@ -160,7 +170,7 @@ function hub(section=''){
       [['morning','دوام صباحي','Morning'],['evening','دوام مسائي','Evening'],['night','مناوبة ليلية','Night'],['busy','مزدحم','Busy'],['exam','امتحانات','Exams'],['ramadan','رمضان','Ramadan'],['work','دوام','Work'],['off','إجازة','Rest']].map(([key,ar,en])=>btn('mode-'+key,tr(ar,en),E.dayMode(todayKey())===key?'primary':'')).join('')+'</div>')+
     details(tr('حديقتي','My garden'),garden(ids)+'<div class="row">'+[1,3,5].map(n=>btn('rows-'+n,tr('صفوف الودجة · ','Widget rows · ')+n,read('rows',5)===n?'primary':'')).join('')+'</div>'+btn('widget',tr('إضافة ودجة العادات','Add habits widget'),'full'),section==='garden')+
     details(tr('سلاسل العادات','Habit chains'),ids.length<2?tr('أضف عادتين أولًا.','Add two habits first.'):
-      '<label>'+tr('بعد إنجاز','After')+'<select id="hzFrom">'+opts+'</select></label><label>'+tr('اقترح','Suggest')+'<select id="hzTo"><option value="">'+tr('بدون رابط','No link')+'</option>'+opts+'</select></label>'+btn('link',tr('حفظ الرابط','Save link'),'full primary'),section==='links')+
+      '<label>'+tr('بعد إنجاز','After')+'<select id="hzFrom">'+opts+'</select></label><label>'+tr('اقترح','Suggest')+'<select id="hzTo"><option value="">'+tr('دون رابط','No link')+'</option>'+opts+'</select></label>'+btn('link',tr('حفظ الرابط','Save link'),'full primary'),section==='links')+
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
     btn('learn',tr('من فكرة إلى عادة','Turn a tip into a habit'),'full')+
     details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids)+'<div class="row">'+btn('month',tr('تقرير الشهر','Monthly'))+btn('year',tr('تقرير السنة','Yearly'))+'</div>':btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+

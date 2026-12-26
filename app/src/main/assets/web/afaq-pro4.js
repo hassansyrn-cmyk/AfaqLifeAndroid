@@ -352,14 +352,19 @@ function report(){
 }
 window.afaqP4Report = function(){
   const r = report(); const pro = isPro(); setData(K4.REPORT, r.ws);
+  if(!r.cur.d&&!r.cur.m){
+    window.afaqOpenSheet(`<div class="p4-report"><h3>${L('حصاد أسبوعك','Your weekly review')}</h3><p>${L('سجّل إنجازاتك هذا الأسبوع ليظهر ملخّصك في بداية الأسبوع المقبل.','Log habits this week to unlock your summary next week.')}</p><button class="btn btn-primary" onclick="afaqCloseTopSheet();goTab('home')">${L('العودة إلى خطتي','Back to my plan')}</button></div>`);
+    return;
+  }
   const delta = r.cur.pct !== null && r.prev.pct !== null ? r.cur.pct - r.prev.pct : null;
   const line = (ic2, t, v) => `<div class="p4-rline"><span>${ic2} ${t}</span><b>${v}</b></div>`;
+  const suggestion=pro?E().coach().tip:null;
   const deep = `${r.worst ? line('📉', L('العادة الأكثر تعثرًا', 'Hardest habit'), esc(E().label(r.worst[0])) + ' · ' + r.worst[1] + '%') : ''}
     ${r.bestDay ? line('📅', L('أقوى يوم لك', 'Your strongest day'), esc(r.bestDay)) : ''}
     ${r.bestTime ? line('🕐', L('أفضل وقت للإنجاز', 'Your best time'), esc(r.bestTime)) : ''}
     ${r.work !== null ? line('💼', L('التزامك في أيام الدوام', 'On work days'), r.work + '%') : ''}${r.off !== null ? line('🌴', L('التزامك في أيام الإجازة', 'On days off'), r.off + '%') : ''}
     ${r.cur.part ? line('🌿', L('إنجازات مخففة', 'Light wins'), r.cur.part) : ''}
-    ${r.tip ? `<div class="p4-rtip"><small>${L('اقتراح الأسبوع القادم', 'Next week')}</small><p>${esc(r.tip)}</p></div>` : ''}`;
+    ${r.tip ? `<div class="p4-rtip"><small>${L('اقتراح الأسبوع القادم', 'Next week')}</small><p>${esc(r.tip)}</p>${suggestion&&suggestion.kind!=='grow'?`<button class="btn btn-primary" onclick="afaqCloseTopSheet();afaqP3ApplyTip()">${L('تطبيق الاقتراح','Apply suggestion')}</button>`:''}</div>` : ''}`;
   window.__p4ShareReport = function(){ const t = `${L('حصاد أسبوعي في آفاق 🌱', 'My week in Afaq 🌱')}\n${L('أنجزت', 'Done')} ${r.cur.d} ${L('من', 'of')} ${r.cur.d + r.cur.m} · ${r.cur.pct === null ? '—' : r.cur.pct + '%'}${r.best ? '\n🏆 ' + E().label(r.best[0]) : ''}${r.bestDay ? '\n📅 ' + r.bestDay : ''}\n${L('تطبيق آفاق | تطوير الحياة', 'Afaq | Life Development')}`; if(has('shareText')) bridge().shareText(t); };
   const sh = window.afaqOpenSheet(`<div class="p4-report"><h3>${L('حصاد أسبوعك 🌱', 'Your week\'s harvest 🌱')}</h3>
     <div class="p4-rhead"><b>${r.cur.pct === null ? '—' : r.cur.pct + '%'}</b><span>${L(`أنجزت ${r.cur.d} من ${r.cur.d + r.cur.m}`, `${r.cur.d} of ${r.cur.d + r.cur.m} done`)}${delta === null ? '' : ' · ' + (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + L(' مقارنة بالأسبوع السابق', ' vs before')}</span></div>

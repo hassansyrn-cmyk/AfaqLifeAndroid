@@ -11,10 +11,11 @@ function name(el){
  const labels={
    backBtn:t('عودة','Back'),reminderToggle:t('التذكير اليومي','Daily reminder'),reminderTime:t('وقت التذكير اليومي','Daily reminder time'),
    smartNotifyToggle:t('التذكيرات الذكية','Smart reminders'),smartNotifyInterval:t('الفاصل بالدقائق','Interval in minutes'),
-   themeToggle:t('تبديل المظهر','Switch theme'),hzFrom:t('بعد إنجاز','After completing'),hzTo:t('العادة التالية','Next habit')
+   darkToggle:t('تبديل المظهر','Switch theme'),hzFrom:t('بعد إنجاز','After completing'),hzTo:t('العادة التالية','Next habit')
  };
  let label=labels[el.id]||el.title||el.placeholder;
- if(el.classList.contains('hb-day')){
+ if(el.classList.contains('check-circle-sm'))label=t('تغيير حالة الإنجاز','Toggle completion')+' · '+el.parentElement.textContent.trim().slice(0,55);
+ else if(el.classList.contains('hb-day')){
    const parts=fn.split("'");label=window.AFAQ_P3.label(parts[1])+' · '+parts[3];
    el.setAttribute('aria-pressed',String(el.classList.contains('done')));
  }else if(/delete|remove/i.test(fn)&&text.length<4){

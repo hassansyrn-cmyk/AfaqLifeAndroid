@@ -37,7 +37,7 @@ function welcome(){
     input('wake',t('الاستيقاظ','Wake up'),wake)+'<label>'+t('نظام العمل','Work pattern')+'<select id="workMode">'+
      [['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work hours')]].map(([id,n])=>'<option value="'+id+'" '+(mode===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
      '<div id="hours" '+(mode==='none'?'hidden':'')+'>'+input('begin',t('بداية الدوام','Start'),start)+input('end',t('نهاية الدوام','End'),end)+'</div><p id="preview"></p>';
-   box.innerHTML='<div class="start-wrap"><div class="start-head"><b>آفاق  /  '+(step+1)+' · 3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
+   box.innerHTML='<div class="start-wrap"><div class="start-head"><b>آفاق · '+(step+1)+t(" من "," of ")+'3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
     '<div class="start-art"><h1 id="startTitle" tabindex="-1">'+titles[step]+'</h1><p>'+intro[step]+'</p></div>'+form+
     '<small role="alert"></small>'+btn('next',step===2?t('حفظ وتفعيل التذكيرات','Save with reminders'):t('متابعة','Continue'),'full primary')+
     (step===2?btn('silent',t('حفظ دون إشعارات','Save without notifications'),'full'):'')+(step?btn('back',t('السابق','Back'),'full'):'')+'</div>';
@@ -69,7 +69,7 @@ function welcome(){
    }
    if(!step){
      if(!chosen.length)return fail(t('اختر مجالًا واحدًا على الأقل.','Choose at least one area.'));
-     ids=[...new Set([...chosen.map(i=>categories[i][0]),...chosen.flatMap(i=>categories[i].slice(3))])].slice(0,3).map(id=>({id,on:true}));
+     ids=[...new Set([...chosen.map(i=>categories[i][0]),...chosen.map(i=>categories[i][3]),...chosen.map(i=>categories[i][4])])].slice(0,3).map(id=>({id,on:true}));
    }else if(step===1&&!ids.some(x=>x.on))return fail(t('اختر عادة واحدة على الأقل.','Choose at least one habit.'));
    if(step<2){step++;paint();return;}
    const times=preview(),alerts=id==='next';if(!times.length)return;

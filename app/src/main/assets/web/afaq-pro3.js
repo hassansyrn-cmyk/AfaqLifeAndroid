@@ -268,6 +268,15 @@ function coach(){
   let tip = null;
   const stats = sel.map(id => ({ id, s: sched(id), r28: rate(id, 28), r21: rate(id, 21), w: rate(id, 42, isWork), o: rate(id, 42, k => !isWork(k)) }));
   for(const x of stats){ if(x.s.freq !== 'daily') continue; if(x.w.done + x.w.missed >= 6 && x.o.done + x.o.missed >= 3 && x.w.pct !== null && x.o.pct !== null){
+      const goal=x.s.goal, mode=x.o.pct>x.w.pct?'work':'off';
+      if(Math.abs(x.o.pct-x.w.pct)>=30 && goal?.amount>1&&!x.s.modes?.[mode]){
+        const amount=Math.max(1,Math.ceil(goal.amount/2));
+        const on=mode==='work'?L('أيام الدوام','work days'):L('أيام الإجازة','days off');
+        tip={id:x.id,kind:'lighter',mode,amount,text:L(
+          `نسبة إنجاز «${label(x.id)}» في الدوام ${x.w.pct}% وفي الإجازة ${x.o.pct}%. هل نخفّض الهدف في ${on} من ${goal.amount} إلى ${amount} ${goal.unit} مع إبقائه كما هو في بقية الأيام؟`,
+          `You complete ${label(x.id)} on ${x.w.pct}% of work days and ${x.o.pct}% of days off. Reduce the target from ${goal.amount} to ${amount} ${goal.unit} on ${on} only?`)};
+        break;
+      }
       if(x.o.pct - x.w.pct >= 30){ tip = { id: x.id, kind: 'off', text: L(`تنجز "${label(x.id)}" في الإجازة بنسبة ${x.o.pct}% وفي أيام الدوام بنسبة ${x.w.pct}% فقط. هل تجعلها لأيام الإجازة؟`, `You do "${label(x.id)}" ${x.o.pct}% on days off and only ${x.w.pct}% on work days. Move it to days off?`) }; break; }
       if(x.w.pct - x.o.pct >= 30){ tip = { id: x.id, kind: 'work', text: L(`"${label(x.id)}" منتظمة في أيام الدوام (${x.w.pct}%) وتتراجع في الإجازة (${x.o.pct}%). هل تجعلها لأيام الدوام؟`, `"${label(x.id)}" works on work days (${x.w.pct}%) and slips on days off (${x.o.pct}%). Keep it for work days?`) }; break; } } }
   if(!tip) for(const x of stats){ if(x.s.freq === 'daily' && x.r28.pct !== null && x.r28.done + x.r28.missed >= 10 && x.r28.pct < 45){ tip = { id: x.id, kind: 'weekly', text: L(`تؤدي "${label(x.id)}" في ${x.r28.pct}% من الأيام. اجعل هدفها 3 مرات في الأسبوع بدل كل يوم، فتصبح السلسلة أسهل.`, `"${label(x.id)}" happens on ${x.r28.pct}% of days. Make it 3 times a week instead of daily, and your streak gets easier.`) }; break; } }
@@ -278,24 +287,36 @@ function coach(){
   return { pct, last, tip, risk, week: ws };
 }
 function coachCard(){
-  const c = coach(); const pro = isPro();
+  const pro = isPro();
+  const data=getData(K.HABIT_PROG,{});
+  if(!selected().some(id=>Object.values(data[id]?.days||{}).some(Boolean)))return '';
+  if(!pro)return '';
+  const c = coach();
   const delta = c.pct !== null && c.last !== null ? c.pct - c.last : null;
   const dismissed = getData(KS.COACH, {}).dismissed === c.week + ':' + (c.tip ? c.tip.id + c.tip.kind : '');
   const head = `<div class="p3-coach-top"><div><small>${L('مدربك الأسبوعي', 'Your weekly coach')}</small><b>${c.pct === null ? '—' : c.pct + '%'}</b></div>
     <span>${delta === null ? L('سجّل عاداتك وستظهر أرقامك هنا', 'Log habits and your numbers appear here') : delta === 0 ? L('مثل الأسبوع الماضي', 'Same as last week') : (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta) + L(' نقطة عن الأسبوع الماضي', ' pts vs last week')}</span></div>`;
-  if(!pro){
-    const teaser = c.tip ? c.tip.text : L('بعد أن تسجّل أسبوعًا، يظهر لك اقتراح واحد مبني على أيامك.', 'After one week of logging, you get one suggestion built on your days.');
-    return `<div class="card p3-coach" id="p3CoachCard">${head}<div class="p3-blur" aria-hidden="true">${esc(teaser)}</div>
-      <button class="btn btn-primary p3-unlock" onclick="afaqOpenPaywall('coach')">${L('اطّلع على اقتراحك مع برو', 'See your tip with Pro')}</button></div>`;
-  }
+  const prev=getData(KS.COACH,{}).previous;
+  const undo=prev&&JSON.stringify(sched(prev.id))===JSON.stringify(prev.applied);
   return `<div class="card p3-coach on" id="p3CoachCard">${head}
+    ${undo?`<button class="p3-link" onclick="afaqUndoCoach()">${L('تراجع عن تخفيف الهدف','Undo lighter target')}</button>`:''}
     ${c.risk ? `<div class="p3-risk" role="note">${esc(c.risk.text)}</div>` : ''}
     ${c.tip && !dismissed ? `<p class="p3-tip">${esc(c.tip.text)}</p><div class="btn-row">${c.tip.kind === 'grow' ? `<button class="btn btn-primary" onclick="afaqP3Schedule('${esc(c.tip.id)}')">${L('عدّل الهدف', 'Adjust goal')}</button>` : `<button class="btn btn-primary" onclick="afaqP3ApplyTip()">${L('طبّق الاقتراح', 'Apply')}</button>`}<button class="btn btn-outline" onclick="afaqP3DismissTip()">${L('ليس هذا الأسبوع', 'Not this week')}</button></div>`
       : `<p class="p3-tip muted">${c.pct === null ? L('سجّل عاداتك هذا الأسبوع ليظهر لك أول تحليل.', 'Log your habits this week for your first analysis.') : L('لا يوجد اقتراح جديد هذا الأسبوع. واصل على الإيقاع نفسه.', 'No new suggestion this week. Keep your rhythm.')}</p>`}
     <button class="p3-link" onclick="go('habit-stats')">${L('التحليل الكامل ›', 'Full analysis ›')}</button></div>`;
 }
+window.afaqUndoCoach=()=>{
+  const saved=getData(KS.COACH,{}),prev=saved.previous;
+  if(!prev||JSON.stringify(sched(prev.id))!==JSON.stringify(prev.applied))return;
+  setSched(prev.id,prev.s);delete saved.previous;setData(KS.COACH,saved);
+  window.AFAQ_P4?.syncAlarms();refreshAll();
+};
 window.afaqP3ApplyTip = function(){
   const c = coach(); if(!c.tip||!isPro()) return; const s = sched(c.tip.id);
+  if(c.tip.kind==='lighter'){
+    s.modes={...s.modes,[c.tip.mode]:{amount:c.tip.amount}};
+    setData(KS.COACH,{dismissed:c.week+':'+c.tip.id+'lighter',previous:{id:c.tip.id,s:sched(c.tip.id),applied:s}});
+  }
   if(c.tip.kind === 'weekly'){ s.freq = 'weekly'; s.times = 3; } else if(c.tip.kind === 'off') s.freq = 'off'; else if(c.tip.kind === 'work') s.freq = 'work';
   setSched(c.tip.id, s); window.AFAQ_P4?.syncAlarms(); showToast(L('تم ✓ عُدّلت الجدولة', 'Done ✓ schedule updated')); haptic('success'); refreshAll();
 };
@@ -470,7 +491,7 @@ function syncWidget(){
   if(!has('updateHabitsWidget')) return;
   const t = today(); const rows=getData(P+'hz_rows',5);
   const items = selected().filter(id => isDue(id, t)).map(id => ({ id, rows, label: label(id), done: doneOn(id, t), goal:goalFor(id,t)?.amount||1,qty:qtyGet(id,t) }));
-  if(rows===1)items.sort((a,b)=>Number(a.done)-Number(b.done));
+  if(items.length>rows)items.sort((a,b)=>Number(a.done)-Number(b.done));
   try{ bridge().updateHabitsWidget(JSON.stringify(items), L('عاداتك اليوم', "Today's habits")); }catch(e){}
 }
 function applyWidgetQueue(){
