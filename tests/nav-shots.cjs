@@ -19,17 +19,17 @@ const {chromium}=require('playwright'),fs=require('node:fs');
         const box=await p.locator('#bottomNav').boundingBox();
         // Find the highlight in the real pixels: scan one row near the top of the bar for the tinted span.
         const png=(await p.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).toString('base64');
-        const skip=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect(),f=document.getElementById('v2Fab').getBoundingClientRect(),b=[...document.querySelectorAll('#bottomNav .nav-btn')].map(x=>x.getBoundingClientRect());
-          return {lo:Math.min(...b.map(x=>x.left))-n.left+2,hi:Math.max(...b.map(x=>x.right))-n.left-2,fl:f.left-n.left-2,fr:f.right-n.left+2};});
-        const span=await p.evaluate(async ([src,sk])=>{const img=new Image();img.src='data:image/png;base64,'+src;await img.decode();
+        // Read real pixels: brightness at the middle of each tab, in a row above the icons. Only the selected tab may be tinted.
+        const png=(await p.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).toString('base64');
+        const tabs=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect();return [...document.querySelectorAll('#bottomNav .nav-btn')].map(x=>{const r=x.getBoundingClientRect();return {tab:x.dataset.tab,l:r.left-n.left,r:r.right-n.left,active:x.classList.contains('active')};});});
+        const lum=await p.evaluate(async ([src,tabs])=>{const img=new Image();img.src='data:image/png;base64,'+src;await img.decode();
           const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
-          const y=22; /* 11 CSS px down: inside the highlight, above the icons and the gold line */ const d=g.getImageData(0,y,img.width,1).data;const px=[];for(let x=0;x<img.width;x++)px.push([d[x*4],d[x*4+1],d[x*4+2]]);
-          const sorted=px.map(q=>q[0]+q[1]+q[2]).slice().sort((a,b)=>a-b);const bg=sorted[Math.floor(sorted.length*0.8)];
-          let l=-1,r=-1;px.forEach((q,x)=>{const cx=x/2;if(cx<sk.lo||cx>sk.hi||(cx>sk.fl&&cx<sk.fr))return;if(bg-(q[0]+q[1]+q[2])>9){if(l<0)l=x;r=x;}});return {l:l/2,r:r/2};},[png,skip]);
-        const btn=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect(),a=document.querySelector('#bottomNav .nav-btn.active').getBoundingClientRect();return {l:a.left-n.left,r:a.right-n.left};});
-        const off=Math.abs((span.l+span.r)/2-(btn.l+btn.r)/2);
-        console.log(lang,width,tab,'highlight',span.l.toFixed(0)+'-'+span.r.toFixed(0),'tab',btn.l.toFixed(0)+'-'+btn.r.toFixed(0),'offset',off.toFixed(1));
-        if(span.l<0||off>4||span.l<btn.l-1||span.r>btn.r+1){bad++;console.log('BAD highlight',lang,width,tab);}
+          const at=x=>{const d=g.getImageData(Math.round(x*2),22,1,1).data;return d[0]+d[1]+d[2];};
+          return tabs.map(t=>({tab:t.tab,active:t.active,mid:at((t.l+t.r)/2),edgeIn:at(t.l+6),edgeOut:at(t.l-2)}));},[png,tabs]);
+        const act=lum.find(x=>x.active),others=lum.filter(x=>!x.active);
+        const ok=act&&others.every(o=>act.mid<o.mid-6)&&Math.abs(act.mid-act.edgeIn)<10;
+        console.log(lang,width,tab,JSON.stringify(lum));
+        if(!ok){bad++;console.log('BAD highlight',lang,width,tab);}
         await p.screenshot({path:`captures/nav-${lang}-${width}-${tab}.png`,clip:{x:0,y:box.y-40,width,height:box.height+60}});
       }
       await p.close();
