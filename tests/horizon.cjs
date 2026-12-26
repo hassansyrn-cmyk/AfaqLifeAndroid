@@ -24,3 +24,11 @@ const alarm={AR:()=>true,has:()=>true,bridge:()=>({scheduleHabitAlarms(){}}),kOf
 vm.runInNewContext(p4.slice(p4.indexOf('function syncAlarms()'),p4.indexOf('/* ---------- build my day')),alarm);
 const list=alarm.syncAlarms();assert.ok(list.length>=68&&list.length<=70);assert.ok(list.every((x,i)=>!i||x.at>=list[i-1].at));
 console.log('Restore, rollback, chains, weekly quotas and 35-day reminders passed.');
+const daysMap={water:{days:{'2026-12-20':false}},custom:{days:{'2026-12-20':true}}};
+const before=core.progress(daysMap,['water']);
+assert.deepEqual(before,{'water:2026-12-20':false});
+daysMap.water.days['2026-12-20']=true;
+assert.equal(core.reconcile(daysMap,['water'],before,{'water:2026-12-20':false,'water:2026-12-21':true,'other:2026-12-21':true,'constructor:2026-12-21':true}),true);
+assert.deepEqual(daysMap.water.days,{'2026-12-20':true,'2026-12-21':true});
+assert.equal(daysMap.other,undefined);
+console.log('Concurrent local edits preserved, unrelated keys excluded.');

@@ -64,3 +64,23 @@ jobs:
           name: android-smoke
           path: device/
           retention-days: 7
+  partner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ephemeral-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/partner.sql
+        env:
+          PGPASSWORD: ephemeral-test

@@ -48,7 +48,28 @@ const HorizonCore = (() => {
     }
     return next;
   }
-  return {validate,recover,restore,link};
+  function progress(rows,ids){
+    const values={};
+    for(const id of ids)for(const [day,v] of Object.entries(rows[id]?.days||{})){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&typeof v==='boolean')values[id+':'+day]=v;
+    }
+    return values;
+  }
+  function reconcile(rows,ids,before,incoming){
+    const allowed=new Set(ids),current=progress(rows,ids);
+    let changed=false;
+    for(const [key,v] of Object.entries(incoming)){
+      const match=/^([a-zA-Z0-9_-]+):(\d{4}-\d{2}-\d{2})$/.exec(key);
+      if(!match||!allowed.has(match[1])||match[1] in Object.prototype||typeof v!=='boolean')continue;
+      if(current[key]!==before[key]||current[key]===v)continue;
+      const [,id,day]=match;
+      if(!rows[id])rows[id]={days:{}};
+      rows[id].days[day]=v;
+      changed=true;
+    }
+    return changed;
+  }
+  return {validate,recover,restore,link,progress,reconcile};
 })();
 if(typeof module!=='undefined')module.exports=HorizonCore;
 else HorizonCore.recover(localStorage);

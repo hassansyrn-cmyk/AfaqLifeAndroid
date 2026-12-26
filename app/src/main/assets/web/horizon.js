@@ -166,26 +166,127 @@ function hub(section=''){
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
     btn('learn',tr('من فكرة إلى عادة','Turn a tip into a habit'),'full')+
     details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids)+'<div class="row">'+btn('month',tr('تقرير الشهر','Monthly'))+btn('year',tr('تقرير السنة','Yearly'))+'</div>':btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+
-    details(tr('شريك الالتزام','Accountability partner'),'<p>'+tr('شارك نتيجة عادة واحدة فقط عبر تطبيق تختاره.','Share one habit result through an app of your choice.')+'</p><select aria-label="Habit" id="hzShare">'+opts+'</select>'+btn('share',tr('معاينة الرسالة','Preview message'),'full'))+
-    (native?.supportsSteps?.()?details(tr('خطوات اليوم','Today’s steps'),'<p>'+tr('قراءة من Health Connect لهذا اليوم فقط، دون حفظ العدد أو رفعه.','Read today’s total from Health Connect without storing or uploading the count.')+'</p><output id="hzSteps" aria-live="polite"></output>'+btn('steps',tr('قراءة خطواتي','Read steps'),'full')):'')+
+    details(tr('شريك الالتزام','Accountability partner'),(native?.vaultEnabled?.()?btn('partner',tr('تحدّي سبعة أيام مع شريك','Seven-day partner challenge'),'full primary'):'')+'<p>'+tr('شارك نتيجة عادة واحدة فقط عبر تطبيق تختاره.','Share one habit result through an app of your choice.')+'</p><select aria-label="Habit" id="hzShare">'+opts+'</select>'+btn('share',tr('معاينة الرسالة','Preview message'),'full'))+
+    (native?.supportsSteps?.()?healthPanel():'')+
     details(tr('المظهر والتفضيلات','Appearance & preferences'),prefs.map(([key,label])=>btn('pref-'+key,(read(key,false)?'✓ ':'○ ')+label,'full')).join(''),section==='prefs')+
-    (native?.vaultEnabled?.()?btn('vault',tr('نقل مشفّر بين أجهزتي','Encrypted device transfer'),'full'):'')+btn('dismiss',tr('إغلاق','Close'),'full quiet');
+    (native?.vaultEnabled?.()?btn('vault',tr('حسابي ومزامنة أجهزتي','Account & sync'),'full'):'')+btn('dismiss',tr('إغلاق','Close'),'full quiet');
   const sh=open(content,tr('حديقتي وخطتي','Garden & plan'));
   const from=sh.querySelector('#hzFrom');
   if(from){from.onchange=()=>{const index=ids.indexOf(links[ids[from.value]]);sh.querySelector('#hzTo').value=index<0?'':String(index);};from.onchange();}
   if(section)sh.querySelector('details[open]')?.scrollIntoView({block:'nearest'});
 }
+// Active-session sync. Never pass the journal, personal labels, counters or health metrics.
+let syncing=false, pendingDays=null, timer=0, lastSync='', pairCode='';
+const eligible=()=>E.selected().filter(id=>/^[a-zA-Z0-9_-]{1,96}$/.test(id)&&!id.startsWith('c_')&&!E.sched(id).goal);
+function statusText(text){
+  const el=document.getElementById('hzStatus');
+  if(el)el.textContent=text;
+}
+function scheduleSync(ms=60000){
+  clearTimeout(timer);
+  if(syncing&&signed&&pro()&&!document.hidden)timer=setTimeout(()=>syncNow(),ms);
+}
+function stopSync(){
+  clearTimeout(timer);syncing=false;pendingDays=null;lastSync='';
+}
+function syncNow(phrase){
+  if(!signed||!pro()||pendingDays||(!syncing&&!phrase))return;
+  pendingDays=HorizonCore.progress(getData(K.HABIT_PROG,{}),eligible());
+  statusText(tr('جارٍ مزامنة الإنجاز…','Syncing completions…'));
+  native.vaultAction('sync',JSON.stringify({phrase,days:pendingDays}));
+}
+function applyProgress(text){
+  if(!pendingDays||!signed)return;
+  const snapshot=pendingDays;pendingDays=null;
+  try{
+    const progress=getData(K.HABIT_PROG,{}), remote=JSON.parse(text);
+    const updated=HorizonCore.reconcile(progress,eligible(),snapshot,remote);
+    if(updated){
+      localStorage.setItem(K.HABIT_PROG,JSON.stringify(progress));
+      E.bust();E.refreshAll();AFAQ_P4.syncAlarms();
+    }
+    const current=HorizonCore.progress(progress,eligible());
+    const retry=Object.keys(current).some(k=>current[k]!==remote[k]);
+    syncing=true;
+    lastSync=new Date().toLocaleTimeString(currentLang()==='ar'?'ar-AE':'en-GB');
+    scheduleSync(retry?3000:60000);
+    if(sheet?.id==='hzVault'&&!sheet.querySelector('[data-hz=auth-stopSync]')){close();vault();}
+    statusText(tr('آخر مزامنة ','Last sync ')+lastSync);
+  }catch{stopSync();showToast(tr('توقفت المزامنة. راجع مساحة التخزين.','Sync paused. Check free storage.'));}
+}
+document.addEventListener('visibilitychange',()=>scheduleSync(1200));
+window.addEventListener('online',()=>scheduleSync(1200));
+function pairRequest(op,code){
+  native.vaultAction('pair',JSON.stringify({op,code}));
+}
+function partner(){
+  if(!signed){vault();return;}
+  pairCode='';
+  open(art('AFAQ  /  07',tr('سبعة أيام معًا','Seven days together'))+
+    '<p>'+tr('اتفقا على هدف. يرى شريكك عدد الأيام والتشجيعات فقط. تُحتسب الأيام من ساعة إنشاء التحدّي.','Agree on a goal. Your partner sees only day and cheer totals. Each day starts at the challenge creation hour.')+'</p><div id="hzPairBody" aria-live="polite"></div>'+
+    btn('pair-status',tr('تحديث','Refresh'),'full')+btn('dismiss',tr('إغلاق','Close'),'full quiet'),tr('شريك الالتزام','Partner')).id='hzPair';
+  pairRequest('status');
+}
+function showPair(p){
+  if(sheet?.id!=='hzPair')return;
+  let html='';
+  if(p.state==='active'){
+    html='<b>'+tr('اليوم ','Day ')+Number(p.day)+'/7</b>'+
+      [[tr('أنت','You'),p.mine],[tr('شريكك','Partner'),p.other]].map(([label,n])=>'<div class="bed">'+label+' · '+Number(n)+'/7<progress aria-label="'+label+'" value="'+Number(n)+'" max="7"></progress></div>').join('')+
+      '<p>'+tr('تشجيعات وصلتك · ','Cheers received · ')+Number(p.cheers)+'</p>'+
+      (p.checked?'<b>'+tr('سجّلت إنجاز اليوم ✓','Checked in ✓')+'</b>':btn('pair-check',tr('أنجزت هدف اليوم','I met today’s goal'),'primary full'))+
+      (p.cheered?'<p>'+tr('أرسلت تشجيع اليوم ✓','Cheer sent ✓')+'</p>':btn('pair-cheer',tr('شجّع شريكك','Cheer your partner'),'gold full'));
+  }else if(p.state==='waiting'){
+    pairCode=String(p.code);
+    html='<p>'+tr('دعوة واحدة صالحة لمدة 24 ساعة من إنشائها. أرسل الرمز لشريكك فقط.','One use within 24 hours. Share only with your partner.')+'</p><bdi>'+esc(pairCode)+'</bdi>'+btn('invite',tr('مشاركة الرمز','Share code'),'full primary');
+  }else if(p.state==='expired'){
+    html=tr('انتهت صلاحية الدعوة. أنهِ التحدي لبدء آخر.','Invite expired. End this challenge to start again.');
+  }else{
+    html=(p.state==='invalid'?'<p>'+tr('الرمز غير صالح أو مستخدم.','Invalid or used code.')+'</p>':'')+
+      btn('pair-new',tr('إنشاء تحدٍّ','Create challenge'),'primary full')+
+      '<label>'+tr('لديك دعوة؟','Have an invitation?')+'<input id="hzCode" autocomplete="off" dir="ltr" maxlength="36"></label>'+btn('pair-join',tr('الانضمام بالرمز','Join by code'),'full');
+  }
+  if(['active','waiting','expired'].includes(p.state))html+=btn('pair-leave',tr('إنهاء التحدي','End challenge'),'quiet full');
+  sheet.querySelector('#hzPairBody').innerHTML=html;
+}
+async function pairClick(op){
+  if(op==='leave'&&!await afaqConfirm(tr('إنهاء التحدّي؟','End challenge?'),tr('سينتهي للطرفين وتُمسح نتائج التحدّي فقط.','This ends the challenge for both people and clears only challenge results.'),tr('إنهاء','End'),true))return;
+  const code=op==='join'?document.getElementById('hzCode')?.value.trim():undefined;
+  if(op==='join'&&!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(code||''))return showToast(tr('تحقق من رمز الدعوة','Check invite code'));
+  pairRequest(op,code);
+}
+const measurements=()=>({
+  steps:[tr('الخطوات','Steps'),tr('خطوة','steps')],
+  distance:[tr('المسافة','Distance'),tr('متر','m')],
+  exercise:[tr('التمارين','Exercise'),tr('دقيقة','min')],
+  sleep:[tr('النوم','Sleep'),tr('دقيقة','min')]
+});
+function healthPanel(){
+  return details(tr('نشاطي ونومي','Activity & sleep'),'<p>'+tr('من منتصف الليل حتى الآن. يُطلب إذن المؤشر الذي تختاره فقط. لا تُحفظ القياسات ولا تُرفع.','Since local midnight. Only the selected permission is requested. Values stay on this screen.')+'</p>'+
+    Object.entries(measurements()).map(([k,v])=>'<div class="row">'+btn('metric-'+k,v[0])+'<output aria-live="polite" id="metric-'+k+'">—</output></div>').join(''));
+}
+window.hzMetric=(key,n)=>{
+  const out=document.getElementById('metric-'+key);
+  if(!out)return;
+  const result=n===-3?tr('لا توجد بيانات','No data'):n===-2?tr('لم يُمنح الإذن','Permission declined'):n<0?tr('غير متاح','Unavailable'):n+' '+measurements()[key][1];
+  out.textContent=result;
+};
+
 function vault(){
   const field=(id,label,type='password')=>'<label>'+label+'<input dir="auto" type="'+type+'" id="'+id+'" autocomplete="off"></label>';
   const content=art('AFAQ  /  SYNC',tr('بياناتك بين أجهزتك','Your devices'))+
-    '<p>'+tr('نقل يدوي اختياري عبر Supabase. تُشفَّر نسخة كاملة على الهاتف قبل رفعها، ولا تندمج التغييرات تلقائيًا.','Optional manual transfer via Supabase. A full snapshot is encrypted on your phone. Changes do not merge automatically.')+'</p>'+
+    '<p>'+tr('مزامنة تجريبية عبر Supabase. النسخ الكامل إجراء يدوي منفصل يشمل اليوميات. يتم التشفير على الهاتف.','Experimental Supabase sync. Manual full backups include journals. Encryption happens on this device.')+'</p>'+
     (!native?.vaultAction || !native?.vaultEnabled?.()?tr('النقل التجريبي متاح في نسخة الاختبار. استخدم النسخ المشفّر من الإعدادات.','Device transfer is in testing. Use encrypted backups in Settings.'):!signed?
     field('hzEmail',tr('البريد الإلكتروني','Email'),'email')+field('hzPassword',tr('كلمة مرور الحساب','Account password'))+
     '<div class="row">'+btn('auth-login',tr('دخول','Sign in'),'primary')+btn('auth-register',tr('حساب جديد','Register'))+'</div>':
     '<p>'+tr('احتفظ بعبارة مستقلة من 12 حرفًا أو أكثر. لا يمكن استعادتها.','Keep a separate phrase of 12+ characters. It cannot be recovered.')+'</p>'+
-    field('hzPhrase',tr('عبارة تشفير النسخة','Backup passphrase'))+
+    field('hzPhrase',tr('عبارة التشفير','Passphrase'))+
+    (pro()?field('hzRepeat',tr('تأكيد العبارة للرفع والمزامنة','Repeat for upload or sync')):'')+
+    (pro()?'<div class="panel"><b>'+tr('مزامنة الإنجاز','Completion sync')+'</b><p>'+tr('تُدمج أيام العادات الأساسية المحددة دون عدّادات أو يوميات. عند أول اتصال نحتفظ بالإنجاز عند الاختلاف. التحديث كل دقيقة أثناء الاستخدام حتى الخروج أو إغلاق الجلسة.','Only selected standard yes/no habits sync. Initial ties keep completions. Updates run every minute during this foreground session.')+'</p>'+
+      (syncing?btn('auth-stopSync',tr('إيقاف المزامنة','Stop syncing'),'full'):btn('auth-sync',tr('بدء المزامنة المشفّرة','Start encrypted sync'),'primary full'))+'</div>':'')+
+    btn('partner',tr('شريك الالتزام','Accountability partner'),'full')+
     btn('auth-pull',tr('معاينة النسخة السحابية','Preview cloud copy'),'full')+
-    (pro()?field('hzRepeat',tr('تأكيد العبارة للرفع','Repeat phrase for upload'))+btn('auth-push',tr('رفع نسخة مشفّرة','Upload encrypted copy'),'primary full'):btn('compare',tr('الرفع مع برو','Upload with Pro'),'full'))+
+    (pro()?btn('auth-push',tr('رفع نسخة مشفّرة','Upload encrypted copy'),'primary full'):btn('compare',tr('الرفع مع برو','Upload with Pro'),'full'))+
     btn('auth-delete',tr('حذف النسخة السحابية','Delete cloud copy'),'quiet full')+btn('auth-logout',tr('خروج من الجهاز','Sign out locally'),'full'))+
     '<div id="hzStatus" role="status"></div>'+btn('dismiss',tr('إغلاق','Close'),'full quiet');
   open(content,tr('أجهزتي','Devices')).id='hzVault';
@@ -197,10 +298,12 @@ async function send(action){
     input.email=val('hzEmail').trim();input.password=val('hzPassword');
     if(!input.email.includes('@')||input.password.length<8)return showToast(tr('أدخل بريدًا وكلمة مرور من 8 أحرف على الأقل.','Enter email and a password of 8+ characters.'));
   }
-  if(['push','pull'].includes(action)){
+  if(action==='sync'||['push','pull'].includes(action)){
     input.phrase=val('hzPhrase');
-    if(input.phrase.length<12||action==='push'&&input.phrase!==val('hzRepeat'))return showToast(tr('تحقق من طول العبارة وتطابقها.','Check passphrase length and confirmation.'));
+    if(input.phrase.length<12||['push','sync'].includes(action)&&input.phrase!==val('hzRepeat'))return showToast(tr('تحقق من طول العبارة وتطابقها.','Check passphrase length and confirmation.'));
   }
+  if(action==='sync')return syncNow(input.phrase);
+  if(action==='logout'||action==='stopSync')stopSync();
   if(['push','delete'].includes(action)){
     if(!await afaqConfirm(tr('تأكيد','Confirm'),action==='push'?tr('رفع بيانات هذا الجهاز واستبدال النسخة السابقة إن وجدت؟','Upload this device and replace the previous snapshot if present?'):tr('حذف النسخة السحابية نهائيًا؟','Permanently delete the cloud copy?'),tr('متابعة','Continue'),true))return;
     if(action==='push')input.backup=AFAQ_PRO.test.collectBackup();
@@ -211,7 +314,17 @@ async function send(action){
 }
 window.hzVaultResult=(status,data)=>{
   if(['ready','out','verify'].includes(status))signed=status==='ready';
+  if(['ready','out','verify'].includes(status))stopSync();
+  if(status==='synced')return applyProgress(data);
+  if(status==='stopped'){stopSync();if(sheet?.id==='hzVault'){close();vault();}return;}
+  if(status==='pair'){showPair(JSON.parse(data));return;}
+  if(status==='syncRace'){pendingDays=null;syncing=true;scheduleSync(3000);return;}
+  if(status==='busy'&&data==='sync'){pendingDays=null;scheduleSync(4000);return;}
+  if(status==='error'&&data==='sync'||status==='syncPhrase')stopSync();
+  if(data==='pair'&&['error','busy'].includes(status))return showToast(tr('تعذّر الاتصال. أعد المحاولة.','Could not connect. Retry.'));
   const msg={
+    busy:tr('يوجد طلب قيد التنفيذ. حاول مجددًا.','Request in progress. Try again.'),
+    syncPhrase:tr('تعذّر فتح التقدّم. تحقّق من عبارة المزامنة.','Check your sync passphrase.'),
     verify:tr('تحقّق من بريدك ثم سجّل الدخول.','Verify your email, then sign in.'),
     saved:tr('تم حفظ النسخة المشفّرة.','Encrypted snapshot saved.'),
     empty:tr('لا توجد نسخة بعد.','No snapshot yet.'),
@@ -228,7 +341,10 @@ window.hzVaultResult=(status,data)=>{
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-hz]'); if(!button)return;
   const a=button.dataset.hz,ids=E.selected(),val=id=>document.getElementById(id)?.value;
-  if(a==='steps'){native.readTodaySteps();return;}
+  if(a.startsWith('metric-')){native.healthMetric(a.slice(7));return;}
+  if(a.startsWith('pair-')){pairClick(a.slice(5));return;}
+  if(a==='partner'){close();partner();return;}
+  if(a==='invite'){if(pairCode)native?.shareText(pairCode);return;}
   if(a==='tap'){
     const id=button.closest('#hzHome').dataset.next;
     if(ids.includes(id)&&!E.doneOn(id,todayKey()))afaqP3Tap(id,button);
@@ -275,6 +391,7 @@ document.addEventListener('click',e=>{
   hub('course');
 });
 window.addEventListener('afaq:done',e=>{
+  scheduleSync(2200);
   preferred=read('links',{})[e.detail]||'';
   home();
   if(preferred&&document.getElementById('hzHome')?.dataset.next===preferred)showToast(tr('خطوتك التالية · ','Up next · ')+E.label(preferred));
@@ -284,10 +401,6 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();e.target.click();
   }
 });
-window.hzSteps=n=>{
-  const out=document.getElementById('hzSteps');
-  if(out)out.textContent=n===-2?tr('لم يُمنح الإذن','Permission declined'):n<0?tr('الخدمة غير متاحة','Service unavailable'):n+' '+tr('خطوة','steps');
-};
 window.addEventListener('afaq:subscription',()=>{if(pro()&&sheet?.id==='hzCompare')close();home();});
 function boot(){
   appearance();

@@ -57,3 +57,7 @@
 .hz progress::-webkit-progress-bar{background:#8b9f9829}
 .hz progress::-webkit-progress-value{background:linear-gradient(100deg,#339983,#b4a15b);border-radius:6px}
 @media(max-height:680px){#hzCompare .art{min-height:88px}#hzCompare .hz-close{top:30px}#hzCompare .hz p{font-size:.93em}}
+#hzPairBody .bed{padding:15px;line-height:1.8}
+#hzPairBody bdi{display:block;padding:12px;font:600 15px/1.5 monospace;direction:ltr;user-select:all;background:var(--bg);border-radius:14px}
+#hzStatus:not(:empty){padding:10px;background:var(--bg);color:var(--text-primary);border-radius:14px}
+.hz output{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}

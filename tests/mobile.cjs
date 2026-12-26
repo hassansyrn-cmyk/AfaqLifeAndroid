@@ -27,10 +27,36 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.evaluate(()=>getData('afaq3_hz_links',{}).water),'reading');
  await p.evaluate(()=>{setData(K.LANG,'en');setData(K.THEME,'dark');localStorage.removeItem('afaq3_hz_offer')});
  await p.reload();await p.waitForTimeout(1400);await shot('english');
- await p.addInitScript(()=>{window.AfaqAndroid={getProState:()=>JSON.stringify({active:true})};localStorage.removeItem('afaq3_hz_offer')});
+ await p.addInitScript(()=>{window.AfaqAndroid=window.AfaqAndroid||{getProState:()=>JSON.stringify({active:true})};localStorage.removeItem('afaq3_hz_offer')});
  await p.reload();await p.waitForTimeout(1450);
  assert.equal(await p.locator('#hzCompare').count(),0);
  assert.equal(await p.locator('[data-hz=compare]').count(),0);
+ await p.addInitScript(()=>{
+   const mock={getProState:()=>JSON.stringify({active:true}),supportsSteps:()=>true,vaultEnabled:()=>true,
+     healthMetric:key=>setTimeout(()=>hzMetric(key,key==='sleep'?367:4100),30),
+     vaultAction:(action,raw)=>{
+       const payload=JSON.parse(raw);
+       if(action==='login')setTimeout(()=>hzVaultResult('ready',''),40);
+       if(action==='sync')setTimeout(()=>hzVaultResult('synced',JSON.stringify({...payload.days,['reading:'+todayKey()]:true})),40);
+       if(action==='pair')setTimeout(()=>hzVaultResult('pair',JSON.stringify({state:'active',day:3,mine:2,other:3,cheers:1,checked:payload.op==='check'})),40);
+     }
+   };window.AfaqAndroid=mock;setDataForTest();
+   function setDataForTest(){localStorage.setItem('afaq3_lang','"ar"');}
+ });
+ await p.reload();await p.waitForTimeout(850);
+ await p.click('[data-hz=hub]');
+ await p.click('details:has(#metric-sleep) summary');
+ await p.click('[data-hz=metric-sleep]');
+ await p.waitForFunction(()=>document.getElementById('metric-sleep').textContent.includes('367'));
+ await p.click('[data-hz=vault]');await p.fill('#hzEmail','demo@example.invalid');await p.fill('#hzPassword','example-only');
+ await p.click('[data-hz=auth-login]');await p.waitForSelector('#hzPhrase');await p.waitForTimeout(500);
+ await p.fill('#hzPhrase','temporary-test-value');await p.fill('#hzRepeat','temporary-test-value');
+ await p.click('[data-hz=auth-sync]');
+ await p.waitForSelector('[data-hz=auth-stopSync]');
+ await p.waitForFunction(()=>AFAQ_P3.doneOn('reading',todayKey()));
+ await p.click('#hzVault.show [data-hz=partner]');
+ await p.click('[data-hz=pair-check]');await p.waitForSelector('[data-hz=pair-check]',{state:'detached'});
+ await shot('partner-simulated');
  assert.deepEqual(errors,[]);await p.close();
  }
  }finally{await b.close()}
