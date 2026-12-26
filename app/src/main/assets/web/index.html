@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>آفاق | تطوير الحياة</title>
 <script src="afaq-content.js"></script>
+<script src="afaq-tips.js"></script>
+<script src="afaq-books.js"></script>
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root{
@@ -750,7 +752,7 @@
     <div class="section-heading" data-i18n="daily_inspiration">الإلهام اليومي</div>
     <div class="tool-row" onclick="go('daily-tip')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-sparkle"></use></svg></div><div class="tool-text"><h4 data-i18n="tip_of_day">نصيحة اليوم</h4><span data-i18n="tip_of_day_sub">بطاقة نصيحة يومية ملهمة</span></div><div class="chev">‹</div></div>
     <div class="tool-row" onclick="go('affirmations')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-zap"></use></svg></div><div class="tool-text"><h4 data-i18n="daily_affirmations">التأكيدات اليومية</h4><span data-i18n="daily_affirmations_sub">عبارات إيجابية تعزز ثقتك</span></div><div class="chev">‹</div></div>
-    <div class="tool-row" onclick="go('challenge')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-dice"></use></svg></div><div class="tool-text"><h4 data-i18n="micro_challenge">تحدي صغير</h4><span data-i18n="micro_challenge_sub">خطوة بسيطة تقدر تسويها الآن</span></div><div class="chev">‹</div></div>
+    <div class="tool-row" onclick="go('challenge')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-dice"></use></svg></div><div class="tool-text"><h4 data-i18n="micro_challenge">تحدي صغير</h4><span data-i18n="micro_challenge_sub">خطوة بسيطة تستطيع القيام بها الآن</span></div><div class="chev">‹</div></div>
 
     <div class="section-heading" data-i18n="self_awareness">الوعي الذاتي</div>
     <div class="tool-row" onclick="go('mood')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-leaf"></use></svg></div><div class="tool-text"><h4 data-i18n="mood_indicator">مؤشر اليوم</h4><span data-i18n="mood_indicator_sub">كيف تشعر الآن؟</span></div><div class="chev">‹</div></div>
@@ -786,7 +788,7 @@
 
     <div class="section-heading" data-i18n="your_progress">تقدمك</div>
     <div class="tool-row" onclick="go('stats')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-trending"></use></svg></div><div class="tool-text"><h4 data-i18n="your_stats">إحصائياتك</h4><span data-i18n="your_stats_sub">نظرة شاملة على نشاطك</span></div><div class="chev">‹</div></div>
-    <div class="tool-row" onclick="go('achievements')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-medal"></use></svg></div><div class="tool-text"><h4 data-i18n="achievements">الإنجازات</h4><span data-i18n="achievements_sub">الشارات اللي حصّلتها</span></div><div class="chev">‹</div></div>
+    <div class="tool-row" onclick="go('achievements')"><div class="tool-icon"><svg class="icon" viewBox="0 0 24 24"><use href="#i-medal"></use></svg></div><div class="tool-text"><h4 data-i18n="achievements">الإنجازات</h4><span data-i18n="achievements_sub">الشارات التي حصلت عليها</span></div><div class="chev">‹</div></div>
   </div>
 
   <!-- ===== SETTINGS ===== -->
@@ -805,7 +807,7 @@
         <label class="switch"><input type="checkbox" id="reminderToggle" onchange="toggleReminder()"><span class="track"></span><span class="thumb"></span></label>
       </div>
       <input type="time" id="reminderTime" value="20:00" onchange="saveReminderTime()">
-      <p class="muted" style="margin-top:10px;" data-i18n="reminder_note">يصلك التذكير في وقته حتى لو التطبيق مغلق.</p>
+      <p class="muted" style="margin-top:10px;" data-i18n="reminder_note">يصلك التذكير في وقته حتى لو كان التطبيق مغلقًا.</p>
     </div>
     
     <div class="card smart-notify-card">
@@ -830,7 +832,7 @@
         <div class="notify-chip active" id="chip-habits-not" onclick="afaqToggleNotifyChip('habits')"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-check-circle"></use></svg> <span data-i18n="habits">العادات</span></div>
         <div class="notify-chip active" id="chip-library-not" onclick="afaqToggleNotifyChip('library')"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book-open"></use></svg> <span data-i18n="afaq_library">مكتبة آفاق</span></div>
       </div>
-      <p class="notify-note" id="smartNotifyNote" data-i18n="smart_notify_note">تصلك التذكيرات حتى لو التطبيق مغلق، وما بتزعجك بالليل (من 9 الصبح لـ 10 المسا).</p>
+      <p class="notify-note" id="smartNotifyNote" data-i18n="smart_notify_note">تصلك التذكيرات حتى لو كان التطبيق مغلقًا، ولا تزعجك ليلًا (من 9 صباحًا إلى 10 مساءً).</p>
     </div>
 
     <div class="card">
@@ -1143,7 +1145,7 @@
   <!-- ===== READING TRACKER ===== -->
   <div class="screen" id="screen-reading">
     <h1 class="hero-title" data-i18n="reading_list">قائمة القراءة</h1>
-    <p class="hero-sub" data-i18n="reading_sub">تابع كتب تطوير الذات اللي تقرأها</p>
+    <p class="hero-sub" data-i18n="reading_sub">تابع كتب تطوير الذات التي تقرؤها</p>
     <div class="card">
       <input type="text" id="bookTitleInput" placeholder="اسم الكتاب...">
       <input type="text" id="bookAuthorInput" placeholder="الكاتب (اختياري)..." style="margin-top:8px; margin-bottom:10px;">
@@ -1169,7 +1171,7 @@
   <!-- ===== FLEXIBLE WEEK ===== -->
   <div class="screen" id="screen-flex-week">
     <h1 class="hero-title" data-i18n="flex_week">أسبوعك بطريقتك</h1>
-    <p class="hero-sub" data-i18n="flex_week_hero">علّم أيام دوامك وإجازتك، وحط لكل عادة عدد مرات بالأسبوع. يوم الراحة ما بيكسر تقدمك.</p>
+    <p class="hero-sub" data-i18n="flex_week_hero">حدّد أيام دوامك وإجازتك، وضع لكل عادة عدد مرات في الأسبوع. يوم الراحة لا يقطع تقدمك.</p>
     <div id="flexWeekWrap"></div>
   </div>
 
@@ -1291,7 +1293,7 @@ const K = {
 // قواميس الترجمة الشاملة لجميع عناصر واجهة المستخدم
 const I18N_DICT = {
   ar: {
-    flex_week: 'أسبوعك بطريقتك', flex_week_sub: 'أيام دوام وإجازة، وهدف أسبوعي لكل عادة', flex_week_hero: 'علّم أيام دوامك وإجازتك، وحط لكل عادة عدد مرات بالأسبوع. يوم الراحة ما بيكسر تقدمك.', flex_week_open: 'دوامك متغيّر؟ جرّب «أسبوعك بطريقتك»',
+    flex_week: 'أسبوعك بطريقتك', flex_week_sub: 'أيام دوام وإجازة، وهدف أسبوعي لكل عادة', flex_week_hero: 'حدّد أيام دوامك وإجازتك، وضع لكل عادة عدد مرات في الأسبوع. يوم الراحة لا يقطع تقدمك.', flex_week_open: 'دوامك متغيّر؟ جرّب «أسبوعك بطريقتك»',
     app_title: 'آفاق', welcome_title: 'أهلًا بك في آفاق', welcome_sub: 'خطوة صغيرة اليوم تصنع فرقًا مع الوقت',
     level: 'المستوى', streak_days: 'أيام متتالية', checkin_btn: 'تسجيل حضور اليوم', tip_of_day: 'نصيحة اليوم',
     read_more: 'اقرأ المزيد', mood_indicator: 'مؤشر اليوم', breathing_exercise: 'تمرين تنفس', water_tracking: 'شرب الماء',
@@ -1299,7 +1301,7 @@ const I18N_DICT = {
     stats_badges_one_place: 'إحصائياتك وشاراتك بمكان واحد', tools: 'الأدوات',
     tools_sub: 'مجموعة أدوات لمساعدتك يومًا بعد يوم', daily_inspiration: 'الإلهام اليومي', tip_of_day_sub: 'بطاقة نصيحة يومية ملهمة',
     daily_affirmations: 'التأكيدات اليومية', daily_affirmations_sub: 'عبارات إيجابية تعزز ثقتك', micro_challenge: 'تحدي صغير',
-    micro_challenge_sub: 'خطوة بسيطة تقدر تسويها الآن', self_awareness: 'الوعي الذاتي', mood_indicator_sub: 'كيف تشعر الآن؟',
+    micro_challenge_sub: 'خطوة بسيطة تستطيع القيام بها الآن', self_awareness: 'الوعي الذاتي', mood_indicator_sub: 'كيف تشعر الآن؟',
     wheel_of_life: 'عجلة الحياة', wheel_of_life_sub: 'قيّم مجالات حياتك المختلفة', reflection_question: 'سؤال للتأمل',
     reflection_question_sub: 'خذ لحظة واكتب ما يخطر ببالك', gratitude_journal: 'دفتر الامتنان', gratitude_journal_sub: '3 أشياء تشكر عليها اليوم',
     energy_focus: 'الطاقة والتركيز', breathing_exercise_sub: 'دقائق من الهدوء', focus_timer: 'مؤقت التركيز',
@@ -1315,10 +1317,10 @@ const I18N_DICT = {
     life_areas_sub: 'تقييم شامل للمجالات الأساسية', tips_library: 'مكتبة النصائح', tips_library_sub: '30+ نصيحة عملية حسب التصنيف',
     fourteen_day_programs: 'برامج 14 يوم', fourteen_day_programs_sub: 'مسارات مصغرة للعادات والتركيز', your_progress: 'تقدمك',
     your_stats: 'إحصائياتك', your_stats_sub: 'نظرة شاملة على نشاطك', achievements: 'الإنجازات',
-    achievements_sub: 'الشارات اللي حصّلتها', settings: 'الإعدادات', dark_mode: 'الوضع الداكن',
-    daily_reminder: 'تذكير يومي', enable_reminder: 'تفعيل التذكير', reminder_note: 'يصلك التذكير في وقته حتى لو التطبيق مغلق.',
+    achievements_sub: 'الشارات التي حصلت عليها', settings: 'الإعدادات', dark_mode: 'الوضع الداكن',
+    daily_reminder: 'تذكير يومي', enable_reminder: 'تفعيل التذكير', reminder_note: 'يصلك التذكير في وقته حتى لو كان التطبيق مغلقًا.',
     smart_notifications_title: 'إشعارات ذكية خلال اليوم', smart_notifications: 'تفعيل تذكيرات آفاق', notify_every: 'كل كم دقيقة؟',
-    random_tips: 'نصائح عشوائية', habits: 'العادات', smart_notify_note: 'تصلك التذكيرات حتى لو التطبيق مغلق، وما بتزعجك بالليل (من 9 الصبح لـ 10 المسا).',
+    random_tips: 'نصائح عشوائية', habits: 'العادات', smart_notify_note: 'تصلك التذكيرات حتى لو كان التطبيق مغلقًا، ولا تزعجك ليلًا (من 9 صباحًا إلى 10 مساءً).',
     legal_disclaimer: 'التنويه القانوني', legal_text: 'تطبيق آفاق مخصص لتطوير نمط الحياة، ولا يقدم تشخيصًا طبيًا أو علاجًا نفسيًا.',
     show_disclaimer: 'عرض التنويه', privacy_policy: 'سياسة الخصوصية', privacy_note: 'بياناتك تُحفظ محليًا على جهازك فقط، ويمكنك قراءة سياسة الخصوصية الكاملة من الزر أدناه.',
     open_privacy_policy: 'عرض سياسة الخصوصية الكاملة',
@@ -1342,7 +1344,7 @@ const I18N_DICT = {
     custom_time: 'مخصص', custom_time_title: 'وقت مخصص', custom_time_sub: 'اختر المدة التي تناسبك (1-180 دقيقة)', cancel: 'إلغاء',
     morning: 'صباحي', evening: 'مسائي', add: 'إضافة', journal_prompt: 'كيف كان يومك؟ ما الذي تريد تدوينه؟',
     goals_sub: 'هدف كبير يتحقق بخطوات صغيرة', add_new_goal: 'إضافة هدف جديد', weekly_review_sub: 'خذ 5 دقائق كل أسبوع لتقييم مسارك',
-    save_review: 'حفظ المراجعة', reading_sub: 'تابع كتب تطوير الذات اللي تقرأها', add_book: 'إضافة كتاب',
+    save_review: 'حفظ المراجعة', reading_sub: 'تابع كتب تطوير الذات التي تقرؤها', add_book: 'إضافة كتاب',
     quick_suggestions: 'اقتراحات سريعة', onboarding_sub: 'اختر المجالات التي تريد تطويرها أولًا، وسنحوّلها إلى خطوات يومية.',
     your_first_goal: 'هدفك الأول', save_start: 'حفظ البداية', custom_habit_sub: 'صمّم عادتك وفق حلقة العادة: محفز ← فعل ← مكافأة.',
     add_habit_btn: 'إضافة العادة', cue: 'المحفز', cue_sub: 'متى تبدأ؟', routine_act: 'الفعل', routine_act_sub: 'ما الخطوة؟',
@@ -2467,7 +2469,7 @@ function renderHome(){
   updateHeroStats();
   
   const tipsPool = lang === 'ar' ? AR_DAILY_TIPS : EN_DAILY_TIPS;
-  document.getElementById('home-tip-text').textContent = tipsPool[new Date().getDate() % tipsPool.length];
+  document.getElementById('home-tip-text').textContent = window.afaqTipOfDay ? window.afaqTipOfDay(tipsPool) : tipsPool[new Date().getDate() % tipsPool.length];
   
   const habits = getData(K.HABITS_SEL, ['water', 'reading']);
   const prog = getData(K.HABIT_PROG, {});
@@ -3254,18 +3256,18 @@ function renderFlexWeek(){
   const tKey = todayKey();
   const start = getData(K.FLEX_WEEKSTART, 6);
 
-  let html = `<div class="card"><h3>${fwT('أيام هالأسبوع','This week')}</h3><p class="muted" style="font-size:12.5px;margin:0 0 10px;">${fwT('اضغط على اليوم: دوام، إجازة، أو بدون تحديد.','Tap a day: work, day off, or unset.')}</p><div class="fw-week">`;
+  let html = `<div class="card"><h3>${fwT('أيام هذا الأسبوع','This week')}</h3><p class="muted" style="font-size:12.5px;margin:0 0 10px;">${fwT('اضغط على اليوم: دوام، إجازة، أو بدون تحديد.','Tap a day: work, day off, or unset.')}</p><div class="fw-week">`;
   week.forEach(d => {
     const k = fwKey(d), t = days[k] || '';
     const lbl = t==='work' ? fwT('دوام','Work') : t==='off' ? fwT('إجازة','Off') : '—';
     html += `<div class="fw-day ${t} ${k===tKey?'today':''}" onclick="fwCycleDay('${k}')"><b>${fwDayName(d)}</b><span>${d.getDate()}</span><span>${lbl}</span></div>`;
   });
   html += `</div><div class="fw-legend"><span><i class="fw-dot" style="background:var(--primary)"></i>${fwT('دوام','Work')}</span><span><i class="fw-dot" style="background:#D4A373"></i>${fwT('إجازة','Day off')}</span></div>`;
-  html += `<div class="fw-row" style="margin-top:10px;"><span class="muted" style="font-size:12px;">${fwT('الأسبوع بيبلّش:','Week starts:')}</span>`;
+  html += `<div class="fw-row" style="margin-top:10px;"><span class="muted" style="font-size:12px;">${fwT('يبدأ الأسبوع يوم:','Week starts:')}</span>`;
   [[6,fwT('السبت','Sat')],[0,fwT('الأحد','Sun')],[1,fwT('الاثنين','Mon')]].forEach(o => {
     html += `<button class="btn-chip ${start===o[0]?'active':''}" onclick="fwSetWeekStart(${o[0]})">${o[1]}</button>`;
   });
-  html += `<button class="btn-chip" onclick="fwCopyLastWeek()">${fwT('نفس الأسبوع الماضي','Same as last week')}</button></div></div>`;
+  html += `<button class="btn-chip" onclick="fwCopyLastWeek()">${fwT('مثل الأسبوع الماضي','Same as last week')}</button></div></div>`;
 
   let met = 0;
   selected.forEach(hId => {
@@ -3287,24 +3289,24 @@ function renderFlexWeek(){
     if(left===0) met++;
     let status;
     if(left===0) status = `<span class="fw-met">${fwT('هدف الأسبوع تحقق','Weekly goal reached')} ✓</span>`;
-    else if(slotsLeft >= left) status = fwT(`باقيلك ${left} من ${g.target}، وعندك ${slotsLeft} يوم مناسب هالأسبوع.`, `${left} of ${g.target} left, with ${slotsLeft} matching days to go.`);
-    else status = fwT(`باقيلك ${left}، والأيام المناسبة قليلة. فيك تخفّف الهدف لهالأسبوع بدون ما تخسر شي.`, `${left} left and few matching days. You can lower this week's goal, no penalty.`);
+    else if(slotsLeft >= left) status = fwT(`بقي لك ${left} من ${g.target}، ولديك ${slotsLeft} يوم مناسب هذا الأسبوع.`, `${left} of ${g.target} left, with ${slotsLeft} matching days to go.`);
+    else status = fwT(`بقي لك ${left}، والأيام المناسبة قليلة. يمكنك تخفيف الهدف لهذا الأسبوع دون أن تخسر شيئًا.`, `${left} left and few matching days. You can lower this week's goal, no penalty.`);
     html += `<div class="card fw-habit"><h4>${ic(meta.icon,'icon-sm')} ${meta.label}</h4>
       <div class="progress-track" style="height:8px;border-radius:6px;background:var(--border);overflow:hidden;"><div class="progress-fill" style="width:${Math.min(100,Math.round(done/g.target*100))}%"></div></div>
       <div class="fw-status">${done}/${g.target} · ${status}</div>
-      <div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('كم مرة بالأسبوع:','Times per week:')}</span>`;
+      <div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('كم مرة في الأسبوع:','Times per week:')}</span>`;
     for(let n=1;n<=7;n++) html += `<button class="btn-chip ${g.target===n?'active':''}" onclick="fwSetGoal('${hId}','target',${n})">${n}</button>`;
-    html += `</div><div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('بأي أيام:','On:')}</span>`;
+    html += `</div><div class="fw-row"><span class="muted" style="font-size:12px;">${fwT('في أي أيام:','On:')}</span>`;
     [['any',fwT('أي يوم','Any day')],['work',fwT('أيام الدوام','Work days')],['off',fwT('أيام الإجازة','Days off')]].forEach(o => {
       html += `<button class="btn-chip ${g.when===o[0]?'active':''}" onclick="fwSetGoal('${hId}','when','${o[0]}')">${o[1]}</button>`;
     });
     html += `</div><div class="fw-ticks">${ticks}</div></div>`;
   });
   if(selected.length){
-    html += `<div class="card"><h3>${fwT('ملخص الأسبوع','Week summary')}</h3><p class="lead">${fwT(`حققت هدف ${met} من ${selected.length} عادات.`,`Goal reached for ${met} of ${selected.length} habits.`)}</p><button class="btn btn-outline btn-block" onclick="go('habit')">${fwT('اختار عاداتك من لوحة العادات','Pick your habits on the Habit Board')}</button></div>`;
+    html += `<div class="card"><h3>${fwT('ملخص الأسبوع','Week summary')}</h3><p class="lead">${fwT(`حققت هدف ${met} من ${selected.length} عادات.`,`Goal reached for ${met} of ${selected.length} habits.`)}</p><button class="btn btn-outline btn-block" onclick="go('habit')">${fwT('اختر عاداتك من لوحة العادات','Pick your habits on the Habit Board')}</button></div>`;
   }
   const useDays = Object.keys(getData(K.FLEX_USE, {})).length;
-  html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px;">${fwT(`فتحت هالشاشة ${useDays} يوم. محفوظ على جهازك بس.`,`Opened on ${useDays} days. Stored on this device only.`)}</p>`;
+  html += `<p class="muted" style="font-size:11.5px;text-align:center;margin-top:8px;">${fwT(`فتحت هذه الشاشة في ${useDays} يوم. البيانات محفوظة على جهازك فقط.`,`Opened on ${useDays} days. Stored on this device only.`)}</p>`;
   document.getElementById('flexWeekWrap').innerHTML = html;
 }
 function fwCycleDay(k){
@@ -3324,7 +3326,7 @@ function fwCopyLastWeek(){
     if(days[pk]){ days[k] = days[pk]; copied++; }
   });
   setData(K.FLEX_DAYS, days);
-  showToast(copied ? fwT('نسخت جدول الأسبوع الماضي','Copied last week') : fwT('ما في جدول للأسبوع الماضي','Nothing set last week'));
+  showToast(copied ? fwT('نُسخ جدول الأسبوع الماضي','Copied last week') : fwT('لا يوجد جدول للأسبوع الماضي','Nothing set last week'));
   renderFlexWeek();
 }
 function fwSetGoal(hId, field, val){
@@ -4400,7 +4402,7 @@ function afaqShareProgress(){
     ? `🌿 إنجازي في تطبيق آفاق:\n🔥 ${snap.streak} يوم متتالي\n🏅 ${unlocked}/${badgeList.length} شارة مفتوحة\n⭐ ${getData(K.XP,0)} نقطة\n\nحمّل آفاق وابدأ رحلتك في تطوير الحياة!`
     : `🌿 My Afaq progress:\n🔥 ${snap.streak}-day streak\n🏅 ${unlocked}/${badgeList.length} badges unlocked\n⭐ ${getData(K.XP,0)} XP\n\nDownload Afaq and start your growth journey!`;
   if(navigator.share){ navigator.share({text}).catch(()=>{}); }
-  else { navigator.clipboard?.writeText(text); showToast(lang==='ar'?'تم نسخ إنجازك، شاركه بالمكان اللي تحب':'Progress copied — share it anywhere!'); }
+  else { navigator.clipboard?.writeText(text); showToast(lang==='ar'?'نُسخ إنجازك، شاركه حيث تحب':'Progress copied — share it anywhere!'); }
 }
 const afaqRenderStatsOriginal = renderStats;
 renderStats = function(){
@@ -4425,8 +4427,8 @@ function afaqApplyNotifyChipsUI(){
 function afaqSmartNotifyMessage(lang){
   const chips = afaqGetNotifyChips();
   const pool = [];
-  if(chips.water) pool.push(lang==='ar' ? {t:'وقت شرب الماء 💧', b:'خذ رشفة ماء الحين، جسمك يستاهل.'} : {t:'Water Break 💧', b:'Take a sip of water right now.'});
-  if(chips.breathe) pool.push(lang==='ar' ? {t:'نفس عميق 🌿', b:'وقف شغلك دقيقة وخذ 3 أنفاس عميقة.'} : {t:'Deep Breath 🌿', b:'Pause and take 3 deep breaths.'});
+  if(chips.water) pool.push(lang==='ar' ? {t:'وقت شرب الماء 💧', b:'خذ رشفة ماء الآن، فجسمك يستحق.'} : {t:'Water Break 💧', b:'Take a sip of water right now.'});
+  if(chips.breathe) pool.push(lang==='ar' ? {t:'نفس عميق 🌿', b:'توقف عن عملك دقيقة وخذ 3 أنفاس عميقة.'} : {t:'Deep Breath 🌿', b:'Pause and take 3 deep breaths.'});
   if(chips.tips) pool.push({t: lang==='ar'?'نصيحة آفاق ✨':'Afaq Tip ✨', b: pickRandom(lang==='ar'?AR_DAILY_TIPS:EN_DAILY_TIPS)});
   if(chips.habits) pool.push(lang==='ar' ? {t:'تذكير عادة ✅', b:'راجع لوحة عاداتك وسجل تقدمك اليوم.'} : {t:'Habit Check ✅', b:'Check your habit board and log today.'});
   if(chips.library){ const book=afaqDailyBookPick(); if(book) pool.push({t: lang==='ar'?'كتاب اليوم 📖':'Book of the Day 📖', b: `${book.title} — ${book.author}`}); }

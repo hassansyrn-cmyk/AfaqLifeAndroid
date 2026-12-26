@@ -80,9 +80,9 @@ function greeting(){
 }
 function planHeadline(p){
   if(p.pct >= 100) return [L('يومك مكتمل! 🎉', 'Day complete! 🎉'), L('أنجزت كل خطواتك اليوم. استمتع بباقي يومك.', 'You did every step today. Enjoy the rest of your day.')];
-  if(p.pct >= 60) return [L('قربت توصل', 'Almost there'), L('باقي ' + (5 - p.done) + ' خطوات صغيرة ويكتمل يومك.', (5 - p.done) + ' small steps left to complete your day.')];
-  if(p.done > 0) return [L('بداية حلوة', 'Nice start'), L('كل خطوة صغيرة بتقرّبك من نسختك الأفضل.', 'Every small step brings you closer.')];
-  return [L('خطة اليوم', "Today's plan"), L('خمس خطوات صغيرة تبني يوم متوازن. ابدأ بأسهلها.', 'Five small steps for a balanced day. Start with the easiest.')];
+  if(p.pct >= 60) return [L('اقتربت من الهدف', 'Almost there'), L('بقي ' + (5 - p.done) + ' خطوات صغيرة ويكتمل يومك.', (5 - p.done) + ' small steps left to complete your day.')];
+  if(p.done > 0) return [L('بداية جميلة', 'Nice start'), L('كل خطوة صغيرة تقرّبك من نسختك الأفضل.', 'Every small step brings you closer.')];
+  return [L('خطة اليوم', "Today's plan"), L('خمس خطوات صغيرة تبني يومًا متوازنًا. ابدأ بأسهلها.', 'Five small steps for a balanced day. Start with the easiest.')];
 }
 
 const MOOD_EMOJI = { happy: '😊', calm: '😌', excited: '🤩', grateful: '🙏', busy: '😤', unsure: '🤔', tired: '😴', anxious: '😟', sad: '😢', angry: '😠' };
@@ -99,7 +99,7 @@ function renderHomeV2(){
   const checked = getData(K.CHECKIN, null) === todayKey();
   const p = todayPlan(); const [hTitle, hSub] = planHeadline(p);
   const pool = afaqHabitPool(lang);
-  const tips = lang === 'ar' ? AR_DAILY_TIPS : EN_DAILY_TIPS; const tip = tips[new Date().getDate() % tips.length];
+  const tips = lang === 'ar' ? AR_DAILY_TIPS : EN_DAILY_TIPS; const tip = window.afaqTipOfDay ? window.afaqTipOfDay(tips) : tips[new Date().getDate() % tips.length];
   const intent = getData(V2.INTENT, {}); const myIntent = intent.date === todayKey() ? intent.text : '';
   const moodToday = getData(K.MOOD_HISTORY, {})[todayKey()];
   const flex = getData(P + 'flex_days', {});
@@ -156,7 +156,7 @@ function renderHomeV2(){
       <div class="ii">${ic('target')}</div>
       <div class="it" id="v2IntentBox">${myIntent
         ? `<small>${L('نيّتي اليوم', "Today's intention")}</small><p>${esc(myIntent)}</p>`
-        : `<small>${L('نيّتي اليوم', "Today's intention")}</small><input id="v2IntentInput" maxlength="90" placeholder="${L('شو أهم شي بدك تحققه اليوم؟', 'What matters most today?')}" onkeydown="if(event.key==='Enter')afaqV2SaveIntent()">`}</div>
+        : `<small>${L('نيّتي اليوم', "Today's intention")}</small><input id="v2IntentInput" maxlength="90" placeholder="${L('ما أهم شيء تريد تحقيقه اليوم؟', 'What matters most today?')}" onkeydown="if(event.key==='Enter')afaqV2SaveIntent()">`}</div>
       <button class="ib" onclick="${myIntent ? 'afaqV2EditIntent()' : 'afaqV2SaveIntent()'}">${myIntent ? L('تعديل', 'Edit') : L('حفظ', 'Save')}</button>
     </div>
 
@@ -164,7 +164,7 @@ function renderHomeV2(){
     <div class="v2-habits">${habits}</div>
 
     <div class="card" style="padding:16px 14px; margin:0;">
-      <div class="v2-section-title" style="margin:0 4px 10px;"><h3>${L('كيف حاسس هلأ؟', 'How do you feel?')}</h3><a onclick="go('mood')">${L('كل المشاعر ›', 'All moods ›')}</a></div>
+      <div class="v2-section-title" style="margin:0 4px 10px;"><h3>${L('بماذا تشعر الآن؟', 'How do you feel?')}</h3><a onclick="go('mood')">${L('كل المشاعر ›', 'All moods ›')}</a></div>
       <div class="v2-moods">${moods}</div>
     </div>
 
@@ -175,7 +175,7 @@ function renderHomeV2(){
         <button class="v2-plus" onclick="afaqV2AddWater()">+1 ${L('كوب', 'cup')}</button></div>
       <div class="card v2-mini"><div class="mt"><span>🎯 ${L('التركيز', 'Focus')}</span><span class="muted" onclick="go('pomodoro')" style="cursor:pointer">›</span></div>
         <div class="mv">${focusMinToday}<small> ${L('دقيقة', 'min')}</small></div>
-        <div class="muted" style="font-size:11.5px; line-height:1.5;">${focusMinToday ? L('ممتاز، كمّل على نفس الريتم.', 'Great, keep the rhythm.') : L('جلسة 25 دقيقة تفرق كتير.', 'One 25-min session goes far.')}</div>
+        <div class="muted" style="font-size:11.5px; line-height:1.5;">${focusMinToday ? L('ممتاز، واصل على الإيقاع نفسه.', 'Great, keep the rhythm.') : L('جلسة من 25 دقيقة تُحدث فرقًا كبيرًا.', 'One 25-min session goes far.')}</div>
         <button class="v2-plus v2-focusbtn" onclick="go('pomodoro')">▶ ${L('ابدأ', 'Start')}</button></div>
     </div>
 
@@ -242,7 +242,7 @@ window.afaqV2SetEnergy = function(n, btn){
 };
 window.afaqV2AddWater = function(){
   const w = getData(K.WATER, { date: todayKey(), cups: 0 }); if(w.date !== todayKey()){ w.date = todayKey(); w.cups = 0; }
-  if(w.cups >= 8){ showToast(L('وصلت لهدفك اليوم 💧', 'Daily goal reached 💧')); return; }
+  if(w.cups >= 8){ showToast(L('وصلت إلى هدفك اليوم 💧', 'Daily goal reached 💧')); return; }
   triggerWaterCup((w.cups || 0) + 1); haptic('tap');
   if(navStack[navStack.length - 1] === 'home') renderHomeV2();
   if((w.cups || 0) + 1 === 8){ confetti(); haptic('success'); }
@@ -303,7 +303,7 @@ window.afaqV2QuickAdd = function(){
   haptic('tap');
   const fab = document.getElementById('v2Fab'); if(fab) fab.classList.add('open');
   const item = (fn, icon, ar, en, i) => `<button style="animation-delay:${i * 40}ms" onclick="afaqCloseTopSheet(); ${fn}"><div class="qi">${ic(icon)}</div>${L(ar, en)}</button>`;
-  openSheet(`<h3>${L('شو بدك تسجّل؟', 'What would you like to log?')}</h3><p class="sub">${L('خطوة وحدة صغيرة تكفي', 'One small step is enough')}</p>
+  openSheet(`<h3>${L('ماذا تريد أن تسجّل؟', 'What would you like to log?')}</h3><p class="sub">${L('تكفي خطوة واحدة صغيرة', 'One small step is enough')}</p>
     <div class="v2-qa">
       ${item("go('mood')", 'leaf', 'مزاجي', 'Mood', 0)}${item('afaqV2AddWater()', 'droplet', 'كوب ماء', 'Water', 1)}${item("go('habit')", 'check-circle', 'عادة', 'Habit', 2)}
       ${item("go('pomodoro')", 'stopwatch', 'تركيز', 'Focus', 3)}${item("go('breathing')", 'bubbles', 'تنفّس', 'Breathe', 4)}${item("go('gratitude')", 'flower', 'امتنان', 'Gratitude', 5)}
@@ -381,7 +381,7 @@ function confirmSheet(title, body, okLabel, danger){
 }
 window.afaqConfirm = confirmSheet;
 window.clearAllData = async function(){
-  const ok = await confirmSheet(L('مسح كل البيانات؟', 'Erase all data?'), L('رح تنمسح عاداتك ومذكراتك ونقاطك من هالجهاز. ننصحك تاخد نسخة احتياطية أول.', 'Your habits, notes and points will be erased from this device. Consider making a backup first.'), L('امسح', 'Erase'), true);
+  const ok = await confirmSheet(L('مسح كل البيانات؟', 'Erase all data?'), L('ستُمسح عاداتك ومذكراتك ونقاطك من هذا الجهاز. ننصحك بأخذ نسخة احتياطية أولًا.', 'Your habits, notes and points will be erased from this device. Consider making a backup first.'), L('امسح', 'Erase'), true);
   if(!ok) return;
   Object.keys(localStorage).filter(k => k.startsWith(P)).forEach(k => localStorage.removeItem(k));
   if(has('cancelAllReminders')) bridge().cancelAllReminders();
@@ -419,8 +419,8 @@ window.addXP = addXP = function(amount){
   if(after > before && after > getData(V2.LAST_LEVEL, 1)){
     setData(V2.LAST_LEVEL, after);
     setTimeout(() => { confetti(); haptic('success');
-      openSheet(`<div class="v2-big-emoji">🏆</div><h3>${L('مستوى جديد!', 'Level up!')}</h3><p class="sub">${L('وصلت للمستوى ' + after + '. استمرارك عم يصنع الفرق.', 'You reached level ' + after + '. Your consistency is paying off.')}</p>
-        <div class="btn-row"><button class="btn btn-outline" onclick="afaqCloseTopSheet(); afaqShareProgress()">${L('شارك', 'Share')}</button><button class="btn btn-primary" onclick="afaqCloseTopSheet()">${L('يلّا نكمل', "Let's go")}</button></div>`); }, 350);
+      openSheet(`<div class="v2-big-emoji">🏆</div><h3>${L('مستوى جديد!', 'Level up!')}</h3><p class="sub">${L('وصلت إلى المستوى ' + after + '. استمرارك يصنع الفرق.', 'You reached level ' + after + '. Your consistency is paying off.')}</p>
+        <div class="btn-row"><button class="btn btn-outline" onclick="afaqCloseTopSheet(); afaqShareProgress()">${L('شارك', 'Share')}</button><button class="btn btn-primary" onclick="afaqCloseTopSheet()">${L('لنكمل', "Let's go")}</button></div>`); }, 350);
   }
 };
 
@@ -457,7 +457,7 @@ function renderInsights(){
   const moodAvg = (a, b) => { let s = 0, n = 0; for(let i = a; i < b; i++){ const v = moodScore(dateKeyOffset(i)); if(v){ s += v; n++; } } return n ? s / n : null; };
   const f7 = sumRange(focus, 0, 7), f7p = sumRange(focus, 7, 14); const hr = habitRate(0, 7), hrp = habitRate(7, 14);
   const ad = activeDays(0, 30); const m7 = moodAvg(0, 7), m7p = moodAvg(7, 14);
-  const delta = (a, b, unit) => { if(b === null || a === null || b === 0 && a === 0) return ''; const d = Math.round(a - b); if(!d) return `<div class="d">${L('نفس الأسبوع الماضي', 'same as last week')}</div>`; return `<div class="d ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit || ''} ${L('عن الأسبوع الماضي', 'vs last week')}</div>`; };
+  const delta = (a, b, unit) => { if(b === null || a === null || b === 0 && a === 0) return ''; const d = Math.round(a - b); if(!d) return `<div class="d">${L('مثل الأسبوع الماضي', 'same as last week')}</div>`; return `<div class="d ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit || ''} ${L('عن الأسبوع الماضي', 'vs last week')}</div>`; };
   const moodEmoji = v => v === null ? '—' : v >= 4.5 ? '😊' : v >= 3.5 ? '😌' : v >= 2.5 ? '😐' : v >= 1.5 ? '😟' : '😢';
 
   // heatmap 15 weeks
@@ -466,7 +466,7 @@ function renderInsights(){
 
   // mood line 30 days
   const pts = []; for(let i = 29; i >= 0; i--){ const v = moodScore(dateKeyOffset(i)); if(v) pts.push({ x: 29 - i, v }); }
-  let moodSvg = `<div class="v2-empty">${L('سجّل مزاجك كم يوم وبتشوف هون كيف بيتغيّر 🌱', 'Log your mood for a few days to see your trend here 🌱')}</div>`;
+  let moodSvg = `<div class="v2-empty">${L('سجّل مزاجك بضعة أيام، وسترى هنا كيف يتغيّر 🌱', 'Log your mood for a few days to see your trend here 🌱')}</div>`;
   if(pts.length >= 2){
     const W = 320, H = 120, X = x => 10 + x / 29 * (W - 20), Y = v => H - 12 - (v - 1) / 4 * (H - 30);
     const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
@@ -474,7 +474,7 @@ function renderInsights(){
     moodSvg = `<div class="v2-chart"><svg viewBox="0 0 ${W} ${H}" style="direction:ltr"><defs><linearGradient id="v2AreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".28"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>
       ${[1, 3, 5].map(v => `<line class="grid" x1="10" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke-dasharray="3 4"/><text x="${W - 4}" y="${Y(v) + 3}" text-anchor="end">${v === 5 ? '😊' : v === 3 ? '😐' : '😢'}</text>`).join('')}
       <path class="area" d="${area}"/><path class="line" d="${d}"/>${pts.map(p => `<circle class="pt" cx="${X(p.x)}" cy="${Y(p.v)}" r="3.2"/>`).join('')}
-      <text x="10" y="${H}">${L('قبل 30 يوم', '30 days ago')}</text><text x="${W - 10}" y="${H}" text-anchor="end">${L('اليوم', 'Today')}</text></svg></div>`;
+      <text x="10" y="${H}">${L('قبل 30 يومًا', '30 days ago')}</text><text x="${W - 10}" y="${H}" text-anchor="end">${L('اليوم', 'Today')}</text></svg></div>`;
   }
 
   // focus bars by weekday this week
@@ -490,32 +490,32 @@ function renderInsights(){
   const ins = [];
   const dowCount = [0, 0, 0, 0, 0, 0, 0]; for(let i = 0; i < 56; i++){ const k = dateKeyOffset(i); dowCount[keyToDate(k).getDay()] += (log[k] || 0); }
   const best = dowCount.indexOf(Math.max(...dowCount));
-  if(Math.max(...dowCount) > 3){ const nm = new Date(2024, 0, 7 + best).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long' }); ins.push(['📅', L(`أكثر يوم بتكون فيه نشيط هو ${nm}. خطّط لأصعب مهامك فيه.`, `Your most active day is ${nm}. Plan your hardest tasks for it.`)]); }
+  if(Math.max(...dowCount) > 3){ const nm = new Date(2024, 0, 7 + best).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long' }); ins.push(['📅', L(`أكثر يوم تكون فيه نشيطًا هو ${nm}. خطّط لأصعب مهامك فيه.`, `Your most active day is ${nm}. Plan your hardest tasks for it.`)]); }
   // habit vs mood
   let withH = [], withoutH = []; for(let i = 0; i < 30; i++){ const k = dateKeyOffset(i), v = moodScore(k); if(!v) continue; (sel.some(h => habitDone(h, k)) ? withH : withoutH).push(v); }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  if(withH.length >= 3 && withoutH.length >= 2 && avg(withH) - avg(withoutH) >= .4) ins.push(['🌿', L('بالأيام اللي بتنجز فيها عادة، مزاجك بيكون أحسن بشكل واضح. كمّل!', 'On days you complete a habit, your mood is clearly better. Keep going!')]);
+  if(withH.length >= 3 && withoutH.length >= 2 && avg(withH) - avg(withoutH) >= .4) ins.push(['🌿', L('في الأيام التي تنجز فيها عادة، يكون مزاجك أفضل بوضوح. واصل!', 'On days you complete a habit, your mood is clearly better. Keep going!')]);
   let withB = [], withoutB = []; const bl = getData(P + 'breath_log', {}); for(let i = 0; i < 30; i++){ const k = dateKeyOffset(i), v = moodScore(k); if(!v) continue; (bl[k] ? withB : withoutB).push(v); }
-  if(withB.length >= 2 && withoutB.length >= 2 && avg(withB) - avg(withoutB) >= .4) ins.push(['🫁', L('تمارين التنفّس عم تفرق معك: مزاجك أهدى بالأيام اللي بتتنفّس فيها.', 'Breathing helps you: your mood is calmer on days you breathe.')]);
+  if(withB.length >= 2 && withoutB.length >= 2 && avg(withB) - avg(withoutB) >= .4) ins.push(['🫁', L('تمارين التنفّس تُحدث فرقًا معك: مزاجك أهدأ في الأيام التي تتنفّس فيها.', 'Breathing helps you: your mood is calmer on days you breathe.')]);
   if(hr > hrp && hrp > 0) ins.push(['📈', L(`التزامك بالعادات زاد ${hr - hrp}% عن الأسبوع الماضي.`, `Your habit consistency is up ${hr - hrp}% from last week.`)]);
   const st = getData(K.STREAK, { count: 0, longest: 0 });
-  if(st.count >= 3 && st.count >= (st.longest || 0)) ins.push(['🔥', L('أنت هلأ بأطول سلسلة إلك! لا تكسرها.', "You're on your longest streak ever! Don't break it.")]);
-  if(!ins.length) ins.push(['✨', L('كل ما تستخدم آفاق أكتر، بتطلعلك هون ملاحظات ذكية عن نفسك.', 'The more you use Afaq, the smarter insights you will see here.')]);
+  if(st.count >= 3 && st.count >= (st.longest || 0)) ins.push(['🔥', L('أنت الآن في أطول سلسلة لك! لا تقطعها.', "You're on your longest streak ever! Don't break it.")]);
+  if(!ins.length) ins.push(['✨', L('كلما استخدمت آفاق أكثر، ظهرت لك هنا ملاحظات ذكية عن نفسك.', 'The more you use Afaq, the smarter insights you will see here.')]);
 
   wrap.innerHTML = `<div class="v2-stagger" style="display:flex; flex-direction:column; gap:14px;">
-    <div><h1 class="hero-title" style="margin-bottom:2px;">${L('تقدّمك', 'Your progress')}</h1><p class="hero-sub" style="margin:0;">${L('صورة واضحة عن آخر أيامك', 'A clear picture of your recent days')}</p></div>
+    <div><h1 class="hero-title" style="margin-bottom:2px;">${L('تقدّمك', 'Your progress')}</h1><p class="hero-sub" style="margin:0;">${L('صورة واضحة عن أيامك الأخيرة', 'A clear picture of your recent days')}</p></div>
     <div class="v2-kpis">
       <div class="card v2-kpi"><div class="k">🔥 ${L('السلسلة', 'Streak')}</div><div class="v"><span data-cu="${st.count || 0}">0</span> <small>${L('يوم', 'days')}</small></div><div class="d muted">${L('الأطول', 'Best')}: ${st.longest || 0}</div></div>
       <div class="card v2-kpi"><div class="k">✅ ${L('العادات', 'Habits')}</div><div class="v"><span data-cu="${hr}">0</span><small>%</small></div>${delta(hr, hrp, '%')}</div>
       <div class="card v2-kpi"><div class="k">🎯 ${L('التركيز', 'Focus')}</div><div class="v"><span data-cu="${f7}">0</span> <small>${L('د', 'min')}</small></div>${delta(f7, f7p, L(' د', ' min'))}</div>
-      <div class="card v2-kpi"><div class="k">${moodEmoji(m7)} ${L('المزاج', 'Mood')}</div><div class="v"><span data-cu="${ad}">0</span><small>/30</small></div><div class="d muted">${L('يوم نشاط بآخر شهر', 'active days this month')}</div></div>
+      <div class="card v2-kpi"><div class="k">${moodEmoji(m7)} ${L('المزاج', 'Mood')}</div><div class="v"><span data-cu="${ad}">0</span><small>/30</small></div><div class="d muted">${L('يوم نشاط في الشهر الأخير', 'active days this month')}</div></div>
     </div>
     <div class="card" style="margin:0;"><h3>💡 ${L('ملاحظات عنك', 'About you')}</h3>${ins.slice(0, 3).map(x => `<div class="v2-insight"><span class="e">${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>
     <div class="card" style="margin:0;"><h3>${ic('calendar')} ${L('خريطة نشاطك', 'Activity map')}</h3><div class="v2-heat">${cells}</div>
       <div class="v2-heat-legend">${L('أقل', 'Less')} <i style="background:color-mix(in srgb,var(--primary) 8%,transparent)"></i><i style="background:color-mix(in srgb,var(--primary) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--primary) 58%,transparent)"></i><i style="background:var(--primary)"></i> ${L('أكثر', 'More')}</div></div>
-    <div class="card" style="margin:0;"><h3>${ic('leaf')} ${L('مزاجك بآخر 30 يوم', 'Mood, last 30 days')}</h3>${moodSvg}</div>
-    <div class="card" style="margin:0;"><h3>${ic('stopwatch')} ${L('دقائق التركيز هالأسبوع', 'Focus minutes this week')}</h3><div class="v2-bars">${bars}</div></div>
-    <div class="card" style="margin:0;"><h3>${ic('check-circle')} ${L('عاداتك بآخر 30 يوم', 'Habits, last 30 days')}</h3>${habitsHtml || `<div class="v2-empty">${L('اختار عاداتك من لوحة العادات', 'Pick habits on the habit board')}</div>`}</div>
+    <div class="card" style="margin:0;"><h3>${ic('leaf')} ${L('مزاجك في آخر 30 يومًا', 'Mood, last 30 days')}</h3>${moodSvg}</div>
+    <div class="card" style="margin:0;"><h3>${ic('stopwatch')} ${L('دقائق التركيز هذا الأسبوع', 'Focus minutes this week')}</h3><div class="v2-bars">${bars}</div></div>
+    <div class="card" style="margin:0;"><h3>${ic('check-circle')} ${L('عاداتك في آخر 30 يومًا', 'Habits, last 30 days')}</h3>${habitsHtml || `<div class="v2-empty">${L('اختر عاداتك من لوحة العادات', 'Pick habits on the habit board')}</div>`}</div>
     <div class="btn-row"><button class="btn btn-outline" onclick="go('achievements')">🏅 ${L('شاراتك', 'Badges')}</button><button class="btn btn-primary" onclick="afaqShareProgress()">${L('شارك تقدّمك', 'Share progress')}</button></div>
   </div>`;
   wrap.querySelectorAll('[data-cu]').forEach(el => countUp(el, Number(el.dataset.cu), 900));
@@ -594,7 +594,7 @@ window.toggleBreathing = toggleBreathing = function(){
     resetBreathingUI(); reward(10);
     const bl = getData(P + 'breath_log', {}); bl[todayKey()] = (bl[todayKey()] || 0) + 1; setData(P + 'breath_log', bl);
     haptic('success'); confetti(50); enhanceBreathing();
-    openSheet(`<div class="v2-big-emoji">🌿</div><h3>${L('أحسنت!', 'Well done!')}</h3><p class="sub">${L('خلّصت تمرين التنفّس. خذ لحظة وحس بالهدوء (+10)', 'You finished your breathing session. Notice the calm (+10)')}</p><div class="btn-row"><button class="btn btn-primary" onclick="afaqCloseTopSheet()">${L('تمام', 'Done')}</button></div>`);
+    openSheet(`<div class="v2-big-emoji">🌿</div><h3>${L('أحسنت!', 'Well done!')}</h3><p class="sub">${L('أنهيت تمرين التنفّس. خذ لحظة واشعر بالهدوء (+10)', 'You finished your breathing session. Notice the calm (+10)')}</p><div class="btn-row"><button class="btn btn-primary" onclick="afaqCloseTopSheet()">${L('تمام', 'Done')}</button></div>`);
   }, total));
 };
 
@@ -613,7 +613,7 @@ window.renderHabitScreen = renderHabitScreen = function(){ _renderHabitScreen();
 function enhanceSettings(){
   const scr = document.getElementById('screen-settings'); if(!scr || document.getElementById('v2BackupCard')) return;
   const card = document.createElement('div'); card.className = 'card v2-backup'; card.id = 'v2BackupCard';
-  card.innerHTML = `<h3>${ic('cloud')} <span>${L('نسخة احتياطية', 'Backup')}</span></h3><p class="muted">${L('احفظ كل بياناتك بملف، وارجعها إذا غيّرت جوالك أو حذفت التطبيق.', 'Save all your data to a file, and restore it on a new phone or after reinstalling.')}</p>
+  card.innerHTML = `<h3>${ic('cloud')} <span>${L('نسخة احتياطية', 'Backup')}</span></h3><p class="muted">${L('احفظ كل بياناتك في ملف، واسترجعها إن غيّرت جوالك أو حذفت التطبيق.', 'Save all your data to a file, and restore it on a new phone or after reinstalling.')}</p>
     <div class="btn-row"><button class="btn btn-primary" onclick="afaqV2Export()">${L('حفظ نسخة', 'Back up')}</button><button class="btn btn-outline" onclick="afaqV2Import()">${L('استرجاع', 'Restore')}</button></div>
     <input type="file" id="v2ImportFile" accept="application/json,.json,text/plain" style="display:none" onchange="afaqV2ReadFile(this)">`;
   const anchor = [...scr.querySelectorAll('.card')].find(c => c.querySelector('[onclick="clearAllData()"]'));
@@ -629,19 +629,19 @@ window.afaqV2Export = function(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000); showToast(L('تم حفظ النسخة ✓', 'Backup saved ✓'));
 };
-window.afaqOnBackupExported = function(ok){ showToast(ok ? L('تم حفظ النسخة الاحتياطية ✓', 'Backup saved ✓') : L('ما انحفظت النسخة', 'Backup not saved')); if(ok) haptic('success'); };
+window.afaqOnBackupExported = function(ok){ showToast(ok ? L('تم حفظ النسخة الاحتياطية ✓', 'Backup saved ✓') : L('لم تُحفظ النسخة', 'Backup not saved')); if(ok) haptic('success'); };
 window.afaqV2Import = function(){ if(has('importBackup')){ bridge().importBackup(); return; } document.getElementById('v2ImportFile').click(); };
 window.afaqV2ReadFile = function(inp){ const f = inp.files && inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => afaqOnBackupImported(String(r.result)); r.readAsText(f); inp.value = ''; };
 window.afaqOnBackupImported = async function(text){
   let obj; try{ obj = JSON.parse(text); }catch(e){ obj = null; }
-  if(!obj || obj.app !== 'afaq-life' || !obj.data || typeof obj.data !== 'object'){ showToast(L('هالملف مو نسخة احتياطية من آفاق', 'This file is not an Afaq backup')); return; }
+  if(!obj || obj.app !== 'afaq-life' || !obj.data || typeof obj.data !== 'object'){ showToast(L('هذا الملف ليس نسخة احتياطية من آفاق', 'This file is not an Afaq backup')); return; }
   const keys = Object.keys(obj.data).filter(k => k.startsWith(P) && typeof obj.data[k] === 'string');
   const when = obj.created ? new Date(obj.created).toLocaleDateString(AR() ? 'ar-EG' : 'en-US') : '';
-  const ok = await confirmSheet(L('استرجاع النسخة؟', 'Restore backup?'), L(`النسخة من ${when}. رح تحل محل بياناتك الحالية على هالجهاز.`, `Backup from ${when}. It will replace your current data on this device.`), L('استرجع', 'Restore'), true);
+  const ok = await confirmSheet(L('استرجاع النسخة؟', 'Restore backup?'), L(`النسخة من ${when}. ستحل محل بياناتك الحالية على هذا الجهاز.`, `Backup from ${when}. It will replace your current data on this device.`), L('استرجع', 'Restore'), true);
   if(!ok) return;
   Object.keys(localStorage).filter(k => k.startsWith(P)).forEach(k => localStorage.removeItem(k));
   keys.forEach(k => localStorage.setItem(k, obj.data[k]));
-  showToast(L('رجعت بياناتك ✓', 'Your data is back ✓')); setTimeout(() => location.reload(), 900);
+  showToast(L('استُرجعت بياناتك ✓', 'Your data is back ✓')); setTimeout(() => location.reload(), 900);
 };
 
 // Native reminders: scheduled by Android so they arrive even when the app is closed

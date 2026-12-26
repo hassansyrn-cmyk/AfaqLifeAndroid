@@ -88,15 +88,15 @@ window.afaqP4PrayerSetup = function(){
     setData(K4.PRAYER, { city: id, lat: ct[3], lng: ct[4], method: cur.city === id && cur.method ? cur.method : ct[5], asr: cur.asr || 1 }); haptic('tap'); renderPrayerSheet(); };
   window.__p4Method = function(m){ const cur = prayerCfg(); if(!cur) return; cur.method = m; setData(K4.PRAYER, cur); renderPrayerSheet(); };
   window.__p4Asr = function(a){ const cur = prayerCfg(); if(!cur) return; cur.asr = a; setData(K4.PRAYER, cur); renderPrayerSheet(); };
-  window.__p4PrayerDone = function(){ afaqCloseTopSheet(); syncAlarms(); refresh(); showToast(L('انحفظت مواقيت الصلاة ✓', 'Prayer times saved ✓')); };
+  window.__p4PrayerDone = function(){ afaqCloseTopSheet(); syncAlarms(); refresh(); showToast(L('حُفظت مواقيت الصلاة ✓', 'Prayer times saved ✓')); };
   function renderPrayerSheet(){
     const b = document.getElementById('p4PrayerBody'); if(!b) return; const cfg = prayerCfg(); const t = cfg ? prayerOn(todayKey()) : null;
-    b.innerHTML = `<h3>${L('مواقيت الصلاة', 'Prayer times')}</h3><p class="sub">${L('تنحسب على جوالك بدون إنترنت ولا إذن موقع. اختر مدينتك وطريقة الحساب المعتمدة عندك.', 'Calculated on your phone, with no internet or location permission. Pick your city and local method.')}</p>
+    b.innerHTML = `<h3>${L('مواقيت الصلاة', 'Prayer times')}</h3><p class="sub">${L('تُحسب على جوالك دون إنترنت ودون إذن الموقع. اختر مدينتك وطريقة الحساب المعتمدة لديك.', 'Calculated on your phone, with no internet or location permission. Pick your city and local method.')}</p>
       <div class="p3-lbl">${L('المدينة', 'City')}</div><div class="p3-chips">${CITIES.map(x => `<button type="button" class="p3-chip${cfg && cfg.city === x[0] ? ' on' : ''}" aria-pressed="${!!(cfg && cfg.city === x[0])}" onclick="__p4City('${x[0]}')">${AR() ? x[1] : x[2]}</button>`).join('')}</div>
       ${cfg ? `<div class="p3-lbl">${L('طريقة الحساب', 'Method')}</div><div class="p3-chips">${Object.keys(MN).map(m => `<button type="button" class="p3-chip${cfg.method === m ? ' on' : ''}" onclick="__p4Method('${m}')">${MN[m]}</button>`).join('')}</div>
       <div class="p3-lbl">${L('العصر', 'Asr')}</div><div class="p3-chips"><button type="button" class="p3-chip${cfg.asr !== 2 ? ' on' : ''}" onclick="__p4Asr(1)">${L('الجمهور', 'Standard')}</button><button type="button" class="p3-chip${cfg.asr === 2 ? ' on' : ''}" onclick="__p4Asr(2)">${L('الحنفي', 'Hanafi')}</button></div>
       <div class="p4-ptimes">${['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(p => `<div><small>${PNAMES()[p]}</small><b>${fmt(t[p])}</b></div>`).join('')}</div>
-      <p class="p3-note">${L('إذا فرقت دقيقة أو دقيقتين عن مسجدك، هذا طبيعي حسب طريقة الحساب.', 'A minute or two off from your mosque is normal, depending on the method.')}</p>` : ''}
+      <p class="p3-note">${L('الفرق بدقيقة أو دقيقتين عن مسجدك أمر طبيعي بحسب طريقة الحساب.', 'A minute or two off from your mosque is normal, depending on the method.')}</p>` : ''}
       <div class="btn-row"><button class="btn btn-primary" onclick="__p4PrayerDone()">${L('تم', 'Done')}</button></div>`;
   }
   const sh = window.afaqOpenSheet('<div id="p4PrayerBody"></div>'); sh.classList.add('p3-sheet'); renderPrayerSheet();
@@ -125,8 +125,8 @@ function modesBar(){
   return `<div class="p4-modes" id="p4Modes" role="group" aria-label="${L('نوع يومك', 'Your day type')}"><span class="p4-modes-l">${L('يومك اليوم', 'Today is')}</span>
     ${MODE_LIST().map(([k, t2, proOnly]) => `<button type="button" class="p4-mode${cur === k ? ' on' : ''}" aria-pressed="${cur === k}" onclick="afaqP4Mode('${k}')">${t2}${proOnly && !pro && k === 'travel' ? ' 🔒' : ''}</button>`).join('')}
     ${cur === 'excused' ? `<button type="button" class="p4-mode on" onclick="afaqP4Unexcuse()">${L('عذر', 'Excused')} ×</button>` : ''}</div>
-    ${cur === 'tired' ? `<p class="p4-modenote">${L('يوم مخفف: عاداتك صارت بنسخة أصغر، وتنحسب لك بدون ما تنكسر السلسلة.', 'Light day: your habits are smaller today and still keep your streak.')}</p>` : ''}
-    ${cur === 'excused' ? `<p class="p4-modenote">${L('عذر اليوم: ولا عادة مطلوبة، وسلاسلك محفوظة. الله يعطيك العافية.', 'Excused today: nothing is due and your streaks are safe.')}</p>` : ''}`;
+    ${cur === 'tired' ? `<p class="p4-modenote">${L('يوم مخفف: أصبحت عاداتك بنسخة أصغر، وتُحتسب لك دون أن تنقطع السلسلة.', 'Light day: your habits are smaller today and still keep your streak.')}</p>` : ''}
+    ${cur === 'excused' ? `<p class="p4-modenote">${L('عذر اليوم: لا عادة مطلوبة، وسلاسلك محفوظة. نسأل الله لك العافية.', 'Excused today: nothing is due and your streaks are safe.')}</p>` : ''}`;
 }
 window.afaqP4Unexcuse = function(){ const t = todayKey(); const m = getData(K4.MODE, {}); delete m[t]; setData(K4.MODE, m); E().bust(); refresh(); syncAlarms(); };
 
@@ -136,33 +136,33 @@ function liteText(id){
   const s = E().sched(id); const mt = s.modes && s.modes.tired;
   if(mt && mt.skip) return L('تتخطاها اليوم', 'Skipped today');
   if(g && isPro()){ const a = mt && mt.amount ? mt.amount : Math.max(1, Math.round(g.amount / 4)); return `${a} ${esc(g.unit)} ${L('بدل', 'instead of')} ${g.amount}`; }
-  return L('أصغر نسخة: دقيقتين تكفي', 'Tiniest version: two minutes');
+  return L('أصغر نسخة: تكفي دقيقتان', 'Tiniest version: two minutes');
 }
 function openRescue(){
   const t = todayKey(); const due = E().selected().filter(id => E().isDue(id, t) && !E().doneOn(id, t)); const left = rescuesLeft();
   window.__p4RescueGo = function(){
     if(!isPro()){ const u = getData(K4.RESCUE, {}); if((u[monthKey()] || 0) >= FREE_RESCUES){ afaqCloseTopSheet(); paywall('rescue'); return; } u[monthKey()] = (u[monthKey()] || 0) + 1; setData(K4.RESCUE, u); }
-    setMode(t, 'tired'); afaqCloseTopSheet(); haptic('success'); showToast(L('خففنا يومك ✓ أي خطوة صغيرة تنحسب', 'Day lightened ✓ any small step counts')); refresh(); syncAlarms();
+    setMode(t, 'tired'); afaqCloseTopSheet(); haptic('success'); showToast(L('خفّفنا يومك ✓ كل خطوة صغيرة تُحتسب', 'Day lightened ✓ any small step counts')); refresh(); syncAlarms();
   };
-  window.__p4Excuse = function(){ setMode(t, 'excused'); afaqCloseTopSheet(); haptic('tap'); showToast(L('سجّلنا عذر اليوم. سلاسلك بأمان.', 'Excused today. Your streaks are safe.')); refresh(); syncAlarms(); };
-  const sh = window.afaqOpenSheet(`<h3>${L('اليوم متعبك؟', 'Rough day?')}</h3>
-    <p class="sub">${L('خلّينا نخفف عاداتك اليوم بدل ما تتركها. الإنجاز المخفف ينحسب لسلسلتك، وينعلّم "مخفف" بالتقارير.', 'Let\'s shrink today\'s habits instead of dropping them. Light wins keep your streak and show as "light" in reports.')}</p>
-    ${due.length ? `<div class="p4-lite">${due.map(id => `<div><b>${esc(E().label(id))}</b><span>${liteText(id)}</span></div>`).join('')}</div>` : `<p class="p3-note">${L('ما باقي عادات لليوم.', 'Nothing left for today.')}</p>`}
-    <div class="btn-row"><button class="btn btn-primary" onclick="__p4RescueGo()">${L('خففها كلها', 'Lighten them all')}</button></div>
-    <p class="p3-note" style="text-align:center">${isPro() ? '' : left > 0 ? L(`باقي لك ${left} من ${FREE_RESCUES} هالشهر بالمجاني، وبلا حد مع برو.`, `${left} of ${FREE_RESCUES} left this month on free; unlimited with Pro.`) : L('خلصت مرات هالشهر بالمجاني. بلا حد مع برو.', 'Free uses are done this month. Unlimited with Pro.')}</p>
-    <button type="button" class="p3-lockrow" onclick="__p4Excuse()">${L('مريض أو عندك ظرف؟ سجّل "عذر اليوم": ولا عادة مطلوبة وسلاسلك محفوظة. مجاني دائمًا.', 'Sick or something came up? Mark today excused: nothing due, streaks safe. Always free.')}</button>`);
+  window.__p4Excuse = function(){ setMode(t, 'excused'); afaqCloseTopSheet(); haptic('tap'); showToast(L('سجّلنا عذر اليوم، وسلاسلك في أمان.', 'Excused today. Your streaks are safe.')); refresh(); syncAlarms(); };
+  const sh = window.afaqOpenSheet(`<h3>${L('هل أتعبك اليوم؟', 'Rough day?')}</h3>
+    <p class="sub">${L('لنخفّف عاداتك اليوم بدل أن تتركها. الإنجاز المخفف يُحتسب لسلسلتك، ويُعلَّم "مخفف" في التقارير.', 'Let\'s shrink today\'s habits instead of dropping them. Light wins keep your streak and show as "light" in reports.')}</p>
+    ${due.length ? `<div class="p4-lite">${due.map(id => `<div><b>${esc(E().label(id))}</b><span>${liteText(id)}</span></div>`).join('')}</div>` : `<p class="p3-note">${L('لا عادات متبقية لليوم.', 'Nothing left for today.')}</p>`}
+    <div class="btn-row"><button class="btn btn-primary" onclick="__p4RescueGo()">${L('خفّفها كلها', 'Lighten them all')}</button></div>
+    <p class="p3-note" style="text-align:center">${isPro() ? '' : left > 0 ? L(`بقي لك ${left} من ${FREE_RESCUES} هذا الشهر في النسخة المجانية، وبلا حدود مع برو.`, `${left} of ${FREE_RESCUES} left this month on free; unlimited with Pro.`) : L('استنفدت مرات هذا الشهر في النسخة المجانية، وهي بلا حدود مع برو.', 'Free uses are done this month. Unlimited with Pro.')}</p>
+    <button type="button" class="p3-lockrow" onclick="__p4Excuse()">${L('مريض أو لديك ظرف؟ سجّل "عذر اليوم": لا عادة مطلوبة وسلاسلك محفوظة. مجاني دائمًا.', 'Sick or something came up? Mark today excused: nothing due, streaks safe. Always free.')}</button>`);
   sh.classList.add('p3-sheet');
 }
 window.afaqP4Rescue = openRescue;
 
 /* ---------- shift rotations (Pro) ---------- */
 const PRESETS = () => [
-  ['4x4', L('4 دوام و4 إجازة', '4 on, 4 off'), ['work', 'work', 'work', 'work', 'off', 'off', 'off', 'off']],
-  ['2d2n4', L('2 صباحي، 2 ليلي، 4 إجازة', '2 days, 2 nights, 4 off'), ['day', 'day', 'night', 'night', 'off', 'off', 'off', 'off']],
-  ['12x36', L('12 ساعة دوام و36 راحة', '12 on, 36 off'), ['work', 'off']],
-  ['7x7', L('7 دوام و7 إجازة', '7 on, 7 off'), ['work', 'work', 'work', 'work', 'work', 'work', 'work', 'off', 'off', 'off', 'off', 'off', 'off', 'off']],
-  ['5x2', L('5 دوام ويومين إجازة', '5 on, 2 off'), ['work', 'work', 'work', 'work', 'work', 'off', 'off']],
-  ['3x3', L('3 دوام و3 إجازة', '3 on, 3 off'), ['work', 'work', 'work', 'off', 'off', 'off']]
+  ['4x4', L('4 أيام دوام و4 إجازة', '4 on, 4 off'), ['work', 'work', 'work', 'work', 'off', 'off', 'off', 'off']],
+  ['2d2n4', L('يومان صباحي، ويومان ليلي، و4 إجازة', '2 days, 2 nights, 4 off'), ['day', 'day', 'night', 'night', 'off', 'off', 'off', 'off']],
+  ['12x36', L('12 ساعة دوام و36 ساعة راحة', '12 on, 36 off'), ['work', 'off']],
+  ['7x7', L('7 أيام دوام و7 إجازة', '7 on, 7 off'), ['work', 'work', 'work', 'work', 'work', 'work', 'work', 'off', 'off', 'off', 'off', 'off', 'off', 'off']],
+  ['5x2', L('5 أيام دوام ويوما إجازة', '5 on, 2 off'), ['work', 'work', 'work', 'work', 'work', 'off', 'off']],
+  ['3x3', L('3 أيام دوام و3 إجازة', '3 on, 3 off'), ['work', 'work', 'work', 'off', 'off', 'off']]
 ];
 const KIND_TXT = () => ({ work: L('دوام', 'Work'), day: L('صباحي', 'Day'), night: L('ليلي', 'Night'), off: L('إجازة', 'Off') });
 let shiftDraft = null;
@@ -177,15 +177,15 @@ function renderShift(){
   const next = Array.from({ length: 14 }, (_, i) => { const k = (() => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + i); return kOf(d); })();
     const n = Math.round((new Date(k + 'T12:00') - new Date(shiftDraft.start + 'T12:00')) / 86400000); const kind = shiftDraft.pattern[((n % shiftDraft.pattern.length) + shiftDraft.pattern.length) % shiftDraft.pattern.length];
     return `<div class="p4-cal ${kind}"><small>${new Date(k + 'T12:00').toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { weekday: 'short' })}</small><b>${Number(k.slice(8))}</b><span>${KT[kind]}</span></div>`; }).join('');
-  b.innerHTML = `<h3>${L('جدول المناوبات', 'Shift rotation')}</h3><p class="sub">${L('اختر نمطك، والتطبيق يعرف كل يوم إذا دوام أو إجازة. تقدر تغيّر أي يوم بلمسة من الرئيسية.', 'Pick your pattern and Afaq knows each day. You can still change any single day from home.')}</p>
+  b.innerHTML = `<h3>${L('جدول المناوبات', 'Shift rotation')}</h3><p class="sub">${L('اختر نمطك، وسيعرف التطبيق كل يوم إن كان دوامًا أو إجازة. يمكنك تغيير أي يوم بلمسة من الرئيسية.', 'Pick your pattern and Afaq knows each day. You can still change any single day from home.')}</p>
     <div class="p3-chips">${PRESETS().map(([id, t, pat]) => `<button type="button" class="p3-chip${shiftDraft.preset === id ? ' on' : ''}" onclick="afaqP4ShiftPreset('${id}')">${t}</button>`).join('')}<button type="button" class="p3-chip${shiftDraft.preset === 'custom' ? ' on' : ''}" onclick="afaqP4ShiftPreset('custom')">${L('نمط خاص', 'Custom')}</button></div>
-    ${shiftDraft.preset === 'custom' ? `<div class="p3-lbl">${L('اضغط على اليوم لتغيّره، وأضف أو احذف أيام', 'Tap a day to change it; add or remove days')}</div><div class="p4-pattern">${shiftDraft.pattern.map((k, i) => `<button type="button" class="p4-cal ${k}" onclick="afaqP4ShiftCycle(${i})"><b>${i + 1}</b><span>${KT[k]}</span></button>`).join('')}</div>
-      <div class="btn-row"><button class="btn btn-outline" onclick="afaqP4ShiftLen(-1)">${L('احذف يوم', 'Remove day')}</button><button class="btn btn-outline" onclick="afaqP4ShiftLen(1)">${L('أضف يوم', 'Add day')}</button></div>` : ''}
-    <div class="p3-lbl">${L('أول يوم بالنمط', 'First day of the pattern')}</div><input type="date" id="p4ShiftStart" class="p4-date" value="${esc(shiftDraft.start)}" onchange="afaqP4ShiftStart(this.value)">
-    <div class="p3-lbl">${L('الأسبوعين الجايين', 'Next two weeks')}</div><div class="p4-next">${next}</div>
-    <div class="p3-lbl">${L('يومك ينتهي الساعة', 'Your day ends at')}</div>
-    <div class="p3-chips">${[0, 2, 4, 6].map(h => `<button type="button" class="p3-chip${de === h ? ' on' : ''}" onclick="afaqP4DayEnd(${h})">${h === 0 ? L('12 بالليل', 'Midnight') : L(`${h} الفجر`, `${h} AM`)}</button>`).join('')}</div>
-    <p class="p3-note">${L('للدوام الليلي: اللي تسجّله قبل هالساعة ينحسب لليوم اللي قبله.', 'For night shifts: what you log before this hour counts for the previous day.')}</p>
+    ${shiftDraft.preset === 'custom' ? `<div class="p3-lbl">${L('اضغط على اليوم لتغييره، وأضف أيامًا أو احذفها', 'Tap a day to change it; add or remove days')}</div><div class="p4-pattern">${shiftDraft.pattern.map((k, i) => `<button type="button" class="p4-cal ${k}" onclick="afaqP4ShiftCycle(${i})"><b>${i + 1}</b><span>${KT[k]}</span></button>`).join('')}</div>
+      <div class="btn-row"><button class="btn btn-outline" onclick="afaqP4ShiftLen(-1)">${L('احذف يومًا', 'Remove day')}</button><button class="btn btn-outline" onclick="afaqP4ShiftLen(1)">${L('أضف يومًا', 'Add day')}</button></div>` : ''}
+    <div class="p3-lbl">${L('أول يوم في النمط', 'First day of the pattern')}</div><input type="date" id="p4ShiftStart" class="p4-date" value="${esc(shiftDraft.start)}" onchange="afaqP4ShiftStart(this.value)">
+    <div class="p3-lbl">${L('الأسبوعان القادمان', 'Next two weeks')}</div><div class="p4-next">${next}</div>
+    <div class="p3-lbl">${L('ينتهي يومك في الساعة', 'Your day ends at')}</div>
+    <div class="p3-chips">${[0, 2, 4, 6].map(h => `<button type="button" class="p3-chip${de === h ? ' on' : ''}" onclick="afaqP4DayEnd(${h})">${h === 0 ? L('12 منتصف الليل', 'Midnight') : L(`${h} فجرًا`, `${h} AM`)}</button>`).join('')}</div>
+    <p class="p3-note">${L('للدوام الليلي: ما تسجّله قبل هذه الساعة يُحتسب لليوم السابق.', 'For night shifts: what you log before this hour counts for the previous day.')}</p>
     <div class="btn-row">${getData(K4.SHIFT, null) ? `<button class="btn btn-outline" onclick="afaqP4ShiftOff()">${L('أوقف المناوبات', 'Turn off')}</button>` : ''}<button class="btn btn-primary" onclick="afaqP4ShiftSave()">${L('حفظ', 'Save')}</button></div>`;
 }
 window.afaqP4ShiftPreset = function(id){ if(id === 'custom'){ shiftDraft.preset = 'custom'; } else { const p = PRESETS().find(x => x[0] === id); if(p){ shiftDraft.preset = id; shiftDraft.pattern = p[2].slice(); } } haptic('tap'); renderShift(); };
@@ -193,7 +193,7 @@ window.afaqP4ShiftCycle = function(i){ const order = ['work', 'day', 'night', 'o
 window.afaqP4ShiftLen = function(d){ if(d > 0 && shiftDraft.pattern.length < 28) shiftDraft.pattern.push('off'); if(d < 0 && shiftDraft.pattern.length > 2) shiftDraft.pattern.pop(); renderShift(); };
 window.afaqP4ShiftStart = function(v){ if(/^\d{4}-\d{2}-\d{2}$/.test(v)){ shiftDraft.start = v; renderShift(); } };
 window.afaqP4DayEnd = function(h){ setData(K4.DAYEND, h); haptic('tap'); renderShift(); };
-window.afaqP4ShiftSave = function(){ setData(K4.SHIFT, shiftDraft); E().bust(); afaqCloseTopSheet(); showToast(L('انحفظ جدول المناوبات ✓', 'Shift rotation saved ✓')); haptic('success'); refresh(); syncAlarms(); };
+window.afaqP4ShiftSave = function(){ setData(K4.SHIFT, shiftDraft); E().bust(); afaqCloseTopSheet(); showToast(L('حُفظ جدول المناوبات ✓', 'Shift rotation saved ✓')); haptic('success'); refresh(); syncAlarms(); };
 window.afaqP4ShiftOff = function(){ localStorage.removeItem(K4.SHIFT); E().bust(); afaqCloseTopSheet(); refresh(); };
 
 /* ---------- reminders for each habit ---------- */
@@ -210,7 +210,7 @@ function syncAlarms(){
       if(min === null) return;
       const at = new Date(d); at.setHours(0, 0, 0, 0); at.setMinutes(min); if(at.getTime() <= now) return;
       const g = E().goalFor(id, k);
-      out.push({ at: at.getTime(), t: L(`حان وقت: ${E().label(id)}`, `Time for: ${E().label(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الحين تفرق.', 'A small step now makes a difference.') });
+      out.push({ at: at.getTime(), t: L(`حان وقت: ${E().label(id)}`, `Time for: ${E().label(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });
     });
   }
   out.sort((a, b) => a.at - b.at);
@@ -222,56 +222,87 @@ function syncAlarms(){
 const GOALS = () => [
   ['quran', L('القرآن', 'Quran'), [2, 4, 10], L('صفحة', 'pages')], ['reading', L('القراءة', 'Reading'), [5, 10, 20], L('صفحة', 'pages')],
   ['exercise', L('الرياضة', 'Exercise'), [10, 20, 40], L('دقيقة', 'minutes')], ['sleep', L('نوم أفضل', 'Better sleep'), [1, 1, 1], ''],
-  ['water', L('شرب الماء', 'Water'), [8, 8, 8], L('كوب', 'cups')], ['english', L('الإنجليزي', 'English'), [10, 15, 25], L('دقيقة', 'minutes')],
+  ['water', L('شرب الماء', 'Water'), [8, 8, 8], L('كوب', 'cups')], ['english', L('اللغة الإنجليزية', 'English'), [10, 15, 25], L('دقيقة', 'minutes')],
   ['breathe', L('الهدوء', 'Calm'), [2, 5, 10], L('دقيقة', 'minutes')], ['family', L('الأهل', 'Family'), [1, 1, 1], '']
 ];
+const WORK_PRESETS = [['07:00', '15:00'], ['08:00', '17:00'], ['09:00', '18:00'], ['19:00', '07:00'], ['22:00', '06:00']];
 let bd = null;
 function hm(min){ min = ((min % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
-function wakeMin(){ const [h, m] = bd.wake.split(':').map(Number); return h * 60 + m; }
+function toMin(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (Number(m[1]) * 60 + Number(m[2])) % 1440 : null; }
+function fmtHm(t){ const m = toMin(t); return m === null ? '' : fmt(m); }
+/* is minute x inside [a, b) on a 24h clock, also when the range crosses midnight */
+function inRange(x, a, b){ x = ((x % 1440) + 1440) % 1440; if(a === b) return false; return a < b ? x >= a && x < b : x >= a || x < b; }
+function bdWindows(){
+  const W = toMin(bd.wake) ?? 390; const B = ((W - 510) % 1440 + 1440) % 1440; // 8.5 hours of sleep
+  const hasWork = bd.work !== 'none'; const S = hasWork ? toMin(bd.workStart) : null, En = hasWork ? toMin(bd.workEnd) : null;
+  const work = hasWork && S !== null && En !== null && S !== En ? [S, En] : null;
+  return { W, B, work };
+}
+function freeAt(m, win){ return !inRange(m, win.B, win.W) && !(win.work && inRange(m, win.work[0], win.work[1])); }
+function nextFree(m, win){ for(let i = 0; i < 48; i++){ const x = m + i * 30; if(freeAt(x, win)) return ((x % 1440) + 1440) % 1440; } return ((m % 1440) + 1440) % 1440; }
 function planFor(){
-  const lvl = bd.mins === 10 ? 0 : bd.mins === 20 ? 1 : 2; const usePrayer = bd.prayer && !!prayerCfg();
-  const endWork = bd.work === 'fixed' ? Number(bd.hours.split('-')[1]) + 12 : 17;
-  const bed = wakeMin() - 8 * 60 - 30;
+  const lvl = bd.mins === 10 ? 0 : bd.mins === 20 ? 1 : 2; const win = bdWindows(); const { W, B, work } = win;
+  const usePrayer = bd.prayer && !!prayerCfg(); const pt = usePrayer ? prayerOn(todayKey()) : null;
+  const afterWork = work ? work[1] : null;
+  const base = { quran: W + 20, water: W + 120, breathe: W + 360, exercise: afterWork !== null ? afterWork + 60 : W + 600,
+    english: afterWork !== null ? afterWork + 150 : W + 720, family: afterWork !== null ? afterWork + 240 : W + 660, reading: B - 60, sleep: B - 30 };
   const pr = { quran: ['fajr', 10], reading: ['isha', 30], exercise: ['asr', 30], english: ['maghrib', 20], breathe: ['dhuhr', 10], family: ['asr', 15] };
-  const fixedT = { quran: wakeMin() + 20, reading: 21 * 60 + 30, exercise: (endWork + 1) * 60, english: 20 * 60, breathe: 13 * 60, family: 18 * 60, water: 10 * 60, sleep: bed };
   return bd.goals.map(id => {
     const g = GOALS().find(x => x[0] === id); const amount = g[2][lvl];
-    const s = { freq: id === 'family' ? 'off' : 'daily', times: 3, days: [], tod: 'any', goal: null, remind: '', remindPrayer: false };
-    if(usePrayer && pr[id]){ s.tod = 'prayer'; s.prayer = { p: pr[id][0], off: pr[id][1] }; s.remindPrayer = true; }
-    else { const m = fixedT[id]; s.remind = hm(m); const mm = ((m % 1440) + 1440) % 1440; s.tod = mm < 720 ? 'morning' : mm < 1020 ? 'noon' : 'evening'; if(id === 'water') s.tod = 'any'; }
+    const s = { freq: id === 'family' && work ? 'off' : 'daily', times: 3, days: [], tod: 'any', goal: null, remind: '', remindPrayer: false };
+    let linked = false;
+    if(pt && pr[id]){ const at = pt[pr[id][0]] + pr[id][1]; if(freeAt(at, win)){ s.tod = 'prayer'; s.prayer = { p: pr[id][0], off: pr[id][1] }; s.remindPrayer = true; linked = true; } }
+    if(!linked){ const m = id === 'sleep' || id === 'reading' ? ((base[id] % 1440) + 1440) % 1440 : nextFree(base[id], win); s.remind = hm(m);
+      s.tod = id === 'water' ? 'any' : m >= 240 && m < 720 ? 'morning' : m >= 720 && m < 1020 ? 'noon' : 'evening'; }
     if(isPro() && amount > 1) s.goal = { amount, unit: g[3] };
     return { id, s, amount, unit: g[3] };
   });
 }
+function timeRow(id, val, field, label){
+  return `<label class="p4-trow"><span>${label}</span><input type="time" id="${id}" value="${esc(val || '')}" onchange="afaqP4Bd('${field}',this.value)"></label>`;
+}
 function bdBody(){
+  const nightWork = () => { const S = toMin(bd.workStart), En = toMin(bd.workEnd); return S !== null && En !== null && En < S; };
   const steps = [
-    () => `<div class="p3-lbl">${L('متى تصحى عادة؟', 'When do you usually wake up?')}</div><div class="p3-chips">${['04:30', '05:30', '06:30', '07:30', '09:00'].map(t => `<button type="button" class="p3-chip${bd.wake === t ? ' on' : ''}" onclick="afaqP4Bd('wake','${t}')">${fmt(Number(t.slice(0, 2)) * 60 + Number(t.slice(3)))}</button>`).join('')}</div>`,
-    () => `<div class="p3-lbl">${L('دوامك كيف؟', 'What is your work like?')}</div><div class="p3-chips">${[['fixed', L('دوام ثابت', 'Fixed hours')], ['shifts', L('مناوبات', 'Shifts')], ['none', L('بدون دوام', 'No job / studying')]].map(([v, t]) => `<button type="button" class="p3-chip${bd.work === v ? ' on' : ''}" onclick="afaqP4Bd('work','${v}')">${t}</button>`).join('')}</div>
-      ${bd.work === 'fixed' ? `<div class="p3-lbl">${L('من الساعة كم لكم؟', 'Hours')}</div><div class="p3-chips">${['7-3', '8-5', '9-6'].map(v => `<button type="button" class="p3-chip${bd.hours === v ? ' on' : ''}" onclick="afaqP4Bd('hours','${v}')">${v.replace('-', L(' إلى ', ' to '))}</button>`).join('')}</div>` : ''}
-      ${bd.work === 'shifts' ? `<p class="p3-note">${L('بعد ما نخلص تقدر تضبط نمط مناوباتك (برو)، وعاداتك تتبع أيام دوامك وإجازتك لحالها.', 'Afterwards you can set your shift pattern (Pro) and habits follow your days.')}</p>` : ''}`,
-    () => `<div class="p3-lbl">${L('تحب تنظّم يومك حول مواقيت الصلاة؟', 'Organize your day around prayer times?')}</div><div class="p3-chips"><button type="button" class="p3-chip${bd.prayer ? ' on' : ''}" onclick="afaqP4Bd('prayer',1)">${L('إيه', 'Yes')}</button><button type="button" class="p3-chip${!bd.prayer ? ' on' : ''}" onclick="afaqP4Bd('prayer',0)">${L('لا، بأوقات ثابتة', 'No, fixed times')}</button></div>
-      ${bd.prayer ? (prayerCfg() ? `<p class="p3-note">${L('مدينتك', 'Your city')}: ${esc((CITIES.find(c => c[0] === prayerCfg().city) || [])[AR() ? 1 : 2] || '')} · <button type="button" class="p3-link" onclick="afaqP4PrayerSetup()">${L('غيّر', 'Change')}</button></p>` : `<div class="p3-chips">${CITIES.slice(0, 15).map(x => `<button type="button" class="p3-chip" onclick="afaqP4Bd('city','${x[0]}')">${AR() ? x[1] : x[2]}</button>`).join('')}</div>`) : ''}`,
-    () => `<div class="p3-lbl">${L('شو تبي تحسّن؟ (لين 5)', 'What do you want to improve? (up to 5)')}</div><div class="p3-chips">${GOALS().map(([id, t]) => `<button type="button" class="p3-chip${bd.goals.includes(id) ? ' on' : ''}" onclick="afaqP4Bd('goal','${id}')">${t}</button>`).join('')}</div>`,
-    () => `<div class="p3-lbl">${L('كم دقيقة تقدر تعطي نفسك باليوم؟', 'How many minutes a day can you give yourself?')}</div><div class="p3-chips">${[10, 20, 40].map(m => `<button type="button" class="p3-chip${bd.mins === m ? ' on' : ''}" onclick="afaqP4Bd('mins',${m})">${m} ${L('دقيقة', 'min')}</button>`).join('')}</div>`,
-    () => { const plan = planFor(); const pt = prayerOn(todayKey());
-      return `<div class="p3-lbl">${L('روتينك المقترح', 'Your suggested routine')}</div><div class="p4-lite">${plan.map(x => { const when = x.s.tod === 'prayer' && pt ? `${PNAMES()[x.s.prayer.p]} + ${x.s.prayer.off} ${L('د', 'min')} (${fmt(pt[x.s.prayer.p] + x.s.prayer.off)})` : x.s.remind ? fmt(Number(x.s.remind.slice(0, 2)) * 60 + Number(x.s.remind.slice(3))) : L('على مدار اليوم', 'Through the day');
-        return `<div><b>${esc((TPL.find(t => t[0] === x.id) ? (AR() ? TPL.find(t => t[0] === x.id)[1] : TPL.find(t => t[0] === x.id)[2]) : E().label(x.id)))}</b><span>${when}${x.amount > 1 ? ' · ' + x.amount + ' ' + esc(x.unit) + (isPro() ? '' : ' (' + L('العدّاد مع برو', 'counter with Pro') + ')') : ''}${x.s.freq === 'off' ? ' · ' + L('أيام الإجازة', 'days off') : ''}</span></div>`; }).join('')}</div>
-        ${!isPro() && E().selected().length + plan.filter(x => !E().selected().includes(x.id)).length > 5 ? `<p class="p3-note">${L('بالمجاني توصل لـ 5 عادات، فبنضيف أول عادات لين توصل الحد.', 'Free keeps 5 habits, so we add the first ones up to the limit.')}</p>` : ''}
-        <p class="p3-note">${L('تقدر تعدّل أي عادة بعدين من لوحة العادات.', 'You can edit any habit later on the habit board.')}</p>`; }
+    () => `<div class="p3-lbl">${L('متى تستيقظ عادةً؟', 'When do you usually wake up?')}</div><div class="p3-chips">${['04:30', '05:30', '06:30', '07:30', '09:00', '13:00', '15:00'].map(t => `<button type="button" class="p3-chip${bd.wake === t ? ' on' : ''}" onclick="afaqP4Bd('wake','${t}')">${fmtHm(t)}</button>`).join('')}</div>
+      ${timeRow('p4Wake', bd.wake, 'wake', L('أو حدّد الوقت بنفسك', 'Or set your own time'))}
+      <p class="p3-note">${L('إن كنت تعمل ليلًا أو تستيقظ في وقت غير معتاد، فاختر وقتك الحقيقي، وسنرتّب يومك على أساسه.', 'If you work nights or wake at unusual hours, pick your real time and we will plan around it.')}</p>`,
+    () => `<div class="p3-lbl">${L('ما طبيعة عملك؟', 'What is your work like?')}</div><div class="p3-chips">${[['fixed', L('دوام ثابت', 'Fixed hours')], ['shifts', L('مناوبات', 'Shifts')], ['none', L('لا أعمل حاليًا', 'Not working')]].map(([v, t]) => `<button type="button" class="p3-chip${bd.work === v ? ' on' : ''}" onclick="afaqP4Bd('work','${v}')">${t}</button>`).join('')}</div>
+      ${bd.work !== 'none' ? `<div class="p3-lbl">${bd.work === 'shifts' ? L('ما أوقات مناوبتك المعتادة؟', 'Your usual shift hours?') : L('ما ساعات عملك؟', 'Your working hours?')}</div>
+        <div class="p3-chips">${WORK_PRESETS.map(([a, b2]) => `<button type="button" class="p3-chip${bd.workStart === a && bd.workEnd === b2 ? ' on' : ''}" onclick="afaqP4Bd('hours','${a}-${b2}')">${fmtHm(a)} – ${fmtHm(b2)}</button>`).join('')}</div>
+        <div class="p4-trows">${timeRow('p4WorkStart', bd.workStart, 'workStart', L('يبدأ العمل', 'Work starts'))}${timeRow('p4WorkEnd', bd.workEnd, 'workEnd', L('ينتهي العمل', 'Work ends'))}</div>
+        ${nightWork() ? `<p class="p3-note">${L('عملك يمتد إلى اليوم التالي، ولن نضع أي عادة في أثناء عملك أو نومك.', 'Your work runs past midnight; no habit will land during work or sleep.')}</p>` : ''}
+        ${bd.work === 'shifts' ? `<p class="p3-note">${L('بعد الانتهاء يمكنك ضبط نمط مناوباتك (برو)، فتتبع عاداتك أيام عملك وإجازتك تلقائيًا.', 'Afterwards you can set your shift pattern (Pro) and habits follow your work and off days.')}</p>` : ''}` : ''}`,
+    () => `<div class="p3-lbl">${L('هل تريد تنظيم يومك حول مواقيت الصلاة؟', 'Organize your day around prayer times?')}</div><div class="p3-chips"><button type="button" class="p3-chip${bd.prayer ? ' on' : ''}" onclick="afaqP4Bd('prayer',1)">${L('نعم', 'Yes')}</button><button type="button" class="p3-chip${!bd.prayer ? ' on' : ''}" onclick="afaqP4Bd('prayer',0)">${L('لا، بأوقات ثابتة', 'No, fixed times')}</button></div>
+      ${bd.prayer ? (prayerCfg() ? `<p class="p3-note">${L('مدينتك', 'Your city')}: ${esc((CITIES.find(c => c[0] === prayerCfg().city) || [])[AR() ? 1 : 2] || '')} · <button type="button" class="p3-link" onclick="afaqP4PrayerSetup()">${L('تغيير', 'Change')}</button></p>` : `<div class="p3-chips">${CITIES.slice(0, 15).map(x => `<button type="button" class="p3-chip" onclick="afaqP4Bd('city','${x[0]}')">${AR() ? x[1] : x[2]}</button>`).join('')}</div>`) : ''}
+      ${bd.prayer ? `<p class="p3-note">${L('إن وقعت الصلاة في وقت عملك أو نومك، فسنضع العادة في أقرب وقت فراغ.', 'If a prayer falls during your work or sleep, the habit goes to your nearest free time.')}</p>` : ''}`,
+    () => `<div class="p3-lbl">${L('ما الذي تريد تحسينه؟ (حتى 5)', 'What do you want to improve? (up to 5)')}</div><div class="p3-chips">${GOALS().map(([id, t]) => `<button type="button" class="p3-chip${bd.goals.includes(id) ? ' on' : ''}" onclick="afaqP4Bd('goal','${id}')">${t}</button>`).join('')}</div>`,
+    () => `<div class="p3-lbl">${L('كم دقيقة تستطيع أن تمنح نفسك يوميًا؟', 'How many minutes a day can you give yourself?')}</div><div class="p3-chips">${[10, 20, 40].map(m => `<button type="button" class="p3-chip${bd.mins === m ? ' on' : ''}" onclick="afaqP4Bd('mins',${m})">${m} ${L('دقيقة', 'min')}</button>`).join('')}</div>`,
+    () => { const plan = planFor(); const pt = prayerOn(todayKey()); const win = bdWindows();
+      return `<div class="p3-lbl">${L('روتينك المقترح', 'Your suggested routine')}</div>
+        <p class="p3-note">${L('الاستيقاظ', 'Wake')} ${fmt(win.W)}${win.work ? ' · ' + L('العمل', 'Work') + ' ' + fmt(win.work[0]) + ' – ' + fmt(win.work[1]) : ''} · ${L('النوم', 'Sleep')} ${fmt(win.B)}</p>
+        <div class="p4-lite">${plan.map(x => { const when = x.s.tod === 'prayer' && pt ? `${PNAMES()[x.s.prayer.p]} + ${x.s.prayer.off} ${L('د', 'min')} (${fmt(pt[x.s.prayer.p] + x.s.prayer.off)})` : x.s.remind ? fmtHm(x.s.remind) : L('على مدار اليوم', 'Through the day');
+        const tp = TPL.find(t => t[0] === x.id);
+        return `<div><b>${esc(tp ? (AR() ? tp[1] : tp[2]) : E().label(x.id))}</b><span>${when}${x.amount > 1 ? ' · ' + x.amount + ' ' + esc(x.unit) + (isPro() ? '' : ' (' + L('العدّاد مع برو', 'counter with Pro') + ')') : ''}${x.s.freq === 'off' ? ' · ' + L('أيام الإجازة', 'days off') : ''}</span></div>`; }).join('')}</div>
+        ${!isPro() && E().selected().length + plan.filter(x => !E().selected().includes(x.id)).length > 5 ? `<p class="p3-note">${L('النسخة المجانية تتسع لخمس عادات، لذا سنضيف العادات الأولى حتى نصل إلى الحد.', 'Free keeps 5 habits, so we add the first ones up to the limit.')}</p>` : ''}
+        <p class="p3-note">${L('يمكنك تعديل أي عادة لاحقًا من لوحة العادات.', 'You can edit any habit later on the habit board.')}</p>`; }
   ];
   const last = steps.length - 1; const canNext = bd.step !== 3 || bd.goals.length > 0;
-  return `<h3>${L('ابنِ يومي', 'Build my day')}</h3><p class="sub">${L(`سؤال ${bd.step + 1} من ${steps.length}`, `Step ${bd.step + 1} of ${steps.length}`)}</p>${steps[bd.step]()}
+  const sub = bd.step < last ? L(`سؤال ${bd.step + 1} من ${last}`, `Question ${bd.step + 1} of ${last}`) : L('راجع روتينك قبل حفظه', 'Review before saving');
+  return `<h3>${L('ابنِ يومي', 'Build my day')}</h3><p class="sub">${sub}</p>${steps[bd.step]()}
     <div class="btn-row">${bd.step > 0 ? `<button class="btn btn-outline" onclick="afaqP4Bd('back')">${L('رجوع', 'Back')}</button>` : `<button class="btn btn-outline" onclick="afaqCloseTopSheet()">${L('إلغاء', 'Cancel')}</button>`}
     ${bd.step < last ? `<button class="btn btn-primary" ${canNext ? '' : 'disabled'} onclick="afaqP4Bd('next')">${L('التالي', 'Next')}</button>` : `<button class="btn btn-primary" onclick="afaqP4BdApply()">${L('ابنِ روتيني', 'Build my routine')}</button>`}</div>`;
 }
-window.afaqP4BuildDay = function(){ bd = { step: 0, wake: '06:30', work: 'fixed', hours: '8-5', prayer: !!prayerCfg(), goals: [], mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
+window.afaqP4BuildDay = function(){ bd = { step: 0, wake: '06:30', work: 'fixed', workStart: '08:00', workEnd: '17:00', prayer: !!prayerCfg(), goals: [], mins: 20 }; const sh = window.afaqOpenSheet(`<div id="p4BdBody">${bdBody()}</div>`); sh.classList.add('p3-sheet'); };
 window.afaqP4Bd = function(f, v){
   if(!bd) return;
   if(f === 'next') bd.step = Math.min(5, bd.step + 1); else if(f === 'back') bd.step = Math.max(0, bd.step - 1);
   else if(f === 'goal'){ const i = bd.goals.indexOf(v); if(i >= 0) bd.goals.splice(i, 1); else if(bd.goals.length < 5) bd.goals.push(v); }
   else if(f === 'prayer') bd.prayer = !!v;
   else if(f === 'city'){ const ct = CITIES.find(x => x[0] === v); if(ct) setData(K4.PRAYER, { city: v, lat: ct[3], lng: ct[4], method: ct[5], asr: 1 }); }
-  else bd[f] = v;
+  else if(f === 'hours'){ const [a, b2] = String(v).split('-'); if(toMin(a) !== null && toMin(b2) !== null){ bd.workStart = a; bd.workEnd = b2; } }
+  else if(f === 'wake' || f === 'workStart' || f === 'workEnd'){ if(toMin(v) !== null) bd[f] = hm(toMin(v)); }
+  else if(f === 'work' || f === 'mins') bd[f] = v;
   haptic('tap'); const b = document.getElementById('p4BdBody'); if(b) b.innerHTML = bdBody();
 };
 window.afaqP4BdApply = function(){
@@ -279,9 +310,9 @@ window.afaqP4BdApply = function(){
   plan.forEach(x => { if(!sel.includes(x.id)){ if(!isPro() && sel.length >= 5){ skipped++; return; } sel.push(x.id); added++; } E().setSched(x.id, x.s); });
   setData(K.HABITS_SEL, sel); setData(K4.BUILT, todayKey()); E().bust();
   afaqCloseTopSheet(); haptic('success'); if(window.afaqConfetti) window.afaqConfetti(80);
-  showToast(L(`جهز روتينك ✓ ${added} عادات جديدة${skipped ? '، و' + skipped + ' تنتظر برو' : ''}`, `Routine ready ✓ ${added} new habits${skipped ? ', ' + skipped + ' waiting for Pro' : ''}`));
+  showToast(L(`أصبح روتينك جاهزًا ✓ ${added} عادات جديدة${skipped ? '، و' + skipped + ' تنتظر برو' : ''}`, `Routine ready ✓ ${added} new habits${skipped ? ', ' + skipped + ' waiting for Pro' : ''}`));
   const shifts = bd.work === 'shifts'; bd = null; refresh(); syncAlarms();
-  if(shifts) setTimeout(() => isPro() ? afaqP4ShiftSetup() : showToast(L('جدول المناوبات من الإعدادات مع برو', 'Shift rotation is in settings with Pro')), 600);
+  if(shifts) setTimeout(() => isPro() ? afaqP4ShiftSetup() : showToast(L('جدول المناوبات متاح من الإعدادات مع برو', 'Shift rotation is in settings with Pro')), 600);
 };
 
 /* ---------- weekly report: حصاد أسبوعك ---------- */
@@ -309,30 +340,30 @@ window.afaqP4Report = function(){
   const r = report(); const pro = isPro(); setData(K4.REPORT, r.ws);
   const delta = r.cur.pct !== null && r.prev.pct !== null ? r.cur.pct - r.prev.pct : null;
   const line = (ic2, t, v) => `<div class="p4-rline"><span>${ic2} ${t}</span><b>${v}</b></div>`;
-  const deep = `${r.worst ? line('📉', L('أكثر عادة تعثّرت', 'Hardest habit'), esc(E().label(r.worst[0])) + ' · ' + r.worst[1] + '%') : ''}
+  const deep = `${r.worst ? line('📉', L('العادة الأكثر تعثرًا', 'Hardest habit'), esc(E().label(r.worst[0])) + ' · ' + r.worst[1] + '%') : ''}
     ${r.bestDay ? line('📅', L('أقوى يوم لك', 'Your strongest day'), esc(r.bestDay)) : ''}
-    ${r.bestTime ? line('🕐', L('أفضل وقت تنجز فيه', 'Your best time'), esc(r.bestTime)) : ''}
-    ${r.work !== null ? line('💼', L('التزامك أيام الدوام', 'On work days'), r.work + '%') : ''}${r.off !== null ? line('🌴', L('التزامك أيام الإجازة', 'On days off'), r.off + '%') : ''}
+    ${r.bestTime ? line('🕐', L('أفضل وقت للإنجاز', 'Your best time'), esc(r.bestTime)) : ''}
+    ${r.work !== null ? line('💼', L('التزامك في أيام الدوام', 'On work days'), r.work + '%') : ''}${r.off !== null ? line('🌴', L('التزامك في أيام الإجازة', 'On days off'), r.off + '%') : ''}
     ${r.cur.part ? line('🌿', L('إنجازات مخففة', 'Light wins'), r.cur.part) : ''}
-    ${r.tip ? `<div class="p4-rtip"><small>${L('اقتراح الأسبوع الجاي', 'Next week')}</small><p>${esc(r.tip)}</p></div>` : ''}`;
+    ${r.tip ? `<div class="p4-rtip"><small>${L('اقتراح الأسبوع القادم', 'Next week')}</small><p>${esc(r.tip)}</p></div>` : ''}`;
   window.__p4ShareReport = function(){ const t = `${L('حصاد أسبوعي في آفاق 🌱', 'My week in Afaq 🌱')}\n${L('أنجزت', 'Done')} ${r.cur.d} ${L('من', 'of')} ${r.cur.d + r.cur.m} · ${r.cur.pct === null ? '—' : r.cur.pct + '%'}${r.best ? '\n🏆 ' + E().label(r.best[0]) : ''}${r.bestDay ? '\n📅 ' + r.bestDay : ''}\n${L('تطبيق آفاق | تطوير الحياة', 'Afaq | Life Development')}`; if(has('shareText')) bridge().shareText(t); };
   const sh = window.afaqOpenSheet(`<div class="p4-report"><h3>${L('حصاد أسبوعك 🌱', 'Your week\'s harvest 🌱')}</h3>
-    <div class="p4-rhead"><b>${r.cur.pct === null ? '—' : r.cur.pct + '%'}</b><span>${L(`أنجزت ${r.cur.d} من ${r.cur.d + r.cur.m}`, `${r.cur.d} of ${r.cur.d + r.cur.m} done`)}${delta === null ? '' : ' · ' + (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + L(' عن اللي قبله', ' vs before')}</span></div>
+    <div class="p4-rhead"><b>${r.cur.pct === null ? '—' : r.cur.pct + '%'}</b><span>${L(`أنجزت ${r.cur.d} من ${r.cur.d + r.cur.m}`, `${r.cur.d} of ${r.cur.d + r.cur.m} done`)}${delta === null ? '' : ' · ' + (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + L(' مقارنة بالأسبوع السابق', ' vs before')}</span></div>
     ${r.best ? line('🏆', L('أقوى عادة', 'Strongest habit'), esc(E().label(r.best[0])) + ' · ' + r.best[1] + '%') : ''}
-    ${pro ? deep + `<div class="btn-row"><button class="btn btn-primary" onclick="__p4ShareReport()">${L('شارك حصادك', 'Share')}</button></div>` : `<div class="p3-locked"><div class="p3-blurwrap" aria-hidden="true">${deep || line('📅', L('أقوى يوم لك', 'Your strongest day'), '—')}</div><div class="p3-lockcta" style="inset:10px 0 auto"><b>${L('باقي حصادك مع برو', 'The rest is in Pro')}</b><p>${L('أقوى يوم، أفضل وقت، الدوام مقابل الإجازة، واقتراح الأسبوع الجاي.', 'Best day, best time, work vs days off, and next week\'s tip.')}</p><button class="btn btn-primary" onclick="afaqCloseTopSheet(); afaqOpenPaywall('report')">${L('افتح مع برو', 'Unlock with Pro')}</button></div></div>`}</div>`);
+    ${pro ? deep + `<div class="btn-row"><button class="btn btn-primary" onclick="__p4ShareReport()">${L('شارك حصادك', 'Share')}</button></div>` : `<div class="p3-locked"><div class="p3-blurwrap" aria-hidden="true">${deep || line('📅', L('أقوى يوم لك', 'Your strongest day'), '—')}</div><div class="p3-lockcta" style="inset:10px 0 auto"><b>${L('بقية حصادك مع برو', 'The rest is in Pro')}</b><p>${L('أقوى يوم، وأفضل وقت، والدوام مقابل الإجازة، واقتراح الأسبوع القادم.', 'Best day, best time, work vs days off, and next week\'s tip.')}</p><button class="btn btn-primary" onclick="afaqCloseTopSheet(); afaqOpenPaywall('report')">${L('افتح مع برو', 'Unlock with Pro')}</button></div></div>`}</div>`);
   sh.classList.add('p3-sheet'); refresh();
 };
 
 /* ---------- more programs (original content) ---------- */
 try{ (window.AFAQ_CHALLENGES || []).push(
-  { id: 'comeback7', days: 7, free: true, ar: ['العودة بعد الانقطاع', 'رجعتك أهم من كمالك. سبع أيام ترجعك للمسار بهدوء.'], en: ['Coming back', 'Returning matters more than being perfect. Seven gentle days.'],
-    steps: [['اختر عادة وحدة كانت تريحك، وسوّها اليوم بأصغر شكل.', 'Pick one habit that used to help you and do its smallest form today.'], ['اكتب جملة: ليش وقفت؟ بدون لوم.', 'Write one line: why did you stop? No blame.'], ['اربطها بوقت ثابت، مثل بعد صلاة أو بعد القهوة.', 'Tie it to a fixed moment, like after a prayer or coffee.'], ['جهّز اللي تحتاجه من الليل.', 'Prepare what you need the night before.'], ['إذا ما قدرت، سوّ نص الخطوة. النص ينحسب.', 'If you can\'t, do half. Half counts.'], ['ضيف عادة ثانية صغيرة جدًا.', 'Add a second, very small habit.'], ['راجع أسبوعك واحتفل برجعتك.', 'Look back at your week and celebrate coming back.']] },
-  { id: 'procrast21', days: 21, ar: ['وداعًا للتسويف', 'خطوة الدقيقتين، وتقسيم المهام، وبداية بدون مثالية.'], en: ['Beat procrastination', 'The two-minute start, breaking tasks down, starting imperfectly.'],
+  { id: 'comeback7', days: 7, free: true, ar: ['العودة بعد الانقطاع', 'عودتك أهم من كمالك. سبعة أيام تعيدك إلى المسار بهدوء.'], en: ['Coming back', 'Returning matters more than being perfect. Seven gentle days.'],
+    steps: [['اختر عادة واحدة كانت تريحك، وأدّها اليوم بأصغر صورة.', 'Pick one habit that used to help you and do its smallest form today.'], ['اكتب جملة: لماذا توقفت؟ دون لوم.', 'Write one line: why did you stop? No blame.'], ['اربطها بوقت ثابت، كأن تكون بعد صلاة أو بعد القهوة.', 'Tie it to a fixed moment, like after a prayer or coffee.'], ['جهّز ما تحتاجه من الليلة السابقة.', 'Prepare what you need the night before.'], ['إن لم تستطع، فأدِّ نصف الخطوة، فالنصف يُحتسب.', 'If you can\'t, do half. Half counts.'], ['أضف عادة ثانية صغيرة جدًا.', 'Add a second, very small habit.'], ['راجع أسبوعك واحتفل بعودتك.', 'Look back at your week and celebrate coming back.']] },
+  { id: 'procrast21', days: 21, ar: ['وداعًا للتسويف', 'خطوة الدقيقتين، وتقسيم المهام، والبدء دون انتظار الكمال.'], en: ['Beat procrastination', 'The two-minute start, breaking tasks down, starting imperfectly.'],
     weeks: [['أسبوع البداية الصغيرة', 'Tiny starts'], ['أسبوع التقسيم', 'Breaking it down'], ['أسبوع الإنجاز', 'Getting it done']],
-    steps: [['اختر مهمة مأجّلة واشتغل عليها دقيقتين بس.', 'Pick a postponed task and work on it for just two minutes.'], ['قسّم مهمة كبيرة لـ 3 خطوات صغيرة.', 'Split one big task into 3 small steps.'], ['سكّر الإشعارات 25 دقيقة واشتغل.', 'Silence notifications for 25 minutes and work.'], ['سوّ أصعب مهمة أول الصبح.', 'Do the hardest task first thing.'], ['خلّص شي بنسبة 80% وسلّمه.', 'Finish something to 80% and hand it in.'], ['قول لأحد شو بتخلص اليوم.', 'Tell someone what you\'ll finish today.'], ['اكتب 3 مهام لبكرة قبل ما تنام.', 'Write 3 tasks for tomorrow before bed.']] },
-  { id: 'ramadan21', days: 21, ar: ['الاستعداد لرمضان', 'جهّز نومك وأكلك ووردك قبل الشهر بثلاث أسابيع.'], en: ['Getting ready for Ramadan', 'Prepare sleep, food and Quran reading three weeks ahead.'],
+    steps: [['اختر مهمة مؤجلة واعمل عليها دقيقتين فقط.', 'Pick a postponed task and work on it for just two minutes.'], ['قسّم مهمة كبيرة إلى 3 خطوات صغيرة.', 'Split one big task into 3 small steps.'], ['أوقف الإشعارات 25 دقيقة واعمل.', 'Silence notifications for 25 minutes and work.'], ['أنجز أصعب مهمة أول الصباح.', 'Do the hardest task first thing.'], ['أنهِ شيئًا بنسبة 80% وسلّمه.', 'Finish something to 80% and hand it in.'], ['أخبر أحدًا بما ستنجزه اليوم.', 'Tell someone what you\'ll finish today.'], ['اكتب 3 مهام للغد قبل أن تنام.', 'Write 3 tasks for tomorrow before bed.']] },
+  { id: 'ramadan21', days: 21, ar: ['الاستعداد لرمضان', 'جهّز نومك وطعامك وِردك قبل الشهر بثلاثة أسابيع.'], en: ['Getting ready for Ramadan', 'Prepare sleep, food and Quran reading three weeks ahead.'],
     weeks: [['أسبوع النوم', 'Sleep'], ['أسبوع الورد', 'Quran'], ['أسبوع النية', 'Intention']],
-    steps: [['قدّم نومك ربع ساعة الليلة.', 'Go to bed 15 minutes earlier tonight.'], ['اقرأ صفحتين من القرآن بعد الفجر.', 'Read two pages of Quran after Fajr.'], ['خفّف القهوة كوب واحد.', 'Cut one cup of coffee.'], ['اكتب خطة ختمتك: كم صفحة باليوم؟', 'Plan your khatma: how many pages a day?'], ['جرّب صيام يوم إذا تقدر.', 'Try fasting one day if you can.'], ['خفّف السكر بوجبة وحدة.', 'Cut sugar from one meal.'], ['اكتب نيّتك لرمضان بجملة.', 'Write your Ramadan intention in one line.']] }
+    steps: [['قدّم نومك ربع ساعة الليلة.', 'Go to bed 15 minutes earlier tonight.'], ['اقرأ صفحتين من القرآن بعد الفجر.', 'Read two pages of Quran after Fajr.'], ['خفّف القهوة كوبًا واحدًا.', 'Cut one cup of coffee.'], ['اكتب خطة ختمتك: كم صفحة في اليوم؟', 'Plan your khatma: how many pages a day?'], ['جرّب صيام يوم إن استطعت.', 'Try fasting one day if you can.'], ['خفّف السكر في وجبة واحدة.', 'Cut sugar from one meal.'], ['اكتب نيّتك لرمضان في جملة.', 'Write your Ramadan intention in one line.']] }
 ); }catch(e){}
 
 /* ---------- settings: your routine ---------- */
@@ -342,7 +373,7 @@ function routineCard(){
   return `<h3>${ic('calendar')} <span>${L('روتينك', 'Your routine')}</span></h3>
     ${row(L('ابنِ يومي', 'Build my day'), L('روتين جاهز من 5 أسئلة', 'A ready routine from 5 questions'), 'afaqP4BuildDay()')}
     ${row(L('مواقيت الصلاة', 'Prayer times'), c ? esc((CITIES.find(x => x[0] === c.city) || [])[AR() ? 1 : 2] || '') + ' · ' + esc(METHOD_NAMES()[c.method] || '') : L('اختر مدينتك', 'Pick your city'), 'afaqP4PrayerSetup()')}
-    ${row(L('جدول المناوبات', 'Shift rotation'), sh && pro ? L(`نمط ${sh.pattern.length} أيام`, `${sh.pattern.length}-day pattern`) + (de ? ' · ' + L(`يومك ينتهي ${de} الفجر`, `day ends ${de} AM`) : '') : L('4×4، صباحي وليلي، 12/36، أو نمطك', '4×4, day/night, 12/36, or your own'), 'afaqP4ShiftSetup()', true)}
+    ${row(L('جدول المناوبات', 'Shift rotation'), sh && pro ? L(`نمط ${sh.pattern.length} أيام`, `${sh.pattern.length}-day pattern`) + (de ? ' · ' + L(`ينتهي يومك ${de} فجرًا`, `day ends ${de} AM`) : '') : L('4×4، صباحي وليلي، 12/36، أو نمطك الخاص', '4×4, day/night, 12/36, or your own'), 'afaqP4ShiftSetup()', true)}
     ${row(L('حصاد الأسبوع', 'Weekly harvest'), L('تقرير أسبوعك الماضي', 'Last week\'s report'), 'afaqP4Report()')}`;
 }
 function enhanceSettings(){
@@ -356,22 +387,22 @@ function enhanceSettings(){
 function homeExtras(scr){
   const today2 = scr.querySelector('.v2-today');
   if(today2 && !document.getElementById('p4Modes')){ today2.insertAdjacentHTML('afterend', `<div class="card p4-modecard" id="p4ModeCard">${modesBar()}
-    <div class="p4-quick"><button type="button" onclick="afaqP4Rescue()">😮‍💨 ${L('اليوم متعبني', 'Rough day')}</button><button type="button" onclick="afaqP4Report()">🌱 ${L('حصاد الأسبوع', 'Weekly harvest')}</button></div></div>`); }
+    <div class="p4-quick"><button type="button" onclick="afaqP4Rescue()">😮‍💨 ${L('أتعبني اليوم', 'Rough day')}</button><button type="button" onclick="afaqP4Report()">🌱 ${L('حصاد الأسبوع', 'Weekly harvest')}</button></div></div>`); }
   const lastWs = addK(E().weekStart(todayKey()), -7); const seen = getData(K4.REPORT, '');
   if(seen !== lastWs && !document.getElementById('p4ReportCard')){ const st = weekStats(lastWs); if(st.d + st.m >= 5){ const mc = document.getElementById('p4ModeCard');
     if(mc) mc.insertAdjacentHTML('afterend', `<div class="card p4-reportcard" id="p4ReportCard" onclick="afaqP4Report()"><b>${L('حصاد أسبوعك جاهز 🌱', 'Your weekly harvest is ready 🌱')}</b><span>${st.pct}% · ${L(`أنجزت ${st.d} من ${st.d + st.m}`, `${st.d} of ${st.d + st.m} done`)}</span></div>`); } }
   if(!getData(K4.BUILT, '') && E().selected().length <= 2 && !document.getElementById('p4BuildCard')){
     const sec = scr.querySelector('.v2-section-title');
-    if(sec) sec.insertAdjacentHTML('beforebegin', `<div class="card p4-buildcard" id="p4BuildCard"><b>${L('ابنِ يومي بدقيقة', 'Build my day in a minute')}</b><p>${L('5 أسئلة عن صحيانك ودوامك والصلاة، ونجهّز لك روتين يناسبك.', '5 questions on your wake time, work and prayers, and we set up a routine that fits.')}</p><button class="btn btn-primary" onclick="afaqP4BuildDay()">${L('يلا نبدأ', 'Let\'s start')}</button></div>`);
+    if(sec) sec.insertAdjacentHTML('beforebegin', `<div class="card p4-buildcard" id="p4BuildCard"><b>${L('ابنِ يومك في دقيقة', 'Build my day in a minute')}</b><p>${L('5 أسئلة عن استيقاظك وعملك والصلاة، ونجهّز لك روتينًا يناسبك.', '5 questions on your wake time, work and prayers, and we set up a routine that fits.')}</p><button class="btn btn-primary" onclick="afaqP4BuildDay()">${L('لنبدأ', 'Let\'s start')}</button></div>`);
   }
 }
 
 /* ---------- paywall wording ---------- */
 window.AFAQ_P4 = { PT, prayerOn, prayerToday: () => prayerOn(todayKey()), prayerName: p => PNAMES()[p], fmt, homeExtras, syncAlarms, report, planFor: () => planFor(), setMode, rescuesLeft, CITIES,
-  paywallHead: src => src === 'habits' ? [L('طموحك أكبر من خمس عادات 🌱', 'Your ambition is bigger than five habits 🌱'), L('كمّل بناء روتينك بلا حدود، مع مدربك وتقاريرك.', 'Keep building without limits, with your coach and reports.')]
-    : src === 'rescue' ? [L('أيامك الصعبة ما تكسر سلسلتك', 'Hard days won\'t break your streak'), L('إنقاذ اليوم بلا حد، وأهداف مختلفة لكل نوع يوم.', 'Unlimited rough-day rescues, and targets per day type.')]
-    : src === 'shifts' || src === 'modes' ? [L('روتين يتبع دوامك', 'A routine that follows your shifts'), L('مناوبات، يوم متعب، سفر، ويومك ينتهي الساعة اللي تختارها.', 'Shift patterns, tired and travel days, and your own end-of-day hour.')]
-    : src === 'prayer' ? [L('عاداتك حول صلاتك', 'Your habits around your prayers'), L('اربط كل عاداتك بمواقيت الصلاة، وتتحرك التذكيرات معها طول السنة.', 'Link all your habits to prayer times, with reminders that move all year.')]
+  paywallHead: src => src === 'habits' ? [L('طموحك أكبر من خمس عادات 🌱', 'Your ambition is bigger than five habits 🌱'), L('واصل بناء روتينك بلا حدود، مع مدربك وتقاريرك.', 'Keep building without limits, with your coach and reports.')]
+    : src === 'rescue' ? [L('أيامك الصعبة لا تقطع سلسلتك', 'Hard days won\'t break your streak'), L('إنقاذ اليوم بلا حدود، وأهداف مختلفة لكل نوع يوم.', 'Unlimited rough-day rescues, and targets per day type.')]
+    : src === 'shifts' || src === 'modes' ? [L('روتين يتبع دوامك', 'A routine that follows your shifts'), L('مناوبات، ويوم متعب، وسفر، وينتهي يومك في الساعة التي تختارها.', 'Shift patterns, tired and travel days, and your own end-of-day hour.')]
+    : src === 'prayer' ? [L('عاداتك حول صلاتك', 'Your habits around your prayers'), L('اربط كل عاداتك بمواقيت الصلاة، وتتحرك التذكيرات معها طوال السنة.', 'Link all your habits to prayer times, with reminders that move all year.')]
     : null };
 function refresh(){ if(E()) E().refreshAll(); if(document.getElementById('p4RoutineCard')) enhanceSettings(); }
 
@@ -383,7 +414,78 @@ if(typeof window.addCustomHabit === 'function'){
     const list = getData(K.CUSTOM_HABITS, []) || []; if(list.length <= before) return;
     const id = list[list.length - 1].id; const sel = E().selected().slice(); if(sel.includes(id)) return;
     if(isPro()){ sel.push(id); setData(K.HABITS_SEL, sel); E().bust(); return; }
-    setTimeout(() => { showToast(L('انحفظت عادتك ✓ وتنتظرك بالقائمة لين يصير لها مكان باللوحة', 'Your habit is saved ✓ and waits in your list until there is room on the board')); paywall('habits'); }, 400);
+    setTimeout(() => { showToast(L('حُفظت عادتك ✓ وهي تنتظرك في القائمة حتى يتوفر لها مكان في اللوحة', 'Your habit is saved ✓ and waits in your list until there is room on the board')); paywall('habits'); }, 400);
+  };
+}
+
+/* ---------- tips library: 14 topics + general, no repeats ---------- */
+try{
+  const T = window.AFAQ_TIPS;
+  if(T && typeof TIPS_VAULT !== 'undefined'){
+    const map = { 'إنتاجية': 'productivity', 'صحة': 'health', 'وعي': 'mind', 'Productivity': 'productivity', 'Health': 'health', 'Mindset': 'mind' };
+    ['ar', 'en'].forEach(lang => {
+      const v = TIPS_VAULT[lang]; if(!v) return; const li = lang === 'ar' ? 1 : 2;
+      const name = id => { const c = T.cats.find(x => x[0] === id); return c ? c[li] : id; };
+      const old = (v.items || []).map(it => ({ cat: name(map[it.cat] || 'mind'), text: it.text }));
+      const seen = {}; const items = [];
+      old.concat(T.items.map(it => ({ cat: name(it[0]), text: it[li] }))).forEach(it => { if(!seen[it.text]){ seen[it.text] = 1; items.push(it); } });
+      const general = lang === 'ar' ? 'منوّعة' : 'Mixed';
+      ((window.AFAQ_CONTENT || {})[lang === 'ar' ? 'AR_DAILY_TIPS' : 'EN_DAILY_TIPS'] || []).forEach(t => { if(!seen[t]){ seen[t] = 1; items.push({ cat: general, text: t }); } });
+      v.cats = T.cats.map(c => c[li]).concat([general]); v.items = items;
+    });
+  }
+}catch(e){}
+/* new tip: never show a tip again until the whole library has been seen */
+if(typeof pickRandom === 'function'){
+  const _pick = pickRandom;
+  window.pickRandom = pickRandom = function(arr, exclude){
+    const isTips = typeof AR_DAILY_TIPS !== 'undefined' && (arr === AR_DAILY_TIPS || arr === EN_DAILY_TIPS);
+    if(!isTips || !arr || arr.length < 3) return _pick(arr, exclude);
+    const key = P + 'tips_seen_' + (arr === AR_DAILY_TIPS ? 'ar' : 'en');
+    let seenList = getData(key, []); if(!Array.isArray(seenList)) seenList = [];
+    let left = []; const seenSet = new Set(seenList);
+    for(let i = 0; i < arr.length; i++) if(!seenSet.has(i) && arr[i] !== exclude) left.push(i);
+    if(!left.length){ seenList = []; left = arr.map((_, i) => i).filter(i => arr[i] !== exclude); }
+    const idx = left[Math.floor(Math.random() * left.length)]; seenList.push(idx);
+    setData(key, seenList.slice(-Math.max(1, arr.length - 1)));
+    return arr[idx];
+  };
+}
+
+/* ---------- reading list (titles, authors, our own summaries, no links) ---------- */
+let pickCat = '';
+function picksHtml(){
+  const lang = currentLibraryLang === 'en' ? 'en' : 'ar'; const list = (window.AFAQ_BOOKS || {})[lang] || [];
+  const cats = [...new Set(list.map(b => b[2]))]; const all = L('الكل', 'All');
+  const mine = (getData(K.BOOKS, []) || []).map(b => (b.title || '').trim());
+  const shown = list.filter(b => !pickCat || b[2] === pickCat);
+  return `<div class="library-note">${L(`${list.length} كتابًا مقترحًا بعناوينها ومؤلفيها وملخص قصير كتبناه بأنفسنا. لا نوفّر نصوص هذه الكتب، ويمكنك إضافة أي كتاب إلى متابعة قراءتك.`, `${list.length} suggested books with title, author and a short summary we wrote ourselves. We don't provide the books' text; add any of them to your reading tracker.`)}</div>
+    <div class="tip-filter-row p4-pickcats"><button class="btn-chip${!pickCat ? ' active' : ''}" onclick="afaqP4PickCat('')">${all}</button>${cats.map(c => `<button class="btn-chip${pickCat === c ? ' active' : ''}" onclick="afaqP4PickCat('${esc(c).replace(/'/g, '&#39;')}')">${esc(c)}</button>`).join('')}</div>
+    ${shown.map(b => { const i = list.indexOf(b); const added = mine.includes(b[0].trim());
+      return `<div class="library-card"><h3>${ic('book-open', 'icon-sm')} ${esc(b[0])}</h3><div class="meta"><span class="library-pill">${esc(b[1])}</span><span class="library-pill">${esc(b[2])}</span></div><p>${esc(b[3])}</p>
+      <div class="library-actions"><button class="btn ${added ? 'btn-outline' : 'btn-primary'}" ${added ? 'disabled' : ''} onclick="afaqP4AddPick('${lang}',${i})">${added ? L('في قائمة قراءتك ✓', 'In your reading list ✓') : L('أضفه إلى قراءتي', 'Add to my reading')}</button></div></div>`; }).join('')}`;
+}
+window.afaqP4PickCat = function(c){ pickCat = c; const el = document.getElementById('libraryList'); if(el) el.innerHTML = picksHtml(); };
+window.afaqP4AddPick = function(lang, i){
+  const b = ((window.AFAQ_BOOKS || {})[lang] || [])[i]; if(!b) return;
+  const list = getData(K.BOOKS, []) || []; if(list.some(x => (x.title || '').trim() === b[0].trim())) return;
+  list.push({ title: b[0], author: b[1], status: 'reading', rating: 0 }); setData(K.BOOKS, list);
+  haptic('success'); showToast(L('أُضيف إلى قائمة قراءتك ✓', 'Added to your reading list ✓'));
+  const el = document.getElementById('libraryList'); if(el) el.innerHTML = picksHtml();
+};
+function ensurePicksTab(){
+  const audio = document.getElementById('libraryAudioTab'); if(!audio || document.getElementById('libraryPicksTab')) return;
+  audio.insertAdjacentHTML('afterend', `<button class="btn-chip" id="libraryPicksTab" onclick="renderLibrary('picks')"></button>`);
+}
+if(typeof renderLibrary === 'function'){
+  const _rl = renderLibrary;
+  window.renderLibrary = renderLibrary = function(type){
+    ensurePicksTab();
+    const tab = document.getElementById('libraryPicksTab'); if(tab) tab.textContent = L('قائمة قراءة مقترحة', 'Reading list');
+    if(type !== 'picks'){ _rl(type); if(tab) tab.classList.remove('active'); return; }
+    _rl('books'); currentLibraryType = 'picks';
+    document.getElementById('libraryBooksTab')?.classList.remove('active'); if(tab) tab.classList.add('active');
+    const el = document.getElementById('libraryList'); if(el) el.innerHTML = picksHtml();
   };
 }
 

@@ -235,3 +235,8 @@ html[dir="ltr"] .p4-srow .chev{ transform:scaleX(-1); }
 .p3-heat i.done.partial{ background:color-mix(in srgb,var(--primary) 45%,transparent); }
 .p3-legend i.partial{ background:color-mix(in srgb,var(--primary) 45%,transparent); }
 @media (prefers-reduced-motion: reduce){ .p4-mode{ transition:none; } }
+.p4-trows{ display:flex; flex-direction:column; gap:8px; }
+.p4-trow{ display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; padding:6px 14px; margin-top:8px; border-radius:14px; background:var(--surface-2); }
+.p4-trows .p4-trow{ margin-top:0; }
+.p4-trow span{ font-size:14px; font-weight:700; color:var(--text-primary); }
+.p4-trow input[type="time"]{ min-height:44px; min-width:120px; padding:0 10px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface); color:var(--text-primary); font-family:inherit; font-size:16px; }
