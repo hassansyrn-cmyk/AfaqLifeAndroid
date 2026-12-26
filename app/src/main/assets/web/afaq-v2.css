@@ -28,7 +28,8 @@
   --shadow-soft:0 10px 24px -16px rgba(0,0,0,.7);
 }
 
-body{ background:var(--bg) var(--aurora) fixed; -webkit-font-smoothing:antialiased; }
+html{background-color:var(--bg)}
+body{ background-color:var(--bg); background-image:var(--aurora); background-attachment:fixed; -webkit-font-smoothing:antialiased; }
 .blob{ opacity:.18; }
 
 /* ---------- Top bar: glass ---------- */

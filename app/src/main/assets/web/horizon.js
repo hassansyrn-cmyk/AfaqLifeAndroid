@@ -409,9 +409,9 @@ window.addEventListener('afaq:done',e=>{
   };
   const week=()=>Array.from({length:7},(_,i)=>dayKey(-i)).every(allDone);
   clearTimeout(milestone);
-  const id=e.detail;
+  const id=e.detail,origin=navStack[navStack.length-1];
   milestone=setTimeout(()=>{
-    if(document.hidden||today!==todayKey()||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show,#start26')||!E.doneOn(id,today))return;
+    if(document.hidden||today!==todayKey()||navStack[navStack.length-1]!==origin||document.querySelector('.v2-sheet.show,#start26')||!E.doneOn(id,today))return;
     if(!read('reviewed',false)&&native?.requestWeekReview&&week()){
       save('reviewed',true);save('reviewDay',today);native.requestWeekReview();return;
     }

@@ -34,7 +34,7 @@ function welcome(){
  function paint(){
    const titles=[t('ما الذي تودّ تحسينه؟','What would you like to improve?'),t('ثلاث عادات تناسبك','Three habits for you'),t('متى يبدأ يومك؟','When does your day start?')];
    const intro=[t('اختر مجالًا أو أكثر لنقترح خطواتك الأولى.','Pick one or more areas to begin.'),t('يمكنك الاكتفاء بعادة واحدة، وتعديل خطتك لاحقًا.','Keep even just one habit. You can edit your plan later.'),t('يمكن أن ينتهي الدوام في اليوم التالي. أدخل ساعات مناوبتك الحالية.','Overnight hours are welcome. Enter your current shift.')];
-   const form=step===0?categories.map(([id,a,b],i)=>btn('area'+i,(chosen.includes(i)?'✓  ':'')+t(a,b),'full',chosen.includes(i))).join(''):
+   const form=step===0?'<div class="areas">'+categories.map(([id,a,b],i)=>btn('area'+i,(chosen.includes(i)?'✓  ':'')+t(a,b),'full',chosen.includes(i))).join('')+'</div>':
     step===1?ids.map(x=>btn(x.id,(x.on?'✓  ':'')+E.label(x.id),'full',x.on)).join(''):
     input('wake',t('الاستيقاظ','Wake up'),wake)+'<label>'+t('نظام العمل','Work pattern')+'<select id="workMode">'+
      [['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work hours')]].map(([id,n])=>'<option value="'+id+'" '+(mode===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+

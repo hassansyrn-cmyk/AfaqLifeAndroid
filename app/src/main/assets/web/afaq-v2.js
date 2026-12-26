@@ -130,7 +130,7 @@ function renderHomeV2(){
 
   scr.innerHTML = `<div class="v2-home v2-stagger">
     <div class="v2-hello">
-      <div><h1>${greeting()} ${new Date().getHours() < 12 ? '☀️' : '🌙'}</h1><div class="v2-date">${formatArabicDate()}</div></div>
+      <div><h1>${greeting()} ${new Date().getHours() >= 5 && new Date().getHours() < 18 ? '☀️' : '🌙'}</h1><div class="v2-date">${formatArabicDate()}</div></div>
       <div class="v2-level" onclick="go('achievements')" title="${L('المستوى', 'Level')}">
         <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border)" stroke-width="4"/><circle cx="28" cy="28" r="24" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 24}" stroke-dashoffset="${2 * Math.PI * 24 * (1 - progress / 100)}" style="transition:stroke-dashoffset 1s"/></svg>
         <div class="lv"><span id="heroLevel">${level}</span><small>${L('المستوى', 'LEVEL')}</small></div>

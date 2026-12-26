@@ -134,5 +134,14 @@
 .pw .pw-plans{padding-top:10px}
 .pw-plan-txt small{white-space:normal;line-height:1.5}
 .v2-mini .mv.empty{font-size:1rem;white-space:normal}
-.v2-plan{grid-template-columns:repeat(auto-fit,minmax(2.8rem,1fr))}
+.v2-plan{display:flex;flex-wrap:wrap;justify-content:center}
+.v2-plan-item{flex:1 1 2.8rem;min-width:40px;max-width:42%;overflow-wrap:anywhere}
+.v2-today-top>div:last-child{flex:1 1 90px}
+[data-theme=dark] .blob{display:none}
+[data-theme=dark] .v2-hello .v2-date,[data-theme=dark] .hero-sub{color:#c3d2cb}
+#start26 .start-head{direction:inherit}
+#start26 .areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#start26 .areas button{padding:10px 5px;min-height:64px;margin:0}
+#start26 .areas button[aria-pressed=true]{background:#d7ede2;color:#0e5144}
+
 @media(max-width:365px){.v2-plan{gap:5px}.v2-plan-item{padding-inline:1px}}

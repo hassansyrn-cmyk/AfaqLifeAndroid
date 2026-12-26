@@ -43,6 +43,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.evaluate(()=>getData('afaq3_hz_links',{}).water),'reading');
  await p.evaluate(()=>{setData(K.LANG,'en');setData(K.THEME,'dark');localStorage.removeItem('afaq3_hz_offer')});
  await p.reload();await p.waitForTimeout(1400);await shot('english');
+ const contrast=await p.evaluate(()=>{
+   const luminance=color=>{
+     const rgb=color.match(/\d+/g).slice(0,3).map(x=>+x/255).map(n=>n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4);
+     return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+   };
+   const bg=getComputedStyle(document.body).backgroundColor;
+   if(bg.includes('rgba'))return 0;
+   return (luminance(getComputedStyle(document.querySelector('.v2-hello h1')).color)+.05)/(luminance(bg)+.05);
+ });
+ console.log('Dark greeting contrast',contrast);assert.ok(contrast>4.5);
  await p.addInitScript(()=>{window.AfaqAndroid=window.AfaqAndroid||{getProState:()=>JSON.stringify({active:true})};localStorage.removeItem('afaq3_hz_offer')});
  await p.reload();await p.waitForTimeout(1450);
  assert.equal(await p.locator('#hzCompare').count(),0);

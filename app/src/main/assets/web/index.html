@@ -3229,6 +3229,10 @@ function toggleHabitsLogDay(hId, dateStr){
   prog[hId].days[dateStr] = state;
   setData(K.HABIT_PROG, prog);
   if(state) rewardOnce('habit:'+hId+':'+dateStr, 5);
+  if(dateStr===todayKey()){
+    window.AFAQ_P3?.bust();window.AFAQ_P4?.syncAlarms();
+    if(state)window.dispatchEvent(new CustomEvent('afaq:done',{detail:hId}));
+  }
   renderHabitScreen();
 }
 
@@ -3353,6 +3357,10 @@ function fwToggleTick(hId, k){
   prog[hId].days[k] = state;
   setData(K.HABIT_PROG, prog);
   if(state) rewardOnce('habit:'+hId+':'+k, 5);
+  if(k===todayKey()){
+    window.AFAQ_P3?.bust();window.AFAQ_P4?.syncAlarms();
+    if(state)window.dispatchEvent(new CustomEvent('afaq:done',{detail:hId}));
+  }
   renderFlexWeek();
 }
 
