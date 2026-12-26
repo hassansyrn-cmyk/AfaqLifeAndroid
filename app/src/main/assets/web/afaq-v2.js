@@ -697,7 +697,7 @@ window.applyTheme = applyTheme = function(mode){ _applyTheme(mode); if(has('setS
 /* ---------- boot ---------- */
 function boot(){
   ensureInsightsScreen(); buildNav();
-  if(navStack[navStack.length - 1] === 'home') renderHomeV2();
+  if(navStack[navStack.length - 1] === 'home' && !document.querySelector('#screen-home .v2-today')) renderHomeV2();
   setTimeout(updateNav, 60); addEventListener('resize', updateNav);
   syncNativeReminders();
   if(has('setSystemTheme')) bridge().setSystemTheme(getData(K.THEME, 'light') === 'dark');

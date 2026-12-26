@@ -202,12 +202,25 @@ function syncAlarms(){
   const out = []; const now = Date.now(); const selected=E().selected(); const labels=new Map(selected.map(id=>[id,E().label(id)]));
   for(let off = 0; off < 35; off++){
     const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); const k = kOf(d); const pt = prayerOn(k);
+    const month=typeof window!=='undefined' ? window.AfaqMonth : null;
+    if(month?.day(k)){
+      const names={suhoor:L('وقت السحور','Suhoor'),iftar:L('استعد للإفطار','Prepare for iftar'),reading:L('ورد القرآن','Quran reading')};
+      const notes={suhoor:L('نحو 45 دقيقة قبل الفجر','About 45 minutes before Fajr'),iftar:L('نحو 10 دقائق قبل المغرب','About 10 minutes before Maghrib'),reading:L('لحظات هادئة لوردك اليومي','Time for your daily reading')};
+      for(const [kind,m] of month.alerts(k,pt)){
+        const at=new Date(d);at.setHours(0,m,0,0);
+        if(at.getTime()>now)out.push({at:at.getTime(),day:k,t:names[kind],b:notes[kind]});
+      }
+    }
     selected.forEach(id => {
       const s = E().sched(id); if(!E().isDue(id, k)) return; if(off === 0 && E().doneOn(id, todayKey())) return;
       let min = null;
       if(s.tod === 'prayer' && s.prayer && s.remindPrayer && pt) min = pt[s.prayer.p] + (s.prayer.off || 0);
       else if(s.tod !== 'prayer' && s.remind && /^\d{2}:\d{2}$/.test(s.remind)){ const [h, m] = s.remind.split(':').map(Number); min = h * 60 + m; }
       if(min === null) return;
+      if(id==='water'&&month?.day(k)&&month.quiet()){
+        if(!pt)return;
+        if(min>=pt.fajr&&min<=pt.maghrib) min=pt.maghrib+30;
+      }
       const at = new Date(d); at.setHours(0, 0, 0, 0); at.setMinutes(min); if(at.getTime() <= now) return;
       const g = E().goalFor(id, k);
       out.push({ at: at.getTime(), id, day:k, ar:AR(), goal:g?.amount||1, t: L(`حان وقت: ${labels.get(id)}`, `Time for: ${labels.get(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });

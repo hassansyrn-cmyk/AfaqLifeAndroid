@@ -10,7 +10,20 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.route('https://**/*',route=>route.abort());
  await p.goto('file://'+process.cwd()+'/app/src/main/assets/web/index.html');
  const shot=async n=>{await p.waitForTimeout(600);await p.screenshot({path:'captures/'+n+width+'.png'});};
- await p.waitForTimeout(1500);await shot('launch');
+ await p.waitForTimeout(1400);await shot('first');
+ assert.equal(await p.locator('#hzCompare').count(),0);
+ await p.click('[data-hz=hub]');await p.click('[data-hz=ramadan]');await shot('setup');
+ await p.fill('#rmStart',await p.evaluate(()=>AfaqMonth.local()));
+ await p.click('[data-rm=save]');await p.waitForTimeout(500);
+ await p.click('.rm-sheet.show [data-rm=five]');await shot('ramadan');
+ assert.equal(await p.evaluate(()=>getData('afaq3_ramadan_log',{})[AfaqMonth.local()].pages),5);
+ await p.reload();await p.waitForTimeout(1400);
+ assert.equal(await p.locator('.rm-banner').count(),1);
+ await p.click('.rm-banner');await p.click('[data-rm=edit]');await p.click('[data-rm=pause]');
+ await p.evaluate(()=>{setData('afaq3_hz_first',dateKeyOffset(9));setData('afaq3_hz_offer',dateKeyOffset(6))});
+ await p.reload();await p.waitForTimeout(1300);assert.equal(await p.locator('#hzCompare').count(),0);
+ await p.evaluate(()=>setData('afaq3_hz_offer',dateKeyOffset(7)));
+ await p.reload();await p.waitForTimeout(1400);await shot('launch');
  assert.equal(await p.locator('#hzCompare').count(),1);
  assert.ok(await p.locator('#hzCompare').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await p.click('[data-hz=subscribe]');await shot('plans');
@@ -31,32 +44,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.reload();await p.waitForTimeout(1450);
  assert.equal(await p.locator('#hzCompare').count(),0);
  assert.equal(await p.locator('[data-hz=compare]').count(),0);
- await p.addInitScript(()=>{
-   const mock={getProState:()=>JSON.stringify({active:true}),supportsSteps:()=>true,vaultEnabled:()=>true,
-     healthMetric:key=>setTimeout(()=>hzMetric(key,key==='sleep'?367:4100),30),
-     vaultAction:(action,raw)=>{
-       const payload=JSON.parse(raw);
-       if(action==='login')setTimeout(()=>hzVaultResult('ready',''),40);
-       if(action==='sync')setTimeout(()=>hzVaultResult('synced',JSON.stringify({...payload.days,['reading:'+todayKey()]:true})),40);
-       if(action==='pair')setTimeout(()=>hzVaultResult('pair',JSON.stringify({state:'active',day:3,mine:2,other:3,cheers:1,checked:payload.op==='check'})),40);
-     }
-   };window.AfaqAndroid=mock;setDataForTest();
-   function setDataForTest(){localStorage.setItem('afaq3_lang','"ar"');}
- });
- await p.reload();await p.waitForTimeout(850);
- await p.click('[data-hz=hub]');
- await p.click('details:has(#metric-sleep) summary');
- await p.click('[data-hz=metric-sleep]');
- await p.waitForFunction(()=>document.getElementById('metric-sleep').textContent.includes('367'));
- await p.click('[data-hz=vault]');await p.fill('#hzEmail','demo@example.invalid');await p.fill('#hzPassword','example-only');
- await p.click('[data-hz=auth-login]');await p.waitForSelector('#hzPhrase');await p.waitForTimeout(500);
- await p.fill('#hzPhrase','temporary-test-value');await p.fill('#hzRepeat','temporary-test-value');
- await p.click('[data-hz=auth-sync]');
- await p.waitForSelector('[data-hz=auth-stopSync]');
- await p.waitForFunction(()=>AFAQ_P3.doneOn('reading',todayKey()));
- await p.click('#hzVault.show [data-hz=partner]');
- await p.click('[data-hz=pair-check]');await p.waitForSelector('[data-hz=pair-check]',{state:'detached'});
- await shot('partner-simulated');
+ assert.equal(await p.locator('[data-hz=partner]').count(),0);
  assert.deepEqual(errors,[]);await p.close();
  }
  }finally{await b.close()}

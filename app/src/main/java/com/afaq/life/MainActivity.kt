@@ -247,7 +247,7 @@ class MainActivity : ComponentActivity() {
 
         consentManager = AdConsentManager(this)
         proBilling = ProBilling(this)
-        proBilling.start()
+
 
         webView = WebView(this)
         webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
@@ -320,9 +320,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             webView.loadUrl(LOCAL_INDEX_URL)
         } else {
-            webView.restoreState(savedInstanceState)
+            if (webView.restoreState(savedInstanceState) == null) webView.loadUrl(LOCAL_INDEX_URL)
         }
 
+    }
+
+    private var servicesStarted = false
+    private fun startServices() {
+        if (servicesStarted || isDestroyed || isFinishing) return
+        servicesStarted = true
+        proBilling.start()
         // Start Consent process and load Ads when allowed
         consentManager.gatherConsent(object : AdConsentManager.ConsentListener {
             override fun onConsentCompleted(canRequestAds: Boolean) {
@@ -513,6 +520,7 @@ class MainActivity : ComponentActivity() {
                 val isDebug = BuildConfig.DEBUG
                 webView.evaluateJavascript("window.isAfaqDebug = $isDebug;", null)
                 pageLoaded = true
+                webView.postDelayed({ startServices() }, 250L)
                 openPendingTargetScreen()
                 // Ensure JavaScript UI is updated when the page finishes loading
                 updatePrivacyButtonStateInJS()
@@ -615,7 +623,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         adView?.resume()
-        if (::proBilling.isInitialized) proBilling.refresh()
+        if (servicesStarted) proBilling.refresh()
     }
 
     /**

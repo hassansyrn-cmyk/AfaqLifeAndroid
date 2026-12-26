@@ -49,7 +49,7 @@ function rotationKind(k){
 }
 // يوم غير معلّم: المناوبة إذا موجودة، وإلا الجمعة والسبت إجازة والباقي دوام
 function isWork(k){ const f = flexDay(k); if(['morning','evening','night'].includes(cached(KM.MODE,{})[k])) return true; if(f) return f === 'work'; const r = rotationKind(k); if(r) return r !== 'off'; const d = fromKey(k).getDay(); return d !== 5 && d !== 6; }
-function dayMode(k){ const m = cached(KM.MODE, {})[k]; if(m === 'tired' || m === 'travel' || m === 'excused' || (isPro() && ['busy','exam','ramadan','night','morning','evening'].includes(m))) return m; return isWork(k) ? 'work' : 'off'; }
+function dayMode(k){ const m = cached(KM.MODE, {})[k]; if(m === 'tired' || m === 'travel' || m === 'excused' || (isPro() && ['busy','exam','ramadan','night','morning','evening'].includes(m))) return m; if(window.AfaqMonth?.day(k))return 'ramadan'; return isWork(k) ? 'work' : 'off'; }
 function isPartial(id, k){ const pa = cached(KM.PARTIAL, {}); return !!(pa[id] && pa[id][k]); }
 function doneOn(id, k){ const p = cached(K.HABIT_PROG, {}); return !!(p[id] && p[id].days && p[id].days[k]); }
 function weekCount(id, k, uptoExclusive){
@@ -295,9 +295,9 @@ function coachCard(){
     <button class="p3-link" onclick="go('habit-stats')">${L('التحليل الكامل ›', 'Full analysis ›')}</button></div>`;
 }
 window.afaqP3ApplyTip = function(){
-  const c = coach(); if(!c.tip) return; const s = sched(c.tip.id);
+  const c = coach(); if(!c.tip||!isPro()) return; const s = sched(c.tip.id);
   if(c.tip.kind === 'weekly'){ s.freq = 'weekly'; s.times = 3; } else if(c.tip.kind === 'off') s.freq = 'off'; else if(c.tip.kind === 'work') s.freq = 'work';
-  setSched(c.tip.id, s); showToast(L('تم ✓ عُدّلت الجدولة', 'Done ✓ schedule updated')); haptic('success'); refreshAll();
+  setSched(c.tip.id, s); window.AFAQ_P4?.syncAlarms(); showToast(L('تم ✓ عُدّلت الجدولة', 'Done ✓ schedule updated')); haptic('success'); refreshAll();
 };
 window.afaqP3DismissTip = function(){ const c = coach(); setData(KS.COACH, { dismissed: c.week + ':' + (c.tip ? c.tip.id + c.tip.kind : '') }); refreshAll(); };
 

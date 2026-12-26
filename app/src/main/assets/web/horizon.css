@@ -61,3 +61,20 @@
 #hzPairBody bdi{display:block;padding:12px;font:600 15px/1.5 monospace;direction:ltr;user-select:all;background:var(--bg);border-radius:14px}
 #hzStatus:not(:empty){padding:10px;background:var(--bg);color:var(--text-primary);border-radius:14px}
 .hz output{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.hz .rm-art,.hz .rm-banner,.hz .rm-link{background:linear-gradient(90deg,transparent 18%,#091d33aa 60%),#0a223a url(ramadan.webp) left center/cover no-repeat;color:#fff}
+.hz .rm-link,.hz .rm-banner{text-align:right;padding:16px;min-height:82px;font-weight:700}
+.hz .rm-banner span,.hz .rm-banner strong{display:block}
+.hz .rm-banner span{font-size:.88em;color:#ffe3aa}
+.rm input[type=checkbox]{width:23px;height:23px;min-height:23px;accent-color:#116155;flex-shrink:0}
+.rm .rm-check{display:flex;gap:12px;margin:14px 0}
+.rm .rm-grid,.rm .rm-times,.rm .rm-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.rm .rm-times{grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;border-radius:16px;background:var(--bg);padding:12px 4px}
+.rm .rm-days{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rm .rm-days button{padding:4px;min-height:44px}
+.rm .marked:not(.primary){background:#17846826;border-color:#29836c}
+.rm .row>*{flex:1 1 65px}
+.rm .rm-error{color:var(--danger)}
+.rm .row label{min-width:0}
+.v2-home.v2-stagger>*{animation:none}
+.v2-backdrop,.topbar,.bottom-nav.v2-nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+.bottom-nav.v2-nav,.topbar{background:var(--surface)}

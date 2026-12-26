@@ -682,7 +682,7 @@
   <!-- ===== HOME ===== -->
   <div class="screen" id="screen-home">
     <div class="hero-panel">
-      <img class="hero-logo" id="heroLogoImg" src="assets/icons/icon-512.png" alt="آفاق" onerror="this.style.display='none'">
+      <img class="hero-logo" id="heroLogoImg" src="assets/icons/icon-192.png" alt="آفاق" onerror="this.style.display='none'">
       <p class="eyebrow" data-i18n="app_title">آفاق</p>
       <h1 class="hero-title" data-i18n="welcome_title">أهلًا بك في آفاق</h1>
       <p class="hero-sub" data-i18n="welcome_sub">خطوة صغيرة اليوم تصنع فرقًا مع الوقت</p>
@@ -4438,7 +4438,7 @@ function afaqApplyNotifyChipsUI(){
 function afaqSmartNotifyMessage(lang){
   const chips = afaqGetNotifyChips();
   const pool = [];
-  if(chips.water) pool.push(lang==='ar' ? {t:'وقت شرب الماء 💧', b:'خذ رشفة ماء الآن، فجسمك يستحق.'} : {t:'Water Break 💧', b:'Take a sip of water right now.'});
+  if(chips.water && !window.AfaqMonth?.quiet()) pool.push(lang==='ar' ? {t:'وقت شرب الماء 💧', b:'خذ رشفة ماء الآن، فجسمك يستحق.'} : {t:'Water Break 💧', b:'Take a sip of water right now.'});
   if(chips.breathe) pool.push(lang==='ar' ? {t:'نفس عميق 🌿', b:'توقف عن عملك دقيقة وخذ 3 أنفاس عميقة.'} : {t:'Deep Breath 🌿', b:'Pause and take 3 deep breaths.'});
   if(chips.tips) pool.push({t: lang==='ar'?'نصيحة آفاق ✨':'Afaq Tip ✨', b: pickRandom(lang==='ar'?AR_DAILY_TIPS:EN_DAILY_TIPS)});
   if(chips.habits) pool.push(lang==='ar' ? {t:'تذكير عادة ✅', b:'راجع لوحة عاداتك وسجل تقدمك اليوم.'} : {t:'Habit Check ✅', b:'Check your habit board and log today.'});
@@ -4882,6 +4882,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="afaq-pro3.js"></script>
 <script src="afaq-pro4.js"></script>
 <link rel="stylesheet" href="horizon.css">
+<script src="ramadan.js"></script>
 <script src="horizon.js"></script>
 </body>
 </html>

@@ -35,6 +35,11 @@ class AfaqAndroid(
 ) {
 
     @JavascriptInterface
+    fun homePainted() {
+        if (BuildConfig.DEBUG) android.util.Log.i("AfaqQA","HomeReady")
+    }
+
+    @JavascriptInterface
     fun supportsSteps(): Boolean = Build.VERSION.SDK_INT >= 34
 
     @JavascriptInterface

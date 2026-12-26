@@ -1,7 +1,7 @@
-name: Horizon checks
+name: Afaq Ramadan QA
 on:
   push:
-    branches: [feature/afaq-horizon]
+    branches: [feature/afaq-ramadan-26]
 permissions:
   contents: read
 jobs:
@@ -16,24 +16,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: node tests/horizon.cjs
+      - run: node tests/horizon.cjs && node tests/ramadan.cjs
       - name: Check mobile layouts
         run: |
           npm install --no-save playwright@1.55.1
           node tests/mobile.cjs
+          node tests/nav-shots.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: horizon-screens
+          name: ramadan-screens
           path: captures/*.png
       - name: Android debug and unit tests
         if: always()
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-          bash gradlew testDebugUnitTest assembleDebug
+          bash gradlew testDebugUnitTest assembleDebug bundleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: afaq-horizon-debug
+          name: afaq-ramadan-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
@@ -47,7 +48,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: afaq-horizon-debug
+          name: afaq-ramadan-debug
           path: app/build/outputs/apk/debug
       - name: Allow the runner user to use KVM
         run: sudo setfacl -m u:"$USER":rw /dev/kvm

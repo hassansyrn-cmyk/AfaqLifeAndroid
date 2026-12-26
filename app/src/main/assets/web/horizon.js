@@ -62,7 +62,7 @@ function home(){
   due.sort((a,b)=>time(a)-time(b));
   const next=due.includes(preferred)?preferred:due[0];
   const reminder=next&&time(next)<1440?' · '+AFAQ_P4.fmt(time(next)):'';
-  const content=(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  +','full primary'):'')+
+  const content=window.AfaqMonth.banner()+(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  +','full primary'):'')+
     '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+(!pro()?btn('compare',tr('✦ آفاق برو','✦ Afaq Pro'),'gold'):btn('weekly',tr('حصاد الأسبوع','Weekly review')))+'</div>';
   if(box.innerHTML!==content)box.innerHTML=content;
   box.dataset.next=next||'';
@@ -157,6 +157,7 @@ function hub(section=''){
   const prefs=[['simple',tr('واجهة مبسطة','Simple home')],['large',tr('نص أكبر','Larger text')],['contrast',tr('تباين أعلى','High contrast')],['oled',tr('أسود ليلي','OLED dark')],['hide',tr('إخفاء عرض برو عند الفتح','Hide startup offer')]];
   const content=art(tr('آفاق  /  اليوم','AFAQ  /  TODAY'),tr('كل خطوة تنمو معك','Every step grows'))+
     '<div class="row">'+btn('build',tr('ابنِ يومي','Build my day'),'primary')+btn('weekly',tr('حصاد الأسبوع','Weekly report'))+'</div>'+
+    btn('ramadan',tr('رمضان · خطتي ووردي','Ramadan · My plan'),'full rm-link')+
     (coach.tip?'<div class="panel">'+esc(coach.tip.text)+btn('coach',tr('مراجعة الجدول','Review schedule'),'full')+'</div>':'')+
     details(tr('جدول اليوم','Day profile'),'<p>'+tr('تُخفّف الأهداف الكمية عند الانشغال أو الامتحانات. خصّص باقي الأهداف من لوحة العادات.','Busy and exam days reduce amount goals. Customize other targets on the habit board.')+'</p><div class="row">'+
       [['morning','دوام صباحي','Morning'],['evening','دوام مسائي','Evening'],['night','مناوبة ليلية','Night'],['busy','مزدحم','Busy'],['exam','امتحانات','Exams'],['ramadan','رمضان','Ramadan'],['work','دوام','Work'],['off','إجازة','Rest']].map(([key,ar,en])=>btn('mode-'+key,tr(ar,en),E.dayMode(todayKey())===key?'primary':'')).join('')+'</div>')+
@@ -376,6 +377,7 @@ document.addEventListener('click',e=>{
   if(a==='learn')return go('tips-library');
   if(a.startsWith('mode-'))return afaqP4Mode(a.slice(5));
   if(a.startsWith('rows-')){save('rows',Number(a.slice(5)));E.refreshAll();hub('garden');return;}
+  if(a==='ramadan')return AfaqMonth.dashboard();
   if(a==='weekly')return afaqP4Report();
   if(a==='challenges')return go('pro-challenges');
   if(a==='widget')return afaqP3PinWidget();
@@ -402,6 +404,14 @@ document.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('afaq:subscription',()=>{if(pro()&&sheet?.id==='hzCompare')close();home();});
+window.addEventListener('afaq:month',home);
+let calendarDate=AfaqMonth.local();
+function checkDate(){
+  if(document.hidden||calendarDate===AfaqMonth.local())return;
+  calendarDate=AfaqMonth.local();E.bust();E.refreshAll();AFAQ_P4.syncAlarms();window.afaqSyncNativeReminders?.();
+}
+document.addEventListener('visibilitychange',checkDate);
+setInterval(checkDate,60000);
 function boot(){
   appearance();
   const root=document.getElementById('screen-home');
@@ -414,6 +424,9 @@ function boot(){
     pending=true;requestAnimationFrame(()=>{pending=false;home();});
   }).observe(root,{childList:true,subtree:true});
   home();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(root.querySelector('.v2-today')&&root.querySelector('#hzHome'))native?.homePainted?.();
+  }));
   const last=read('last',''),returning=last&&last<dayKey(-6);
   save('last',todayKey());
   // Pro offer: never on the first day the app is used, and at most once every 7 days.
