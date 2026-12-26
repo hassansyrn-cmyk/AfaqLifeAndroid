@@ -117,7 +117,7 @@ window.afaqP4Mode = function(mode){
   const t = todayKey(); const cur = modeOf(t);
   if(mode === cur) return;
   if(mode === 'tired'){ openRescue(); return; }
-  if(mode === 'travel' && !isPro()){ paywall('modes'); return; }
+  if(['busy','exam','ramadan','night','morning','evening','travel'].includes(mode) && !isPro()){ paywall('modes'); return; }
   setMode(t, mode); haptic('tap'); refresh(); syncAlarms();
 };
 function modesBar(){
@@ -199,10 +199,10 @@ window.afaqP4ShiftOff = function(){ localStorage.removeItem(K4.SHIFT); E().bust(
 /* ---------- reminders for each habit ---------- */
 function syncAlarms(){
   if(!has('scheduleHabitAlarms')) return;
-  const out = []; const now = Date.now();
+  const out = []; const now = Date.now(); const selected=E().selected(); const labels=new Map(selected.map(id=>[id,E().label(id)]));
   for(let off = 0; off < 35; off++){
     const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); const k = kOf(d); const pt = prayerOn(k);
-    E().selected().forEach(id => {
+    selected.forEach(id => {
       const s = E().sched(id); if(!E().isDue(id, k)) return; if(off === 0 && E().doneOn(id, todayKey())) return;
       let min = null;
       if(s.tod === 'prayer' && s.prayer && s.remindPrayer && pt) min = pt[s.prayer.p] + (s.prayer.off || 0);
@@ -210,7 +210,7 @@ function syncAlarms(){
       if(min === null) return;
       const at = new Date(d); at.setHours(0, 0, 0, 0); at.setMinutes(min); if(at.getTime() <= now) return;
       const g = E().goalFor(id, k);
-      out.push({ at: at.getTime(), t: L(`حان وقت: ${E().label(id)}`, `Time for: ${E().label(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });
+      out.push({ at: at.getTime(), t: L(`حان وقت: ${labels.get(id)}`, `Time for: ${labels.get(id)}`), b: g && g.amount > 1 ? L(`هدفك اليوم ${g.amount} ${g.unit}`, `Today's goal: ${g.amount} ${g.unit}`) : L('خطوة صغيرة الآن تُحدث فرقًا.', 'A small step now makes a difference.') });
     });
   }
   out.sort((a, b) => a.at - b.at);

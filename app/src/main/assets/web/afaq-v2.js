@@ -54,7 +54,7 @@ window.afaqHabitStreak = habitStreak;
 /* ---------- today's plan ---------- */
 function todayPlan(){
   const t = todayKey();
-  const sel = getData(K.HABITS_SEL, ['water', 'reading']);
+  const sel = getData(K.HABITS_SEL, ['water', 'reading']).filter(id=>!window.AFAQ_P3||AFAQ_P3.isDue(id,t));
   const habitsDone = sel.filter(h => habitDone(h, t)).length;
   const water = getData(K.WATER, { date: t, cups: 0 }); const cups = water.date === t ? (water.cups || 0) : 0;
   const focus = (getData(P + 'focus_log', {})[t] || 0) > 0 || (getData(P + 'breath_log', {})[t] || 0) > 0;
@@ -453,7 +453,7 @@ function renderInsights(){
   const focus = getData(P + 'focus_log', {}); const sel = getData(K.HABITS_SEL, ['water', 'reading']); const pool = afaqHabitPool(lang);
   const sumRange = (obj, a, b) => { let s = 0; for(let i = a; i < b; i++) s += (obj[dateKeyOffset(i)] || 0); return s; };
   const activeDays = (a, b) => { let s = 0; for(let i = a; i < b; i++){ const k = dateKeyOffset(i); if(log[k] || visits[k]) s++; } return s; };
-  const habitRate = (a, b) => { let d = 0, t = 0; sel.forEach(h => { for(let i = a; i < b; i++){ t++; if(habitDone(h, dateKeyOffset(i))) d++; } }); return t ? Math.round(d / t * 100) : 0; };
+  const habitRate = (a, b) => { let d = 0, t = 0; sel.forEach(h => { for(let i = a; i < b; i++){ const k=dateKeyOffset(i),status=window.AFAQ_P3?.status(h,k); if(status==='rest')continue; t++; if(habitDone(h,k)) d++; } }); return t ? Math.round(d / t * 100) : 0; };
   const moodAvg = (a, b) => { let s = 0, n = 0; for(let i = a; i < b; i++){ const v = moodScore(dateKeyOffset(i)); if(v){ s += v; n++; } } return n ? s / n : null; };
   const f7 = sumRange(focus, 0, 7), f7p = sumRange(focus, 7, 14); const hr = habitRate(0, 7), hrp = habitRate(7, 14);
   const ad = activeDays(0, 30); const m7 = moodAvg(0, 7), m7p = moodAvg(7, 14);

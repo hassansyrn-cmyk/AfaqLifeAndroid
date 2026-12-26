@@ -57,10 +57,12 @@ function home(){
   let box=document.getElementById('hzHome');
   if(!box){box=document.createElement('div');box.id='hzHome';box.className='hz';top.after(box);}
   const day=todayKey(),ids=E.selected(),due=ids.filter(id=>E.isDue(id,day)&&!E.doneOn(id,day));
+  const time=id=>{const s=E.sched(id);if(s.tod==='prayer'&&s.prayer){const pt=AFAQ_P4.prayerToday();if(pt&&Number.isFinite(pt[s.prayer.p]))return pt[s.prayer.p]+(+s.prayer.off||0);}
+    if(!s.remind)return 1500;const [h,m]=s.remind.split(':').map(Number);return h*60+m;};
+  due.sort((a,b)=>time(a)-time(b));
   const next=due.includes(preferred)?preferred:due[0];
-  const s=next?E.sched(next):{};
-  const reminder=s.remind?' · '+s.remind:'';
-  const content=(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  ＋','full primary'):'')+
+  const reminder=next&&time(next)<1440?' · '+AFAQ_P4.fmt(time(next)):'';
+  const content=(next?btn('tap',tr('التالي · ','Next · ')+E.label(next)+reminder+'  +','full primary'):'')+
     '<div class="row">'+btn('hub',tr('حديقتي وخطتي','Garden & plan'))+(!pro()?btn('compare',tr('✦ آفاق برو','✦ Afaq Pro'),'gold'):btn('vault',tr('أجهزتي','My devices')))+'</div>';
   if(box.innerHTML!==content)box.innerHTML=content;
   box.dataset.next=next||'';
@@ -118,10 +120,13 @@ function hub(section=''){
   const content=art(tr('آفاق  /  اليوم','AFAQ  /  TODAY'),tr('كل خطوة تنمو معك','Every step grows'))+
     '<div class="row">'+btn('build',tr('ابنِ يومي','Build my day'),'primary')+btn('weekly',tr('حصاد الأسبوع','Weekly report'))+'</div>'+
     (coach.tip?'<div class="panel">'+esc(coach.tip.text)+btn('coach',tr('مراجعة الجدول','Review schedule'),'full')+'</div>':'')+
-    details(tr('حديقتي','My garden'),garden(ids)+btn('widget',tr('إضافة ودجة العادات','Add habits widget'),'full'),section==='garden')+
+    details(tr('جدول اليوم','Day profile'),'<p>'+tr('تُخفّف الأهداف الكمية عند الانشغال أو الامتحانات. خصّص باقي الأهداف من لوحة العادات.','Busy and exam days reduce amount goals. Customize other targets on the habit board.')+'</p><div class="row">'+
+      [['morning','دوام صباحي','Morning'],['evening','دوام مسائي','Evening'],['night','مناوبة ليلية','Night'],['busy','مزدحم','Busy'],['exam','امتحانات','Exams'],['ramadan','رمضان','Ramadan'],['work','دوام','Work'],['off','إجازة','Rest']].map(([key,ar,en])=>btn('mode-'+key,tr(ar,en),E.dayMode(todayKey())===key?'primary':'')).join('')+'</div>')+
+    details(tr('حديقتي','My garden'),garden(ids)+'<div class="row">'+[1,3,5].map(n=>btn('rows-'+n,tr('صفوف الودجة · ','Widget rows · ')+n,read('rows',5)===n?'primary':'')).join('')+'</div>'+btn('widget',tr('إضافة ودجة العادات','Add habits widget'),'full'),section==='garden')+
     details(tr('سلاسل العادات','Habit chains'),ids.length<2?tr('أضف عادتين أولًا.','Add two habits first.'):
       '<label>'+tr('بعد إنجاز','After')+'<select id="hzFrom">'+opts+'</select></label><label>'+tr('اقترح','Suggest')+'<select id="hzTo"><option value="">'+tr('بدون رابط','No link')+'</option>'+opts+'</select></label>'+btn('link',tr('حفظ الرابط','Save link'),'full primary'),section==='links')+
     details(tr('برامج يومية','Daily programs'),course()+btn('challenges',tr('كل التحديات','All challenges'),'full'),section==='course')+
+    btn('learn',tr('من فكرة إلى عادة','Turn a tip into a habit'),'full')+
     details(tr('آخر 28 يومًا','Last 28 days'),pro()?report(ids):btn('compare',tr('اكتشف برو','Explore Pro'),'full'))+
     details(tr('شريك الالتزام','Accountability partner'),'<p>'+tr('شارك نتيجة عادة واحدة فقط عبر تطبيق تختاره.','Share one habit result through an app of your choice.')+'</p><select aria-label="Habit" id="hzShare">'+opts+'</select>'+btn('share',tr('معاينة الرسالة','Preview message'),'full'))+
     (native?.readTodaySteps?details(tr('خطوات اليوم','Today’s steps'),'<p>'+tr('قراءة من Health Connect لهذا اليوم فقط، دون حفظ العدد أو رفعه.','Read today’s total from Health Connect without storing or uploading the count.')+'</p><output id="hzSteps" aria-live="polite"></output>'+btn('steps',tr('قراءة خطواتي','Read steps'),'full')):'')+
@@ -136,7 +141,7 @@ function vault(){
   const field=(id,label,type='password')=>'<label>'+label+'<input dir="auto" type="'+type+'" id="'+id+'" autocomplete="off"></label>';
   const content=art('AFAQ  /  SYNC',tr('بياناتك بين أجهزتك','Your devices'))+
     '<p>'+tr('نقل يدوي اختياري عبر Supabase. تُشفَّر نسخة كاملة على الهاتف قبل رفعها، ولا تندمج التغييرات تلقائيًا.','Optional manual transfer via Supabase. A full snapshot is encrypted on your phone. Changes do not merge automatically.')+'</p>'+
-    (!native?.vaultAction?tr('متاح في تطبيق أندرويد.','Available on Android.'):!signed?
+    (!native?.vaultAction || !native?.vaultEnabled?.()?tr('النقل التجريبي متاح في نسخة الاختبار. استخدم النسخ المشفّر من الإعدادات.','Device transfer is in testing. Use encrypted backups in Settings.'):!signed?
     field('hzEmail',tr('البريد الإلكتروني','Email'),'email')+field('hzPassword',tr('كلمة مرور الحساب','Account password'))+
     '<div class="row">'+btn('auth-login',tr('دخول','Sign in'),'primary')+btn('auth-register',tr('حساب جديد','Register'))+'</div>':
     '<p>'+tr('احتفظ بعبارة مستقلة من 12 حرفًا أو أكثر. لا يمكن استعادتها.','Keep a separate phrase of 12+ characters. It cannot be recovered.')+'</p>'+
@@ -212,6 +217,9 @@ document.addEventListener('click',e=>{
   if(a==='vault')return vault();
   if(a==='hub')return hub();
   if(a==='build')return afaqP4BuildDay();
+  if(a==='learn')return go('tips-library');
+  if(a.startsWith('mode-'))return afaqP4Mode(a.slice(5));
+  if(a.startsWith('rows-')){save('rows',Number(a.slice(5)));E.refreshAll();hub('garden');return;}
   if(a==='weekly')return afaqP4Report();
   if(a==='challenges')return go('pro-challenges');
   if(a==='widget')return afaqP3PinWidget();

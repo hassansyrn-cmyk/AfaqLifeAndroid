@@ -48,8 +48,8 @@ function rotationKind(k){
   return sh.pattern[((n % L2) + L2) % L2] || '';
 }
 // يوم غير معلّم: المناوبة إذا موجودة، وإلا الجمعة والسبت إجازة والباقي دوام
-function isWork(k){ const f = flexDay(k); if(f) return f === 'work'; const r = rotationKind(k); if(r) return r !== 'off'; const d = fromKey(k).getDay(); return d !== 5 && d !== 6; }
-function dayMode(k){ const m = cached(KM.MODE, {})[k]; if(m === 'tired' || m === 'travel' || m === 'excused') return m; return isWork(k) ? 'work' : 'off'; }
+function isWork(k){ const f = flexDay(k); if(['morning','evening','night'].includes(cached(KM.MODE,{})[k])) return true; if(f) return f === 'work'; const r = rotationKind(k); if(r) return r !== 'off'; const d = fromKey(k).getDay(); return d !== 5 && d !== 6; }
+function dayMode(k){ const m = cached(KM.MODE, {})[k]; if(m === 'tired' || m === 'travel' || m === 'excused' || (isPro() && ['busy','exam','ramadan','night','morning','evening'].includes(m))) return m; return isWork(k) ? 'work' : 'off'; }
 function isPartial(id, k){ const pa = cached(KM.PARTIAL, {}); return !!(pa[id] && pa[id][k]); }
 function doneOn(id, k){ const p = cached(K.HABIT_PROG, {}); return !!(p[id] && p[id].days && p[id].days[k]); }
 function weekCount(id, k, uptoExclusive){
@@ -151,10 +151,10 @@ function qtyGet(id, k){ return ((getData(KS.QTY, {})[id] || {})[k]) || 0; }
 function qtySet(id, k, v){ const q = getData(KS.QTY, {}); q[id] = q[id] || {}; q[id][k] = v; setData(KS.QTY, q); bust(); }
 function goalFor(id, k){
   if(!isPro()) return null; const s = sched(id); const mode = dayMode(k || today());
-  const base = s.goal && s.goal.amount > 1 ? s.goal : null; const mt = s.modes && s.modes[mode];
+  const base = s.goal && s.goal.amount > 1 ? s.goal : null; const mt = s.modes && (s.modes[mode] || (['morning','evening','night'].includes(mode) && s.modes.work));
   if(mt && mt.amount > 0) return { amount: mt.amount, unit: (base && base.unit) || L('مرة', 'times') };
   if(!base) return null;
-  if(mode === 'tired') return { amount: Math.max(1, Math.round(base.amount / 4)), unit: base.unit, lite: true };
+  if(mode === 'tired' || mode === 'busy' || mode === 'exam') return { amount: Math.max(1, Math.round(base.amount / 4)), unit: base.unit, lite: true };
   return base;
 }
 function hasGoal(id){ const g = goalFor(id, today()); return !!(g && g.amount > 1); }
@@ -183,7 +183,7 @@ function freqText(s){
 
 /* ---------- schedule sheet ---------- */
 let draft = null, draftId = null;
-const MODES = () => [['work', L('دوام', 'Work')], ['off', L('إجازة', 'Day off')], ['tired', L('متعب', 'Tired')], ['travel', L('سفر', 'Travel')]];
+const MODES = () => [['work', L('دوام', 'Work')], ['off', L('إجازة', 'Day off')], ['tired', L('متعب', 'Tired')], ['travel', L('سفر', 'Travel')], ['busy',L('مزدحم','Busy')], ['exam',L('امتحانات','Exams')], ['ramadan',L('رمضان','Ramadan')], ['morning',L('صباحي','Morning shift')], ['evening',L('مسائي','Evening shift')], ['night',L('ليلي','Night shift')]];
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 function prayerLinksUsed(){ const all = allSched(); return Object.keys(all).filter(id => id !== draftId && all[id] && all[id].tod === 'prayer' && selected().includes(id)).length; }
 function prayerPart(s){
@@ -196,7 +196,7 @@ function prayerPart(s){
 }
 function modesPart(s){
   const goal = s.goal && s.goal.amount > 1; const m = s.modes || {};
-  return MODES().filter(([k]) => goal || k === 'tired' || k === 'travel').map(([k, t]) => { const v = m[k] || {}; const skip = !!v.skip; const amt = v.amount || (goal ? (k === 'tired' ? Math.max(1, Math.round(s.goal.amount / 4)) : s.goal.amount) : 0);
+  return MODES().filter(([k]) => goal || k === 'tired' || k === 'travel').map(([k, t]) => { const v = m[k] || {}; const skip = !!v.skip; const amt = v.amount || (goal ? (['tired','busy','exam'].includes(k) ? Math.max(1, Math.round(s.goal.amount / 4)) : s.goal.amount) : 0);
     return `<div class="p3-mrow"><span>${t}</span>${goal && !skip ? `<button type="button" aria-label="${L('أقل', 'Less')}" onclick="afaqP3Draft('mamount',-1,'${k}')">−</button><b>${amt}</b><button type="button" aria-label="${L('أكثر', 'More')}" onclick="afaqP3Draft('mamount',1,'${k}')">+</button>` : `<span class="p3-mflex"></span>`}
       ${k === 'work' || k === 'off' ? '' : chip(skip, L('تخطٍّ', 'Skip'), `afaqP3Draft('mskip',1,'${k}')`)}</div>`; }).join('');
 }
@@ -239,7 +239,7 @@ window.afaqP3Draft = function(field, v, v2){
   else if(field === 'remindPrayer'){ draft.remindPrayer = !draft.remindPrayer; }
   else if(field === 'mamount' || field === 'mskip'){ draft.modes = draft.modes || {}; const cur = draft.modes[v2] || {};
     if(field === 'mskip') cur.skip = !cur.skip;
-    else { const base = draft.goal && draft.goal.amount > 1 ? draft.goal.amount : 1; const start = cur.amount || (v2 === 'tired' ? Math.max(1, Math.round(base / 4)) : base); cur.amount = Math.max(1, Math.min(999, start + v)); }
+    else { const base = draft.goal && draft.goal.amount > 1 ? draft.goal.amount : 1; const start = cur.amount || (['tired','busy','exam'].includes(v2) ? Math.max(1, Math.round(base / 4)) : base); cur.amount = Math.max(1, Math.min(999, start + v)); }
     draft.modes[v2] = cur; }
   if(field === 'freq') draft.freq = v;
   else if(field === 'times') draft.times = Math.max(1, Math.min(7, (draft.times || 3) + v));
@@ -468,14 +468,16 @@ function enhanceHome(){
 }
 function syncWidget(){
   if(!has('updateHabitsWidget')) return;
-  const t = today(); const items = selected().filter(id => isDue(id, t)).map(id => ({ id, label: label(id), done: doneOn(id, t) }));
+  const t = today(); const rows=getData(P+'hz_rows',5);
+  const items = selected().filter(id => isDue(id, t)).map(id => ({ id, rows, label: label(id), done: doneOn(id, t), goal:goalFor(id,t)?.amount||1,qty:qtyGet(id,t) }));
+  if(rows===1)items.sort((a,b)=>Number(a.done)-Number(b.done));
   try{ bridge().updateHabitsWidget(JSON.stringify(items), L('عاداتك اليوم', "Today's habits")); }catch(e){}
 }
 function applyWidgetQueue(){
   if(!has('takeHabitsWidgetQueue')) return false;
   const q = (() => { try{ return JSON.parse(bridge().takeHabitsWidgetQueue()); }catch(e){ return []; } })();
   if(!Array.isArray(q) || !q.length) return false;
-  q.forEach(x => { if(x && typeof x.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) setDone(x.id, x.date, !!x.done); });
+  q.forEach(x => { if(x && typeof x.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) { if(Number.isInteger(x.qty))qtySet(x.id,x.date,x.qty);setDone(x.id, x.date, !!x.done); } });
   return true;
 }
 

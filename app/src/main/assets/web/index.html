@@ -3757,16 +3757,25 @@ let currentTipCatFilter = '';
 function renderTipsLibrary(){
   const lang = currentLang();
   const vault = TIPS_VAULT[lang];
-  if(!currentTipCatFilter) currentTipCatFilter = vault.cats[0];
+  if(!vault.cats.includes(currentTipCatFilter)) currentTipCatFilter = vault.cats[0];
   
   document.getElementById('tipsFilterRow').innerHTML = vault.cats.map(c => `
     <button class="btn-chip ${currentTipCatFilter===c?'active':''}" onclick="filterTipsLib('${c}')">${c}</button>
   `).join('');
   
   const filtered = vault.items.filter(item => item.cat === currentTipCatFilter);
-  document.getElementById('tipsLibraryList').innerHTML = filtered.map(item => `
-    <div class="tip-lib-card" style="margin-bottom:8px;"><p style="margin:0; font-size:14px; line-height:1.65;">${item.text}</p></div>
+  document.getElementById('tipsLibraryList').innerHTML = filtered.map((item,i) => `
+    <div class="tip-lib-card" style="margin-bottom:8px;"><p style="margin:0; font-size:14px; line-height:1.65;">${escapeHtml(item.text)}</p><button class="btn btn-outline" onclick="hzUseTip(${i})">${lang==='ar'?'حوّلها إلى عادة':'Make it a habit'}</button></div>
   `).join('');
+}
+function hzUseTip(i){
+  const item=TIPS_VAULT[currentLang()].items.filter(t=>t.cat===currentTipCatFilter)[i];
+  if(!item)return;
+  go('habit-builder');
+  document.getElementById('customHabitName').value=item.text.slice(0,48);
+  document.getElementById('customHabitCategory').value=item.cat;
+  document.getElementById('customHabitCue').value=currentLang()==='ar'?'بعد الاستيقاظ':'After waking up';
+  document.getElementById('customHabitName').focus();
 }
 function filterTipsLib(cat){ currentTipCatFilter = cat; renderTipsLibrary(); }
 

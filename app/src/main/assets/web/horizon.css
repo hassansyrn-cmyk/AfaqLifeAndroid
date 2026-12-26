@@ -42,3 +42,7 @@
 #hzHome{order:-1;margin:0}
 .v2-home>.v2-hello,.v2-home>.v2-chips,.v2-home>.v2-today{order:-2}
 @media(max-height:780px){#hzCompare .art{min-height:95px;padding:12px}#hzCompare td,#hzCompare th{padding:6px 3px}#hzCompare table{margin:9px 0}}
+.v2-today{background:linear-gradient(90deg,#082a28b5,#103833df),#173d35 url(horizon.webp) left center/cover no-repeat}
+.v2-home .v2-chips{gap:5px;flex-wrap:wrap}
+.v2-home .v2-chip{padding:7px 9px}
+.hz .art h2{line-height:1.45}

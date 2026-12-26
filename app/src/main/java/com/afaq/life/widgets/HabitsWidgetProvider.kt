@@ -38,7 +38,7 @@ class HabitsWidgetProvider : AppWidgetProvider() {
 
         fun todayKey(): String {
             val d = java.util.Calendar.getInstance()
-            return "${d.get(java.util.Calendar.YEAR)}-${String.format("%02d", d.get(java.util.Calendar.MONTH) + 1)}-${String.format("%02d", d.get(java.util.Calendar.DAY_OF_MONTH))}"
+            return "${d.get(java.util.Calendar.YEAR)}-${String.format(java.util.Locale.ROOT, "%02d", d.get(java.util.Calendar.MONTH) + 1)}-${String.format(java.util.Locale.ROOT, "%02d", d.get(java.util.Calendar.DAY_OF_MONTH))}"
         }
 
         /** من التطبيق: [{id,label,done}] لليوم + عنوان باللغة الحالية. */
@@ -78,7 +78,7 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             val arr = runCatching { JSONArray(p.getString(KEY_LIST, "[]")) }.getOrDefault(JSONArray())
             // يوم جديد: كل العادات ترجع غير منجزة لين يفتح التطبيق ويرسل قائمة اليوم
             if (p.getString(KEY_DATE, "") != todayKey()) {
-                for (i in 0 until arr.length()) arr.optJSONObject(i)?.put("done", false)
+                for (i in 0 until arr.length()) arr.optJSONObject(i)?.put("done", false)?.put("qty", 0)
             }
             return arr
         }
@@ -88,7 +88,8 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_habits)
             val arr = list(context)
             var done = 0
-            val n = minOf(arr.length(), MAX_ROWS)
+            val rows = arr.optJSONObject(0)?.optInt("rows", MAX_ROWS) ?: MAX_ROWS
+            val n = minOf(arr.length(), rows.coerceIn(1, MAX_ROWS))
             for (i in 0 until arr.length()) if (arr.optJSONObject(i)?.optBoolean("done") == true) done++
             views.setTextViewText(R.id.widgetHabitsTitle, p.getString(KEY_TITLE, null) ?: context.getString(R.string.widget_habits_title))
             views.setTextViewText(R.id.widgetHabitsCount, "$done / ${arr.length()}")
@@ -98,7 +99,10 @@ class HabitsWidgetProvider : AppWidgetProvider() {
                 val o = arr.optJSONObject(i) ?: JSONObject()
                 val isDone = o.optBoolean("done")
                 views.setViewVisibility(rowIds[i], View.VISIBLE)
-                views.setTextViewText(labelIds[i], o.optString("label").take(40))
+                val goal = o.optInt("goal", 1)
+                val label = o.optString("label").take(32) + if (goal > 1) " · " + o.optInt("qty") + "/" + goal else ""
+                views.setTextViewText(labelIds[i], label)
+                views.setContentDescription(rowIds[i], label + if (isDone) " ✓" else "")
                 views.setImageViewResource(checkIds[i], if (isDone) R.drawable.widget_check_on else R.drawable.widget_check_off)
                 val tap = Intent(context, HabitsWidgetProvider::class.java).apply {
                     action = ACTION_TOGGLE
@@ -133,10 +137,13 @@ class HabitsWidgetProvider : AppWidgetProvider() {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val arr = list(context)
         val o = arr.optJSONObject(idx) ?: return
-        val now = !o.optBoolean("done")
+        val goal = o.optInt("goal", 1).coerceIn(1, 999)
+        val qty = if (o.optBoolean("done")) 0 else (o.optInt("qty") + 1).coerceAtMost(goal)
+        o.put("qty", qty)
+        val now = qty == goal
         o.put("done", now)
         val queue = runCatching { JSONArray(p.getString(KEY_QUEUE, "[]")) }.getOrDefault(JSONArray())
-        queue.put(JSONObject().put("id", o.optString("id")).put("date", todayKey()).put("done", now))
+        queue.put(JSONObject().put("id", o.optString("id")).put("date", todayKey()).put("qty", qty).put("done", now))
         p.edit()
             .putString(KEY_LIST, arr.toString())
             .putString(KEY_DATE, todayKey())

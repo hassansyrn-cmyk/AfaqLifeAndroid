@@ -37,11 +37,14 @@ class AfaqAndroid(
     @JavascriptInterface
     fun readTodaySteps() { mainHandler.post { (context as? MainActivity)?.showSteps() } }
 
+    @JavascriptInterface
+    fun vaultEnabled(): Boolean = BuildConfig.DEBUG
+
     private val vault by lazy { AfaqVault(context as MainActivity) }
 
     @JavascriptInterface
     fun vaultAction(action: String, input: String) {
-        if (input.length <= 4_200_000) vault.runAction(action, input)
+        if (vaultEnabled() && input.length <= 4_200_000) vault.runAction(action, input)
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
