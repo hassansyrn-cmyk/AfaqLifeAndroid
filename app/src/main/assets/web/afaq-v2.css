@@ -306,3 +306,10 @@ html[dir="rtl"] .v2-bar span{ transform-origin:right; }
   .v2-bar{ background:rgba(62,106,94,.1); }
   .v2-breath-svg .t{ stroke:rgba(62,106,94,.12); }
 }
+
+/* 2.5.1: the selected-tab highlight is drawn by the selected button itself, so it always sits exactly on
+   that tab in Arabic and English, after language switches, rotation or late layout changes. */
+.v2-nav-indicator{ display:none !important; }
+.v2-nav .nav-btn::after{ content:''; position:absolute; inset:0 3px; border-radius:20px; background:rgba(62,106,94,.13); background:color-mix(in srgb,var(--primary) 13%,transparent); opacity:0; transform:scale(.86); transition:opacity .25s ease, transform .35s var(--ease-spring); z-index:-1; pointer-events:none; }
+.v2-nav .nav-btn.active::after{ opacity:1; transform:none; }
+.v2-nav .nav-btn.active::before{ left:0; right:0; margin-inline:auto; transform:none; width:28px; top:0; }

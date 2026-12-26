@@ -1,0 +1,21 @@
+name: Bottom bar screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.55.1
+      - run: node tests/nav-shots.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nav-screens
+          path: captures/*.png
+          retention-days: 7
