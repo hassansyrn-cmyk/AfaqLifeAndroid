@@ -11,8 +11,8 @@ android {
         applicationId = "com.hassansyrn.afaqlife"
         minSdk = 24
         targetSdk = 36
-        versionCode = 20
-        versionName = "2.4.0-horizon"
+        versionCode = 21
+        versionName = "2.5.0-horizon"
     }
 
     compileOptions {
@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("com.google.android.gms:play-services-ads:23.6.0")

@@ -33,8 +33,8 @@ import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
     private val horizonSteps = if (Build.VERSION.SDK_INT >= 34) HorizonSteps(this) else null
-    fun showSteps() {
-        if (Build.VERSION.SDK_INT >= 34) horizonSteps?.read()
+    fun showSteps(metric: String = "steps") {
+        if (Build.VERSION.SDK_INT >= 34) horizonSteps?.read(metric)
         else callJs("window.hzSteps && window.hzSteps(-1)")
     }
     private lateinit var webView: WebView

@@ -38,6 +38,9 @@ class AfaqAndroid(
     fun supportsSteps(): Boolean = Build.VERSION.SDK_INT >= 34
 
     @JavascriptInterface
+    fun healthMetric(metric: String) { mainHandler.post { (context as? MainActivity)?.showSteps(metric) } }
+
+    @JavascriptInterface
     fun readTodaySteps() { mainHandler.post { (context as? MainActivity)?.showSteps() } }
 
     @JavascriptInterface

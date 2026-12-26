@@ -15,6 +15,43 @@ class AfaqVault(private val activity: MainActivity) {
     private var token = ""
     private var revision: String? = null
     private val table = "/rest/v1/afaq_vault"
+    private val progress = "/rest/v1/afaq_progress"
+    private var baseline = emptyMap<String, Boolean>()
+    private var syncPhrase: String? = null
+    private fun resetSync() {
+        baseline = emptyMap()
+        syncPhrase = null
+    }
+    private fun days(obj: JSONObject): Map<String, Boolean> =
+        obj.keys().asSequence().associateWith { obj.get(it) as Boolean }
+
+    private fun sync(args: JSONObject) {
+        check(ProBilling.isPro(activity))
+        val phrase = args.optString("phrase").ifBlank { syncPhrase.orEmpty() }
+        require(phrase.length >= 12)
+        val local = days(args.getJSONObject("days"))
+        val row = JSONArray(request("$progress?select=revision,payload", "GET")).optJSONObject(0)
+        val remote = if (row != null) {
+            val bytes = Base64.decode(row.getString("payload"), Base64.NO_WRAP)
+            val clear = CloudBackup.decrypt(bytes, phrase)
+                ?: return notifyUi("syncPhrase")
+            days(JSONObject(clear.first))
+        } else emptyMap()
+        val merged = ProgressMerge.merge(baseline, local, remote)
+        if (merged != remote || row == null) {
+            val bytes = CloudBackup.seal(JSONObject(merged).toString(), phrase)
+            val payload = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            require(payload.length <= 1500000)
+            val body = JSONObject().put("payload", payload)
+            val reply = if (row == null) request("$progress?select=revision", "POST", body)
+                else request("$progress?revision=eq." + row.getString("revision") + "&select=revision", "PATCH", body)
+            if (JSONArray(reply).length() == 0) return notifyUi("syncRace")
+        }
+        syncPhrase = phrase
+        baseline = merged
+        notifyUi("synced", JSONObject(merged).toString())
+    }
+
     private fun request(path: String, method: String, body: JSONObject? = null): String {
         val c = URL(host + path).openConnection() as HttpsURLConnection
         try {
@@ -44,12 +81,13 @@ class AfaqVault(private val activity: MainActivity) {
             JSONObject.quote(status) + "," + JSONObject.quote(data) + ")")
     }
     fun runAction(action: String, input: String) {
-        if (!busy.compareAndSet(false, true)) return
+        if (!busy.compareAndSet(false, true)) return notifyUi("busy", action)
         Thread {
             try {
                 val args = JSONObject(input)
                 when (action) {
                     "register", "login" -> {
+                        resetSync()
                         token = ""
                         revision = null
                         val auth = JSONObject().put("email", args.getString("email"))
@@ -60,10 +98,18 @@ class AfaqVault(private val activity: MainActivity) {
                         notifyUi(if (token.isBlank()) "verify" else "ready")
                     }
                     "logout" -> {
+                        resetSync()
                         token = ""
                         revision = null
                         notifyUi("out")
                     }
+                    "pair" -> {
+                        val body = JSONObject().put("op",args.getString("op"))
+                        if (args.has("code")) body.put("code",args.getString("code"))
+                        notifyUi("pair",request("/rest/v1/rpc/afaq_pair","POST",body))
+                    }
+                    "sync" -> sync(args)
+                    "stopSync" -> { resetSync(); notifyUi("stopped") }
                     "pull" -> {
                         val rows = JSONArray(request("$table?select=revision,payload", "GET"))
                         val row = rows.optJSONObject(0)
@@ -101,7 +147,7 @@ class AfaqVault(private val activity: MainActivity) {
                         notifyUi("deleted")
                     }
                 }
-            } catch (_: Exception) { notifyUi("error") }
+            } catch (_: Exception) { notifyUi("error", action) }
             finally { busy.set(false) }
         }.start()
     }
