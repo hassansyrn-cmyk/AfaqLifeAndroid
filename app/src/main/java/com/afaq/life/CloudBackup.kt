@@ -143,6 +143,17 @@ object CloudBackup {
     }
 
     /** يفك ملف نسخة بعبارة السر. يرجّع النص أو null إذا العبارة غلط أو الملف مو نسخة آفاق. */
+    fun seal(json: String, phrase: String): ByteArray {
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val algorithm = bestAlg()
+        val key = derive(phrase, salt, algorithm)
+        try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"))
+            return MAGIC + byteArrayOf(algorithm) + salt + cipher.iv + cipher.doFinal(json.toByteArray())
+        } finally { key.fill(0) }
+    }
+
     fun decrypt(bytes: ByteArray, passphrase: String): Pair<String, Pair<ByteArray, Byte>>? {
         val head = MAGIC.size + 1 + 16 + 12
         if (bytes.size <= head || !bytes.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) return null

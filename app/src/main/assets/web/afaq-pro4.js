@@ -200,7 +200,7 @@ window.afaqP4ShiftOff = function(){ localStorage.removeItem(K4.SHIFT); E().bust(
 function syncAlarms(){
   if(!has('scheduleHabitAlarms')) return;
   const out = []; const now = Date.now();
-  for(let off = 0; off <= 1; off++){
+  for(let off = 0; off < 35; off++){
     const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); const k = kOf(d); const pt = prayerOn(k);
     E().selected().forEach(id => {
       const s = E().sched(id); if(!E().isDue(id, k)) return; if(off === 0 && E().doneOn(id, todayKey())) return;
@@ -214,7 +214,7 @@ function syncAlarms(){
     });
   }
   out.sort((a, b) => a.at - b.at);
-  try{ bridge().scheduleHabitAlarms(JSON.stringify(out.slice(0, 40))); }catch(e){}
+  try{ bridge().scheduleHabitAlarms(JSON.stringify(out.slice(0, 1800))); }catch(e){}
   return out;
 }
 

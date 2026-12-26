@@ -34,6 +34,13 @@ class AfaqAndroid(
     private val notificationHelper: NotificationHelper
 ) {
 
+    private val vault by lazy { AfaqVault(context as MainActivity) }
+
+    @JavascriptInterface
+    fun vaultAction(action: String, input: String) {
+        if (input.length <= 4_200_000) vault.runAction(action, input)
+    }
+
     private val mainHandler = Handler(Looper.getMainLooper())
     private var focusTimer: CountDownTimer? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -395,7 +402,7 @@ class AfaqAndroid(
     // ===== v2.3: تذكير لكل عادة =====
     @JavascriptInterface
     fun scheduleHabitAlarms(json: String) {
-        if (json.length > 50_000) return
+        if (json.length > 850_000) return
         HabitAlarms.schedule(context, json)
     }
 

@@ -10,7 +10,7 @@ import org.json.JSONArray
 
 /**
  * آفاق 2.3: تذكير لكل عادة بوقتها (وقت ثابت أو مربوط بالصلاة).
- * الواجهة تحسب مواعيد اليومين الجايين وترسلها هنا، ونحن نجدولها بـ AlarmManager.
+ * الواجهة تحسب مواعيد خمسة أسابيع وترسلها هنا، ونحن نجدولها بـ AlarmManager.
  * تنعاد الجدولة كل ما انفتح التطبيق، وبعد إعادة تشغيل الجوال.
  */
 object HabitAlarms {
@@ -24,32 +24,32 @@ object HabitAlarms {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** json: [{at: ms, t: "title", b: "body"}] */
-    fun schedule(ctx: Context, json: String) {
+    @Synchronized fun schedule(ctx: Context, json: String) {
         val arr = runCatching { JSONArray(json) }.getOrNull() ?: return
         cancelAll(ctx)
         val now = System.currentTimeMillis()
         var n = 0
         val kept = JSONArray()
         for (i in 0 until arr.length()) {
-            if (n >= MAX) break
+            if (i >= 1800) break
             val o = arr.optJSONObject(i) ?: continue
             val at = o.optLong("at", 0L)
-            if (at <= now + 5_000 || at > now + 3L * 86_400_000) continue
+            if (at <= now + 5_000 || at > now + 36L * 86_400_000) continue
             val t = o.optString("t").take(80)
             val b = o.optString("b").take(160)
-            setAlarm(ctx, at, pending(ctx, n, t, b))
+            if (n < MAX) setAlarm(ctx, at, pending(ctx, n++, t, b))
             kept.put(o)
-            n++
         }
         prefs(ctx).edit().putInt("count", n).putString("json", kept.toString()).apply()
     }
 
-    fun reschedule(ctx: Context) {
+    @Synchronized fun reschedule(ctx: Context) {
         val json = prefs(ctx).getString("json", null) ?: return
         schedule(ctx, json)
     }
 
-    fun cancelAll(ctx: Context) {
+    @Synchronized fun cancelAll(ctx: Context) {
+        prefs(ctx).edit().remove("json").apply()
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val count = prefs(ctx).getInt("count", MAX)
         for (i in 0 until maxOf(count, 0)) {
@@ -87,6 +87,11 @@ object HabitAlarms {
 class HabitAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != HabitAlarms.ACTION) return
+        val job = goAsync()
+        Thread {
+            try { HabitAlarms.reschedule(context.applicationContext) }
+            finally { job.finish() }
+        }.start()
         NotificationHelper(context.applicationContext).showNotification(HabitAlarms.title(intent), HabitAlarms.body(intent), "home")
     }
 }

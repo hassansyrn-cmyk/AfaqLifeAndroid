@@ -115,11 +115,6 @@ class MainActivity : ComponentActivity() {
                     callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore('', 'wrong')")
                     return@Thread
                 }
-                // نفس الملف يصير مكان النسخ التلقائي على هالجوال، بنفس العبارة.
-                runCatching {
-                    CloudBackup.rememberPassphrase(this, pass, result.second.first, result.second.second)
-                    CloudBackup.setUri(this, uri)
-                }
                 callJs("window.afaqOnCloudRestore && window.afaqOnCloudRestore(${JSONObject.quote(result.first)}, 'ok')")
             }.start()
         }

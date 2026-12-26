@@ -77,7 +77,12 @@ function status(id, k){
   if(s.freq === 'weekly'){
     const ws = weekStart(k), we = addDays(ws, 6);
     if(we >= t) return 'rest';                       // الأسبوع لسا ماشي
-    return weekCount(id, ws, false) >= (s.times || 3) ? 'rest' : 'missed';
+    // Count only missing weekly slots, assigning them to the last eligible days.
+    let missing=(s.times || 3)-weekCount(id,ws,false);
+    for(let day=we;day>k && missing>0;day=addDays(day,-1)){
+      if(!doneOn(id,day) && dayMode(day)!=='excused') missing--;
+    }
+    return missing>0 ? 'missed':'rest';
   }
   return isDue(id, k) ? 'missed' : 'rest';
 }
@@ -422,6 +427,7 @@ function tapHabit(id, el){
     const on = !doneOn(id, t); setDone(id, t, on); haptic(on ? 'success' : 'tap');
   }
   window.renderHome();
+  if(doneOn(id,t)) window.dispatchEvent(new CustomEvent('afaq:done',{detail:id}));
 }
 window.afaqP3Tap = function(id, el){ tapHabit(id, el); };
 function habitTile(id){

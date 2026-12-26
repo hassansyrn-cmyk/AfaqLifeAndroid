@@ -633,14 +633,17 @@ window.afaqOnBackupExported = function(ok){ showToast(ok ? L('تم حفظ الن
 window.afaqV2Import = function(){ if(has('importBackup')){ bridge().importBackup(); return; } document.getElementById('v2ImportFile').click(); };
 window.afaqV2ReadFile = function(inp){ const f = inp.files && inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => afaqOnBackupImported(String(r.result)); r.readAsText(f); inp.value = ''; };
 window.afaqOnBackupImported = async function(text){
-  let obj; try{ obj = JSON.parse(text); }catch(e){ obj = null; }
-  if(!obj || obj.app !== 'afaq-life' || !obj.data || typeof obj.data !== 'object'){ showToast(L('هذا الملف ليس نسخة احتياطية من آفاق', 'This file is not an Afaq backup')); return; }
-  const keys = Object.keys(obj.data).filter(k => k.startsWith(P) && typeof obj.data[k] === 'string');
-  const when = obj.created ? new Date(obj.created).toLocaleDateString(AR() ? 'ar-EG' : 'en-US') : '';
-  const ok = await confirmSheet(L('استرجاع النسخة؟', 'Restore backup?'), L(`النسخة من ${when}. ستحل محل بياناتك الحالية على هذا الجهاز.`, `Backup from ${when}. It will replace your current data on this device.`), L('استرجع', 'Restore'), true);
-  if(!ok) return;
-  Object.keys(localStorage).filter(k => k.startsWith(P)).forEach(k => localStorage.removeItem(k));
-  keys.forEach(k => localStorage.setItem(k, obj.data[k]));
+  let file, count;
+  try{ file=JSON.parse(text); count=HorizonCore.validate(file).length; }
+  catch(e){ showToast(L('النسخة فارغة أو غير صالحة. لم تتغيّر بياناتك.', 'Invalid or empty backup. No changes made.')); return; }
+  const date = new Date(file.created);
+  const stamp = Number.isFinite(date.getTime()) ? date.toLocaleDateString(AR()?'ar-AE':'en-US') : '';
+  if(!await confirmSheet(L('استرجاع النسخة؟','Restore backup?'), L(
+    'سيحلّ '+count+' سجلًا من النسخة '+stamp+' محل بيانات الجهاز. صدّر نسخة أولاً إن أردت الاحتفاظ بها.',
+    count+' records from '+stamp+' will replace device data. Export a copy first to keep it.'
+  ),L('استرجاع','Restore'),true))return;
+  try{ HorizonCore.restore(localStorage,file); }
+  catch(e){showToast(L('تعذّر الاسترجاع. تحقّق من المساحة المتاحة.', 'Restore failed. Check free space.'));return;}
   showToast(L('استُرجعت بياناتك ✓', 'Your data is back ✓')); setTimeout(() => location.reload(), 900);
 };
 
