@@ -17,8 +17,6 @@ const {chromium}=require('playwright'),fs=require('node:fs');
         // Hide the page behind the see-through bar so only the bar itself is measured.
         await p.addStyleTag({content:'.screen,.topbar,#hzHome{visibility:hidden!important}'}); await p.waitForTimeout(200);
         const box=await p.locator('#bottomNav').boundingBox();
-        // Find the highlight in the real pixels: scan one row near the top of the bar for the tinted span.
-        const png=(await p.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).toString('base64');
         // Read real pixels: brightness at the middle of each tab, in a row above the icons. Only the selected tab may be tinted.
         const png=(await p.screenshot({clip:{x:box.x,y:box.y,width:box.width,height:box.height}})).toString('base64');
         const tabs=await p.evaluate(()=>{const n=document.getElementById('bottomNav').getBoundingClientRect();return [...document.querySelectorAll('#bottomNav .nav-btn')].map(x=>{const r=x.getBoundingClientRect();return {tab:x.dataset.tab,l:r.left-n.left,r:r.right-n.left,active:x.classList.contains('active')};});});
