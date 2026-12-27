@@ -1,0 +1,17 @@
+name: Review screenshots
+on:
+  push:
+    branches: [review/afaq-tour]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.55.1
+      - run: node tests/review-shots.cjs
+      - run: node tests/nav-shots.cjs
