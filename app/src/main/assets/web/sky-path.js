@@ -76,7 +76,10 @@ window.skyInsightCard=()=>{
 };
 
 /* ---------- try it and measure it ---------- */
-const trial=()=>getData(KT,{active:null,past:[]});
+function trial(){
+  const x=getData(KT,null);
+  return {active:x?.active?.id?x.active:null,past:Array.isArray(x?.past)?x.past.filter(v=>typeof v?.start==='string'):[]};
+}
 const CHANGES=()=>({morning:[t('انقلها إلى الصباح','Move it to the morning'),'sun'],evening:[t('انقلها إلى المساء','Move it to the evening'),'moon'],noon:[t('انقلها إلى وسط النهار','Move it to midday'),'today'],small:[t('اكتفِ بدقيقتين منها','Do only two minutes'),'stopwatch'],after:[t('اربطها بعادة ثابتة عندك','Attach it to a steady habit'),'chain']});
 function span(id,from,n){let done=0,missed=0;for(let i=0;i<n;i++){const k=keyAdd(from,i);if(k>todayKey())break;const st=E.status(id,k);if(st==='done')done++;else if(st==='missed')missed++;}return {done,missed};}
 function trialState(){
@@ -103,6 +106,7 @@ function candidate(){
   return E.selected().map(id=>({id,...E.rate(id,14)})).filter(x=>x.done+x.missed>=5&&x.pct!==null).sort((a,b)=>a.pct-b.pct)[0]||null;
 }
 function startTrial(){
+  if(document.querySelector('.v2-sheet.show #skLab')||trial().active)return;
   const ids=E.selected().filter(id=>{const r=E.rate(id,14);return r.done+r.missed>=5;});
   if(!ids.length){S().toast(t('سجّل عادة خمسة أيام على الأقل، ثم ابدأ تجربتها.','Log a habit for at least five days, then try this.'));return;}
   if(!canStart()){afaqOpenPaywall('trial');return;}
@@ -115,15 +119,32 @@ function startTrial(){
     sh.querySelector('[data-ok]').onclick=()=>{
       const before=span(id,keyAdd(todayKey(),-14),14),old=E.sched(id),nw={...old};
       if(['morning','noon','evening'].includes(ch)){nw.tod=ch;if(old.remind){const w=S().rhythm(todayKey()),f={morning:.08,noon:.42,evening:.78}[ch];nw.remind=C.toHm(Math.round((w.wake+(w.sleep-w.wake)*f)/10)*10);}}
-      if(ch==='after'){const l=getData(P+'hz_links',{});l[after]=id;setData(P+'hz_links',l);}
-      E.setSched(id,nw);setData(KT,{...trial(),active:{id,change:ch,start:todayKey(),before,old,after:ch==='after'?after:''}});
+      let previous=null;
+      if(ch==='after'){const l=getData(P+'hz_links',{});previous=l[after]??null;l[after]=id;setData(P+'hz_links',l);}
+      E.setSched(id,nw);setData(KT,{...trial(),active:{id,change:ch,start:todayKey(),before,old,previous,applied:{tod:nw.tod,remind:nw.remind},after:ch==='after'?after:''}});
       P4.syncAlarms();afaqCloseTopSheet();S().buzz('success');S().toast(t('بدأت تجربتك. نلتقي بالنتيجة بعد سبعة أيام.','Your trial has started. The result comes in seven days.'));renderPath();
     };};
   paint();
 }
 function endTrial(keep,quiet){
   const s=trial(),a=s.active;if(!a)return;const r=trialState();
-  if(!keep){E.setSched(a.id,a.old);if(a.after){const l=getData(P+'hz_links',{});if(l[a.after]===a.id)delete l[a.after];setData(P+'hz_links',l);}}
+  if(!keep){
+    if(a.after){
+      const links=getData(P+'hz_links',{});
+      if(links[a.after]===a.id){
+        if(a.previous)links[a.after]=a.previous;
+        else delete links[a.after];
+        setData(P+'hz_links',links);
+      }
+    }else if(a.old){
+      // Roll back only fields still set to the trial value. Keep subsequent user edits.
+      const now=E.sched(a.id);
+      for(const k of ['tod','remind']){
+        if(a.applied?now[k]===a.applied[k]:k==='tod'&&now.tod===a.change)now[k]=a.old[k];
+      }
+      E.setSched(a.id,now);
+    }
+  }
   setData(KT,{active:null,past:[...(s.past||[]),{id:a.id,change:a.change,start:a.start,before:r.before,during:r.during,kept:!!keep,done:r.over}].slice(-24)});
   P4.syncAlarms();if(!quiet)S().toast(keep?t('أبقينا التغيير','Change kept'):t('عادت العادة كما كانت','Put back as it was'));renderPath();
 }

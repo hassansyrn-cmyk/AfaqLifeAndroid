@@ -4,12 +4,13 @@ on:
   push:
     branches:
       - main
+      - fix/afaq-3-review
       - feature/afaq-ramadan-26
   workflow_dispatch:
 
 jobs:
   build:
-    if: github.ref != 'refs/heads/feature/afaq-ramadan-26' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[signed]')
+    if: (github.ref != 'refs/heads/feature/afaq-ramadan-26' && github.ref != 'refs/heads/fix/afaq-3-review') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[signed]')
     permissions:
       contents: read
     name: Build Signed AAB and Debug APK

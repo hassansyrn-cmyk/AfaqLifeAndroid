@@ -176,6 +176,8 @@ parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
   for(let round=1;round<=3;round++)for(const [n,...fns] of list){
     let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
+    if(!open){failed++;console.log('FAIL did not open '+n);continue;}
+    if(n==='trial')check('one trial sheet',await p.run(()=>document.querySelectorAll('#skLab').length===1));
     execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});
     /* pulled down from just under its top edge, by touch */
     const at=round===2&&open?await p.run(()=>{const e=[...document.querySelectorAll('.v2-sheet.show')].pop();if(!e||e.classList.contains('pw-sheet'))return 0;e.scrollTop=0;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+14];}):0;

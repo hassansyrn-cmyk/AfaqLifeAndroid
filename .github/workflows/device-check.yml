@@ -2,7 +2,7 @@ name: Afaq device check
 # The real app on an emulator: 2.6.0 (the version on Google Play) with saved data, then this version over it.
 on:
   push:
-    branches: [feature/afaq-polish-27]
+    branches: [feature/afaq-polish-27, fix/afaq-3-review]
   workflow_dispatch:
 permissions:
   contents: read

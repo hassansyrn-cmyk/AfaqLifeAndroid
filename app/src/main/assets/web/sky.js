@@ -85,10 +85,12 @@ function clearStars(root){
   const boxes=[],r=document.createRange(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest('svg,script,style')?1:2});
   while(w.nextNode()){r.selectNodeContents(w.currentNode);boxes.push(...r.getClientRects());}
   root.querySelectorAll('button,input,.sk-tile,canvas,.a-dot,#skSun').forEach(e=>boxes.push(e.getBoundingClientRect()));
-  for(const star of sky.children){
-    star.style.visibility='';const a=star.getBoundingClientRect(),x=(a.left+a.right)/2,y=(a.top+a.bottom)/2;
-    if(boxes.some(b=>x>b.left-12&&x<b.right+12&&y>b.top-9&&y<b.bottom+9))star.style.visibility='hidden';
-  }
+  // Read geometry as one batch before changing any visibility styles.
+  const hidden=Array.from(sky.children,star=>{
+    const a=star.getBoundingClientRect(),x=(a.left+a.right)/2,y=(a.top+a.bottom)/2;
+    return boxes.some(b=>x>b.left-12&&x<b.right+12&&y>b.top-9&&y<b.bottom+9);
+  });
+  hidden.forEach((hide,i)=>{sky.children[i].style.visibility=hide?'hidden':'';});
 }
 
 /* ---------- the arc ---------- */
@@ -461,7 +463,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset;
   if(d.tap)return tap(d.tap);if(d.later)return later(d.later);if(d.two)return twoMinutes(d.two);if(d.open)return openHabit(d.open);if(d.dot)return openHabit(d.dot);
   if(d.day)return window.skyDay?.(d.day);
-  if(d.todo){const li=b.closest('li');b.setAttribute('aria-checked','true');buzz('success');li?.classList.add('gone');setTimeout(()=>{toggleTodo(+d.todo);skyRender();},calm()?0:260);return;}
+  if(d.todo){if(b.dataset.busy)return;b.dataset.busy='1';const li=b.closest('li');b.setAttribute('aria-checked','true');buzz('success');li?.classList.add('gone');setTimeout(()=>{toggleTodo(+d.todo);skyRender();},calm()?0:260);return;}
   const f={mode:modeSheet,rhythm:rhythmSheet,habits:()=>go('habit'),close:closeDay,open:openDay,replan,intent:intentSheet,mood:moodSheet,focus:()=>go('pomodoro'),path:()=>goTab('insights'),todos:()=>go('todos'),tips:()=>go('tips-library'),book:()=>afaqOpenDailyBook(),
     sharetip:()=>afaqV2ShareText($('.sk-quote p')?.textContent||''),water:()=>{const w=getData(K.WATER,{date:todayKey(),cups:0}),n=w.date===todayKey()?w.cups||0:0;if(n>=8)return go('water');buzz('tap');if(w.date!==todayKey())setData(K.WATER,{date:todayKey(),cups:0});triggerWaterCup(n+1);skyRender();if(n+1===8)toast(t('اكتملت أكواب اليوم','All eight cups done'));}}[d.sky];
   f?.();
@@ -484,7 +486,7 @@ function nav(){
   const cur=navStack[0];n.querySelectorAll('.nav-btn').forEach(x=>{const on=x.dataset.tab===cur;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');});
 }
 window.skyAdd=()=>{
-  buzz('tap');const a=[['mood','leaf',t('مزاجي','Mood'),moodSheet],['water','droplet',t('كوب ماء','Water'),()=>document.querySelector('[data-sky=water]')?.click()||afaqV2AddWater()],['task','list-check',t('مهمة','Task'),()=>{goTab('home');setTimeout(()=>{$('#skTodo')?.scrollIntoView({block:'center'});$('#skTodo')?.focus();},80);}],
+  buzz('tap');const a=[['mood','leaf',t('مزاجي','Mood'),moodSheet],['water','droplet',t('كوب ماء','Water'),()=>{const cup=document.querySelector('[data-sky=water]');if(cup)cup.click();else afaqV2AddWater();}],['task','list-check',t('مهمة','Task'),()=>{goTab('home');setTimeout(()=>{$('#skTodo')?.scrollIntoView({block:'center'});$('#skTodo')?.focus();},80);}],
     ['focus','stopwatch',t('تركيز','Focus'),()=>go('pomodoro')],['breathe','bubbles',t('تنفّس','Breathe'),()=>go('breathing')],['grat','flower',t('امتنان','Gratitude'),()=>go('gratitude')],
     ['journal','notebook',t('مذكرة','Journal'),()=>go('journal')],['habit','plus',t('عادة جديدة','New habit'),()=>go('habit')],['rite',rite('open')?'moon':'sun',rite('open')?t('ختام اليوم','Close day'):t('افتتاح اليوم','Open day'),()=>rite('open')?closeDay():openDay()]];
   const sh=sheet('<h3>'+t('ماذا تريد أن تسجّل؟','What would you like to log?')+'</h3><div class="sk-adds">'+a.map(([id,i,l])=>'<button type="button" data-a="'+id+'"><span>'+I(i)+'</span>'+l+'</button>').join('')+'</div>');

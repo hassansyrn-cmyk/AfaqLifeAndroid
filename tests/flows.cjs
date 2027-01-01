@@ -3,6 +3,25 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const URL='file://'+process.cwd()+'/app/src/main/assets/web/index.html',only=process.argv[2];
 const parts={};
+parts.recovery=async b=>{
+  const s=await open(b,{pro:true,data:{hz_links:{water:'walk',walk:'water'}}}),{p,tap}=s;
+  await p.evaluate(()=>{setData(K.WATER,{date:todayKey(),cups:3});skyAdd();});
+  await tap('[data-a=water]');
+  assert.equal(await p.evaluate(()=>getData(K.WATER,{}).cups),4);
+  await s.closeAll();
+  await p.evaluate(`setData(K.HABIT_PROG,{water:${days(1,10)},reading:${days(1,6)},walk:${days(1,7)}});AFAQ_P3.bust();goTab('insights')`);
+  const stop=async()=>{
+    await s.closeAll();await tap('[data-lab=stop]');await tap('.v2-sheet.show .btn-primary');await s.closeAll();
+  };
+  await tap('[data-lab=new]');await tap('#skLab [data-i=reading]');await tap('#skLab [data-c=after]');await tap('#skLab [data-ok]');
+  assert.equal(await p.evaluate(()=>Object.values(getData(P+'hz_links',{})).includes('reading')),true);
+  await stop();
+  assert.deepEqual(await p.evaluate(()=>getData(P+'hz_links',{})),{water:'walk',walk:'water'});
+  await tap('[data-lab=new]');await tap('#skLab [data-i=reading]');await tap('#skLab [data-c=morning]');await tap('#skLab [data-ok]');
+  await p.evaluate(()=>AFAQ_P3.setSched('reading',{...AFAQ_P3.sched('reading'),remind:'17:31'}));
+  await stop();
+  assert.equal(await p.evaluate(()=>AFAQ_P3.sched('reading').remind),'17:31');await s.done();
+};
 async function open(b,{lang='ar',data={},w=390,h=844,zoom=0,pro=false,fresh=false}={}){
   const ctx=await b.newContext({viewport:{width:w,height:h},timezoneId:'Asia/Dubai',locale:'ar-AE',hasTouch:true}),p=await ctx.newPage(),errors=[];
   p.setDefaultTimeout(6000);p.on('pageerror',e=>{console.error(e);errors.push(e.message);});await p.route('https://**/*',r=>r.abort());

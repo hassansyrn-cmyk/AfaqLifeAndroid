@@ -2,7 +2,7 @@ name: Afaq screen check
 # Every push to the polish branch: what a person can do in the app, and a picture of every screen.
 on:
   push:
-    branches: [feature/afaq-polish-27]
+    branches: [feature/afaq-polish-27, fix/afaq-3-review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first, daily, offers, screens, odd]
+        part: [first, daily, recovery, offers, screens, odd]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
