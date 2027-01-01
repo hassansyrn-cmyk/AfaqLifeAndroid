@@ -168,6 +168,19 @@ const loop=async(list,look=true,apk=NEW)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
+/* the tall sheets, five times each, with different ways to open */
+const TALL=(css,apk=NEW)=>async()=>{
+  const list=require('./sheets.cjs').filter(x=>['hub','garden','dates','prayer','ramadan'].includes(x[0]));let p=await freshStart(apk);p=await withData(p);
+  await p.run(c=>{const s=document.createElement('style');s.textContent=c;document.head.append(s);return 1;},css);
+  for(let round=1;round<=6;round++)for(const [n,...fns] of list){
+    for(const f of fns){await p.run(f).catch(()=>0);await sleep(900);}const open=await p.run(()=>!!document.querySelector('.v2-sheet.show'));
+    execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);return 1;});await sleep(700);console.log('TALL '+round+' '+n+(open?'':' NOT-OPEN'));
+  }
+  p.close();
+};
+parts.tallslide=TALL('');parts.tallold=TALL('',OLD);
+parts.tallfade=TALL('.v2-sheet{transform:none!important;opacity:0;transition:opacity .28s!important}.v2-sheet.show{opacity:1}');
+parts.tallrise=TALL('.v2-sheet{transform:translateY(28px);opacity:0;transition:transform .34s,opacity .24s!important}.v2-sheet.show{transform:none;opacity:1}');
 /* every sheet of the app, twice */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
