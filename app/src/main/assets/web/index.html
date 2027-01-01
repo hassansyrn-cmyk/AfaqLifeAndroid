@@ -1439,7 +1439,8 @@ const I18N_DICT = {
   }
 };
 
-function getData(key, fb){ try{ const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; }catch(e){ return fb; } }
+// قيمة محفوظة بشكل غير المتوقع (قائمة بدل كائن مثلًا) تُعامل كأنها غير موجودة، فلا تتعطل الشاشة
+function getData(key, fb){ try{ const r = localStorage.getItem(key), v = r ? JSON.parse(r) : fb; return fb && typeof fb === 'object' && (v === null || typeof v !== 'object' || Array.isArray(v) !== Array.isArray(fb)) ? fb : v; }catch(e){ return fb; } }
 function setData(key, v){
   try{
     const value=JSON.stringify(v);

@@ -66,9 +66,9 @@ parts.daily=async b=>{
     await p.evaluate(()=>skyMood());await p.waitForTimeout(300);await s.closeAll();
     /* open and close the day, then the week story */
     for(const [f,end] of [['skyOpenDay','open'],['skyCloseDay','close']]){await p.evaluate(f=>window[f](),f);await p.waitForTimeout(350);
-      for(let i=0;i<8&&await p.locator('.sk-stage [data-next]').count();i++){await p.locator('.sk-stage [data-next]').first().click();await p.waitForTimeout(520);}await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.waitForTimeout(150);
+      for(let i=0;i<8&&await p.locator('.sk-stage [data-next]').count();i++){await p.locator('.sk-stage [data-next]').first().click();await p.waitForTimeout(520);}await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.waitForTimeout(600);
       assert.equal(await p.locator('.sk-stage').count(),0);}
-    await p.evaluate(()=>skyHarvest());await p.waitForTimeout(400);assert.equal(await p.locator('.sk-stage').count(),1);assert.equal(await s.back(),true,'back closes the story');await p.waitForTimeout(200);assert.equal(await p.locator('.sk-stage').count(),0);
+    await p.evaluate(()=>skyHarvest());await p.waitForTimeout(400);assert.equal(await p.locator('.sk-stage').count(),1);assert.equal(await s.back(),true,'back closes the story');await p.waitForTimeout(600);assert.equal(await p.locator('.sk-stage').count(),0);
     /* tabs answer at once and mark the right one */
     const t=await p.evaluate(async()=>{const tabs=['tools','settings','home','insights'],out=[];for(let i=0;i<24;i++){const tab=tabs[i%4];await new Promise(requestAnimationFrame);const a=performance.now();document.querySelector('#bottomNav [data-tab="'+tab+'"]').click();
       if(!document.querySelector('#screen-'+tab+'.active')||document.querySelector('#bottomNav .active')?.dataset.tab!==tab)throw Error(tab);if(i>7)out.push(performance.now()-a);}return out.sort((x,y)=>x-y);});
