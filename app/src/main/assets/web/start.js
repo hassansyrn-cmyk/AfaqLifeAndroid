@@ -31,10 +31,10 @@ function welcome(){
  const arc=(items,now)=>{const w=win();return '<div class="sk-dome s-dome">'+S.arcSvg({w,pt:city?pt():null,items},now===undefined?w.wake+(w.sleep-w.wake)*.3:now,false)+'</div>';};
  const sky=()=>{const w=win(),m=step===0?402:step===1?470:step===2?w.wake+35:step===3?1060:w.wake+(w.sleep-w.wake)*.3;const s=S.paintSky(box,m,city?pt():null);window.skyBars?.(s.top,s.near);};
  const body=()=>step===0?'<div class="s-hello">'+arc([{id:'a',min:470,done:true},{id:'b',min:690,done:true},{id:'c',min:1130,done:false}],800)+'<h1 id="startTitle" tabindex="-1">'+t('ليومك أفق','Your day has a horizon')+'</h1><p>'+t('يرتّب آفاق عاداتك حول نومك ودوامك وصلاتك، ثم يريك من بياناتك ما ينفعك حقًا.','Afaq places your habits around your sleep, work and prayers, then shows you from your own data what really helps.')+'</p></div>'
-  :step===1?'<h1 id="startTitle" tabindex="-1">'+t('ما الذي تودّ أن يكبر فيك؟','What would you like to grow?')+'</h1><p>'+t('اختر مجالًا أو أكثر.','Pick one or more.')+'</p><div class="s-areas">'+categories.map(([id,a,b],i)=>btn('area'+i,I(AREA[i])+'<span>'+t(a,b)+'</span>','',chosen.includes(i))).join('')+'</div>'
-  :step===2?'<h1 id="startTitle" tabindex="-1">'+t('ارسم يومك','Draw your day')+'</h1><div id="sArc">'+arc([])+'</div><div class="s-form">'+time('wake',t('أستيقظ','I wake'),wake)+time('sleep',t('أنام','I sleep'),sleep)+'<div class="s-seg" role="group" aria-label="'+t('نظام العمل','Work pattern')+'">'+[['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('بلا دوام','No work')]].map(([id,n])=>btn('mode-'+id,n,'',mode===id)).join('')+'</div>'+(mode==='none'?'':time('begin',t('يبدأ الدوام','Work starts'),start)+time('end',t('ينتهي الدوام','Work ends'),end))+'</div><p class="s-note">'+(mode==='shifts'?t('اكتب مناوبتك الحالية. يمكنك ضبط الليلي وحده بعد قليل.','Enter your current shift. You can set nights separately later.'):t('الدوام الليلي أهلًا به: يمكن أن ينتهي في اليوم التالي.','Night work is welcome: it may end the next day.'))+'</p>'
-  :step===3?'<h1 id="startTitle" tabindex="-1">'+t('في أي مدينة أنت؟','Which city are you in?')+'</h1><p>'+t('لنعرف مواقيت صلاتك، فتتلوّن السماء معها. لا نستخدم موقعك.','For your prayer times, which also colour the sky. We don’t use your location.')+'</p><div class="s-cities">'+cities.map(c=>btn('city-'+c[0],esc(AR()?c[1]:c[2]),'',city===c[0])).join('')+'</div>'
-  :'<h1 id="startTitle" tabindex="-1">'+t('هذه بدايتك','This is your start')+'</h1><p>'+t('وضعنا كل خطوة في وقت فارغ من يومك. المس أي خطوة لتزيلها.','Each step sits in a free part of your day. Tap one to remove it.')+'</p>'+arc(plan())+'<div class="s-plan">'+rows()+'</div>';
+  :step===1?'<h1 id="startTitle" tabindex="-1">'+t('ما الذي تودّ تطويره؟','What would you like to grow?')+'</h1><p>'+t('اختر مجالًا أو أكثر.','Pick one or more.')+'</p><div class="s-areas">'+categories.map(([id,a,b],i)=>btn('area'+i,I(AREA[i])+'<span>'+t(a,b)+'</span>','',chosen.includes(i))).join('')+'</div>'
+  :step===2?'<h1 id="startTitle" tabindex="-1">'+t('حدّد أوقات يومك','Draw your day')+'</h1><div id="sArc">'+arc([])+'</div><div class="s-form">'+time('wake',t('أستيقظ','I wake'),wake)+time('sleep',t('أنام','I sleep'),sleep)+'<div class="s-seg" role="group" aria-label="'+t('نظام العمل','Work pattern')+'">'+[['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('بلا دوام','No work')]].map(([id,n])=>btn('mode-'+id,n,'',mode===id)).join('')+'</div>'+(mode==='none'?'':time('begin',t('يبدأ الدوام','Work starts'),start)+time('end',t('ينتهي الدوام','Work ends'),end))+'</div><p class="s-note">'+(mode==='shifts'?t('أدخل أوقات مناوبتك الحالية. يمكنك تخصيص المناوبة الليلية لاحقًا.','Enter your current shift. You can set nights separately later.'):t('إذا كنت تعمل ليلًا، يمكنك تحديد نهاية الدوام في اليوم التالي.','Night work is welcome: it may end the next day.'))+'</p>'
+  :step===3?'<h1 id="startTitle" tabindex="-1">'+t('في أي مدينة أنت؟','Which city are you in?')+'</h1><p>'+t('نستخدم المدينة لتحديد مواقيت الصلاة وتغيير ألوان السماء. لا نطلب موقع جهازك.','For your prayer times, which also colour the sky. We don’t use your location.')+'</p><div class="s-cities">'+cities.map(c=>btn('city-'+c[0],esc(AR()?c[1]:c[2]),'',city===c[0])).join('')+'</div>'
+  :'<h1 id="startTitle" tabindex="-1">'+t('هذه بدايتك','This is your start')+'</h1><p>'+t('اقترحنا مواعيد تناسب يومك. اضغط على أي عادة لاستبعادها.','Each step sits in a free part of your day. Tap one to remove it.')+'</p>'+arc(plan())+'<div class="s-plan">'+rows()+'</div>';
  const rows=()=>{const at=new Map(plan().map(x=>[x.id,x.min]));return [...ids].sort((a,b)=>(at.get(a.id)??9e9)-(at.get(b.id)??9e9)).map(x=>btn(x.id,'<bdi>'+(x.on?S.fmt(at.get(x.id)):'—')+'</bdi>'+I(S.iconOf(x.id))+'<span>'+esc(E.label(x.id))+'</span><i>'+I('check')+'</i>','',x.on)).join('');};
  const AR=()=>currentLang()==='ar';
  function paint(focus=true){
@@ -66,7 +66,7 @@ function welcome(){
      const was=new Map(ids.map(x=>[x.id,x.on]));
      ids=[...new Set([...chosen.map(i=>categories[i][0]),...chosen.map(i=>categories[i][3]),...chosen.map(i=>categories[i][4])])].slice(0,Math.max(3,Math.min(5,chosen.length))).map(id=>({id,on:was.get(id)??true}));
    }
-   if(step===2){read();if(wake===sleep)return fail(t('الاستيقاظ والنوم في الوقت نفسه.','Waking and sleep are at the same time.'));if(mode!=='none'&&start===end)return fail(t('بداية الدوام ونهايته متطابقتان.','Work starts and ends at the same time.'));}
+   if(step===2){read();if(wake===sleep)return fail(t('اختر وقتين مختلفين للنوم والاستيقاظ.','Waking and sleep are at the same time.'));if(mode!=='none'&&start===end)return fail(t('اختر وقتين مختلفين لبداية الدوام ونهايته.','Work starts and ends at the same time.'));}
    if(step<LAST){step++;return paint();}
    const sel=ids.filter(x=>x.on).map(x=>x.id);if(!sel.length)return fail(t('أبقِ خطوة واحدة على الأقل.','Keep at least one step.'));
    const alerts=id==='next',at=new Map(plan().map(x=>[x.id,C.toHm(x.min)]));
@@ -97,7 +97,7 @@ window.afaqRefreshDates=()=>{
  const line=(id,text,on)=>'<button type="button" class="schedule-row" data-setting="'+id+'"><span class="gem">'+icon(id)+'</span><b>'+text+'</b><span class="state '+(on===undefined?'':on?'on':'off')+'">'+(on===undefined?t('غير متاح','Unavailable'):on?t('مفعّل','On'):t('متوقف','Off'))+'</span></button>';
  status.innerHTML='<h3>'+t('فحص التذكيرات','Reminder check')+'</h3><div class="checks">'+
     line('notifications',t('الإشعارات','Notifications'),s.notifications)+line('exact',t('التنبيه الدقيق','Exact alarms'),s.exact)+
-    line('battery',t('عمل دون قيود البطارية','Unrestricted battery'),s.battery)+'</div>'+
+    line('battery',t('العمل دون قيود البطارية','Unrestricted battery'),s.battery)+'</div>'+
     '<button class="primary full send" data-setting="test">'+icon('test')+t('إرسال إشعار تجريبي','Send test notification')+'</button>'+
     '<details><summary>'+t('هل تتأخّر التذكيرات؟','Are reminders late?')+'</summary><p>'+t('راجع إعدادات التشغيل في الخلفية والتشغيل التلقائي، خاصة على أجهزة شاومي وأوبو وهواوي.','Check background activity and auto-start, especially on Xiaomi, Oppo and Huawei.')+'</p><button data-setting="info">'+t('معلومات التطبيق','App info')+'</button></details>';
  status.onclick=e=>{
@@ -110,7 +110,7 @@ window.afaqRefreshDates=()=>{
  };
  const ids=E.selected(),list=document.getElementById('dateHabits');
  list.innerHTML='<h3>'+t('مواعيد العادات','Habit schedule')+'</h3>'+ids.map((id,i)=>{
-   const f=E.sched(id),time=f.tod==='prayer'?(f.remindPrayer?t('حسب الصلاة','Prayer time'):''):f.remind;
+   const f=E.sched(id),time=f.tod==='prayer'?(f.remindPrayer?t('بحسب مواقيت الصلاة','Prayer time'):''):f.remind;
    return '<button class="schedule-row" data-index="'+i+'"><span class="gem">'+icon(id)+'</span><b>'+esc(E.label(id))+'</b><span class="time-tag">'+icon(time?'clock':'plus')+'<bdi>'+esc(time||t('تحديد وقت','Set time'))+'</bdi></span></button>';
  }).join('');
  if(!ids.length)list.innerHTML+='<button data-pick>'+t('اختر عادتك الأولى','Choose a habit')+'</button>';

@@ -26,12 +26,14 @@ window.oasisIcon=id=>'<svg viewBox="0 0 24 24" class="oi" aria-hidden="true"><pa
 // Only reuse an already rendered tab while its inputs remain unchanged.
 (() => {
  const render=window.goTab,ready=new Map();
- const invalidate=()=>ready.clear();
+ let revision=0;
+ window.skyRevision=()=>revision;
+ const invalidate=()=>{ready.clear();revision++;};
  window.invalidateAfaqTabs=invalidate;
  for(const event of ['storage','afaq:subscription','afaq:month','pageshow'])window.addEventListener(event,invalidate);
  document.addEventListener('visibilitychange',invalidate);
  document.addEventListener('input',invalidate);
- document.addEventListener('click',e=>{if(!e.target.closest('#bottomNav .nav-btn'))invalidate();},true);
+ document.addEventListener('click',e=>{if(!e.target.closest('#bottomNav .nav-btn'))ready.clear();},true);
  window.goTab=goTab=function(tab){
    const stamp=currentLang()+todayKey()+Math.floor(Date.now()/60000);
    if(ready.get(tab)===stamp&&document.getElementById('screen-'+tab)){

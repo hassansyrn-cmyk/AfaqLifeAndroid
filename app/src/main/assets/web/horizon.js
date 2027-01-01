@@ -10,6 +10,7 @@ function close(){if(sheet && sheet.isConnected && sheet===Array.from(document.qu
 function open(html,title){
   const last=document.activeElement;
   const sh=afaqOpenSheet('<div class="hz">'+html+'</div>',()=>{
+    sh.stopGarden?.();
     if(sheet===sh)sheet=null;
     if(last?.isConnected)last.focus({preventScroll:true});
     sh.querySelectorAll('input[type=password]').forEach(i=>i.value='');
@@ -73,6 +74,24 @@ function home(){
 function details(label,body,expanded=false){return '<details '+(expanded?'open':'')+'><summary>'+esc(label)+'</summary>'+body+'</details>';}
 function choices(ids){return ids.map((id,i)=>'<option value="'+i+'">'+esc(E.label(id))+'</option>').join('');}
 const dayKey=offset=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+// Use the same local sky and prayer times as Today. The illustration is decorative.
+function landscape(){
+ const m=SKY.clock(),pt=AFAQ_P4.prayerToday(),s=SkyCore.skyAt(m,pt);
+ const sun=s.sun,light=sun?'#fff1c9':'#e8f5ff';
+ const stars=Array.from({length:35},(_,i)=>'<circle cx="'+(i*73%360)+'" cy="'+(7+i*41%72)+'" r="'+(i%3===0?1.1:.6)+'"/>').join('');
+ const orb=sun?'<circle r="15"/>':'<path d="M6 -14A15 15 0 1 0 14 7A16 16 0 0 1 6 -14"/>';
+ return '<svg class="orchard" data-phase="'+(sun?'day':'night')+'" viewBox="0 0 360 190" preserveAspectRatio="none" aria-hidden="true" style="background:linear-gradient('+s.top+','+s.mid+' 35%,'+s.low+' 60%,'+s.near+')">'+
+ '<g fill="white" opacity="'+s.stars+'">'+stars+'</g><g fill="'+light+'" transform="translate('+(currentLang()==='ar'?62:298)+' 42)"><circle r="37" opacity=".07"/><circle r="25" opacity=".12"/>'+orb+'</g>'+
+ '<path fill="'+s.far+'" d="M0 92Q35 59 68 81L94 68 132 89 179 64 235 94 274 72 316 86 360 65V190H0Z"/>'+
+ '<path fill="'+s.near+'" d="M0 74Q39 86 72 96T157 101Q218 81 259 94T360 84V190H0Z"/>'+
+ '<path fill="'+SkyCore.mix(s.low,'#307986',.62)+'" d="M0 105H360V151H0Z"/>'+
+ '<path fill="'+light+'" opacity=".45" d="M86 109h62v1H86zm65 5h50v1h-50zm50-5h31v1h-31z"/>'+
+ '<path fill="'+(sun?'#668969':'#215356')+'" d="M0 94Q80 115 175 121T360 93V190H0Z"/>'+
+ '<path fill="'+(sun?'#376855':'#133d3f')+'" d="M0 153Q109 110 231 139T360 133V190H0Z"/>'+
+ '<path fill="'+(sun?'#254e45':'#0e3035')+'" d="M0 146Q130 190 246 153T360 151V190H0Z"/>'+
+ '<g fill="#ffda83">'+Array.from({length:30},(_,i)=>'<circle cx="'+(i*53%360)+'" cy="'+(145+i*29%44)+'" r="'+(i%2?1:1.45)+'" opacity="'+(i%3?.55:.9)+'"/>').join('')+'</g></svg>';
+}
+
 function garden(){
  const ids=E.selected(),prog=getData(K.HABIT_PROG,{}),links=read('links',{});
  const days=ids.map(id=>Object.values(prog[id]?.days||{}).filter(Boolean).length);
@@ -91,11 +110,17 @@ function garden(){
    return tr(ar,n+(n===1?' day':' days'));
  }
  const beds=ids.map((id,i)=>'<button type="button" class="seed" data-seed="'+i+'" aria-pressed="false">'+plant(stage(days[i]))+'<span>'+esc(E.label(id))+'</span><strong>'+duration(days[i])+'</strong></button>').join('');
- const sh=open('<div class="grove"><header><h2>'+tr('حديقتي','My garden')+'</h2>'+btn('hub',tr('العودة','Back'))+'</header>'+
-    '<div class="scenic meadow">'+view+'<b>'+oasisIcon('grow')+'<bdi>'+planted+' / 12</bdi></b></div>'+
-    '<div class="harvest"><b>'+tr('إجمالي الإنجازات','Completions')+' · '+count+'</b><small>'+(planted===12?tr('اكتملت حديقتك!','Your garden is full!'):tr('للشجرة التالية','Next tree')+' <bdi>'+count%3+' / 3</bdi>')+'</small></div>'+
+ const sh=open('<div class="grove"><header><h2>'+tr('حديقتي','My garden')+'</h2>'+btn('dismiss',tr('إغلاق','Close'))+'</header>'+
+    '<div class="scenic meadow">'+landscape()+view+'<b>'+oasisIcon('grow')+'<bdi>'+planted+' / 12</bdi></b></div>'+
+    '<div class="harvest"><b>'+tr('الإنجازات','Completions')+' · '+count+'</b><small>'+(planted===12?tr('اكتملت حديقتك!','Your garden is full!'):tr('نحو الشجرة التالية','Next tree')+' <bdi>'+count%3+' / 3</bdi>')+'</small></div>'+
     '<div class="seeds">'+(beds||btn('build',tr('أضف عادتك الأولى','Add a habit'),'full'))+'</div>'+
     '<div class="growth" aria-live="polite"></div></div>',tr('حديقتي','My garden'));
+ const meadow=sh.querySelector('.meadow');
+ const timer=setInterval(()=>{
+   if(!sh.isConnected){clearInterval(timer);return;}
+   if(!document.hidden)meadow.querySelector('.orchard').outerHTML=landscape();
+ },60000);
+ sh.stopGarden=()=>clearInterval(timer);
  if(!ids.length)return;
  function select(i){
    const id=ids[i],n=days[i],st=stage(n),goal=[7,30,90,365][st];

@@ -3,6 +3,31 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const URL='file://'+process.cwd()+'/app/src/main/assets/web/index.html',only=process.argv[2];
 const parts={};
+parts.horizon=async b=>{
+ const fs=require('node:fs');fs.mkdirSync('review',{recursive:true});
+ for(const lang of ['ar','en']){
+  const s=await open(b,{lang}),{p,tap}=s;
+  const shot=async name=>{await p.waitForTimeout(620);await p.screenshot({path:'review/'+lang+'-'+name+'.png'});};
+  assert.equal(await p.locator('.sky-week').count(),0);
+  await p.evaluate(()=>{setData(P+'hz_first',dateKeyOffset(2));SKY.clock=()=>720;skyRender()});
+  await p.evaluate(`setData(K.HABIT_PROG,{water:${days(1,8)},reading:${days(1,4)},walk:${days(1,2)}});AFAQ_P3.bust();AFAQ_P3.refreshAll();skyRender()`);
+  await p.evaluate(()=>document.fonts.ready);
+  await shot('today');await p.locator('.sky-week').evaluate(e=>e.scrollIntoView({block:'center'}));await shot('week');
+  assert.equal(await p.locator('.sky-days span').count(),7);
+  await tap('.sky-routes [data-sky=garden]');await shot('garden');
+  assert.equal(await p.locator('.orchard').getAttribute('data-phase'),'day');
+  await tap('[data-seed="1"]');assert.equal(await p.locator('.growth progress').getAttribute('value'),'4');await s.closeAll();
+  await p.evaluate(()=>{SKY.clock=()=>1380;applyTheme('dark');skyRender()});
+  await tap('.sky-routes [data-sky=garden]');await shot('night');
+  assert.equal(await p.locator('.orchard').getAttribute('data-phase'),'night');await s.closeAll();
+  await tap('.sky-routes [data-sky=dates]');await shot('dates');await s.closeAll();
+  await tap('[data-sky=hideWeek]');await p.evaluate(()=>{goTab('insights')});await shot('path');
+  await p.evaluate(()=>{goTab('home');skyRender()});assert.equal(await p.locator('.sky-week').count(),0);
+  await s.done();
+ }
+ const fresh=await open(b,{fresh:true});await fresh.p.waitForTimeout(700);
+ await fresh.p.screenshot({path:'review/welcome.png'});await fresh.done();
+};
 parts.recovery=async b=>{
   const s=await open(b,{pro:true,data:{hz_links:{water:'walk',walk:'water'}}}),{p,tap}=s;
   await p.evaluate(()=>{setData(K.WATER,{date:todayKey(),cups:3});skyAdd();});

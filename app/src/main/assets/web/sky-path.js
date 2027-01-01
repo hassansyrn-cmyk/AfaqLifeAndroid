@@ -13,7 +13,19 @@ const keyAdd=(k,n)=>{const id=k+n;let v=KEYS.get(id);if(v)return v;const [y,m,d]
 const dow=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12).getDay();};
 
 /* ---------- a day as a small sky ---------- */
+// Share computed day scores across the month, the yearly grid and trend chart.
+let stamp='',summary=null;
+const scores=new Map();
+function syncCache(){
+  const next=todayKey()+'|'+currentLang()+'|'+window.skyRevision()+'|'+window.afaqIsPro();
+  if(stamp!==next){stamp=next;scores.clear();summary=null;}
+}
 function dayScore(k){
+  syncCache();
+  if(!scores.has(k))scores.set(k,computeDay(k));
+  return scores.get(k);
+}
+function computeDay(k){
   const today=todayKey();if(k>today)return {future:true};
   let done=0,due=0;
   for(const id of E.selected()){const d=E.doneOn(id,k);if(d){done++;due++;}else if(k===today?E.isDue(id,k):E.status(id,k)==='missed')due++;}
@@ -44,12 +56,12 @@ const q=id=>'«'+esc(E.label(id))+'»';
 const nDays=n=>S().count(n,'يوم واحد','يومين','أيام','يومًا','day');
 /* each observation: what we saw, on how many days, and one step that uses it */
 function say(o){
-  const base={energy:{i:'zap',h:t('طاقتك تقود إنجازك','Your energy leads'),p:t('في أيام الطاقة العالية تنجز '+o.a+'%، وفي المنخفضة '+o.b+'%.','On high-energy days you do '+o.a+'%, on low ones '+o.b+'%.'),n:o.na+o.nb,a:o.b<o.a?[t('اجعل الأيام المتعبة أخف','Make tired days lighter'),'mode']:null},
-    work:{i:'work',h:o.a>o.b?t('الدوام ينظّمك','Work days keep you steady'):t('الإجازة وقتك الأقوى','Days off are your strong time'),p:t('تنجز '+o.a+'% في أيام الدوام و'+o.b+'% في الإجازة.','You do '+o.a+'% on work days and '+o.b+'% on days off.'),n:o.na+o.nb},
+  const base={energy:{i:'zap',h:t('العلاقة بين طاقتك وإنجازك','Your energy leads'),p:t('عندما تكون طاقتك مرتفعة تنجز '+o.a+'%، وعندما تنخفض تنجز '+o.b+'%.','On high-energy days you do '+o.a+'%, on low ones '+o.b+'%.'),n:o.na+o.nb,a:o.b<o.a?[t('اجعل الأيام المتعبة أخف','Make tired days lighter'),'mode']:null},
+    work:{i:'work',h:o.a>o.b?t('إنجازك أعلى في أيام الدوام','Work days keep you steady'):t('إنجازك أعلى في أيام الإجازة','Days off are your strong time'),p:t('تنجز '+o.a+'% في أيام الدوام و'+o.b+'% في الإجازة.','You do '+o.a+'% on work days and '+o.b+'% on days off.'),n:o.na+o.nb},
     weekday:{i:'calendar',h:t('أقوى أيامك '+wd(o.hi),wd(o.hi)+' is your strongest day'),p:t(wd(o.hi)+' '+o.a+'%، وأضعفها '+wd(o.lo)+' '+o.b+'%.',wd(o.hi)+' '+o.a+'%, while '+wd(o.lo)+' is '+o.b+'%.'),n:o.na+o.nb},
     key:{i:'chain',h:t(q(o.id)+' مفتاح يومك',q(o.id)+' unlocks your day'),p:t('حين تنجزها، تنجز '+o.a+'% من بقية خطواتك، ومن دونها '+o.b+'%.','When you do it, you do '+o.a+'% of the rest; without it, '+o.b+'%.'),n:o.na+o.nb,a:[t('قدّمها في يومك','Move it earlier'),'sched:'+o.id]},
     mood:{i:'leaf',h:t('يومك أجمل مع '+q(o.id),'Better days with '+q(o.id)),p:t('متوسط مزاجك '+o.a+' من 5 حين تنجزها، و'+o.b+' من دونها.','Your mood averages '+o.a+' of 5 when you do it, '+o.b+' when you don’t.'),n:o.na+o.nb},
-    return:{i:'swap',h:t('تعرف كيف تعود','You know how to come back'),p:t('بعد يوم فائت، عدت في اليوم التالي '+o.back+' من '+o.n+' مرات.','After a missed day you came back the next day '+o.back+' of '+o.n+' times.'),n:o.n}}[o.kind];
+    return:{i:'swap',h:t('تعرف كيف تعود','You know how to come back'),p:t('عدت في اليوم التالي بعد انقطاعك في '+o.back+' من أصل '+o.n+' حالات.','After a missed day you came back the next day '+o.back+' of '+o.n+' times.'),n:o.n}}[o.kind];
   return base&&{...base,kind:o.kind};
 }
 function basics(days){
@@ -57,22 +69,24 @@ function basics(days){
   if(a!==null&&b!==null&&a>b&&b>0)out.push({i:'trending',h:t('أسبوعك أفضل من سابقه','A better week than the last'),p:t('ارتفع إنجازك من '+b+'% إلى '+a+'%.','You went from '+b+'% to '+a+'%.'),n:14,free:true});
   const bl=getData(P+'breath_log',{}),W=[],O=[];days.slice(0,30).forEach(d=>{if(d.mood)(bl[d.k]?W:O).push(d.mood);});
   const av=x=>x.reduce((s,v)=>s+v,0)/x.length;
-  if(W.length>=3&&O.length>=3&&av(W)-av(O)>=.4)out.push({i:'bubbles',h:t('التنفّس يهدّئ أيامك','Breathing calms your days'),p:t('مزاجك '+av(W).toFixed(1)+' من 5 في أيام التنفّس، و'+av(O).toFixed(1)+' في غيرها.','Your mood is '+av(W).toFixed(1)+' of 5 on breathing days, '+av(O).toFixed(1)+' on others.'),n:W.length+O.length,free:true});
+  if(W.length>=3&&O.length>=3&&av(W)-av(O)>=.4)out.push({i:'bubbles',h:t('مزاجك أفضل في أيام تمارين التنفّس','Breathing calms your days'),p:t('مزاجك '+av(W).toFixed(1)+' من 5 في أيام تمارين التنفّس، و'+av(O).toFixed(1)+' في غيرها.','Your mood is '+av(W).toFixed(1)+' of 5 on breathing days, '+av(O).toFixed(1)+' on others.'),n:W.length+O.length,free:true});
   if(st.count>=3&&st.count>=(st.longest||0))out.push({i:'flame',h:t('أطول سلسلة حضور لك','Your longest run yet'),p:t('تفتح آفاق كل يوم منذ '+nDays(st.count)+'.','You have opened Afaq for '+nDays(st.count)+' in a row.'),n:st.count,free:true});
   return out;
 }
 function insights(){
+  syncCache();
+  if(summary)return summary;
   const days=record(70),deep=C.observe(days,E.selected()).map(say).filter(Boolean),free=new Set(['weekday']);
   let given=0;const all=deep.map(x=>{const open=window.afaqIsPro()||free.has(x.kind)||given<1;if(open&&!free.has(x.kind))given++;return {...x,free:open};});
-  return {list:[...all.filter(x=>x.free),...basics(days)],locked:all.filter(x=>!x.free).length,need:C.needMore(days),days};
+  return summary={list:[...all.filter(x=>x.free),...basics(days)],locked:all.filter(x=>!x.free).length,need:C.needMore(days),days};
 }
-const noteHtml=x=>'<div class="sk-note"><span class="l-ic">'+I(x.i)+'</span><div><b>'+x.h+'</b><p>'+x.p+'</p><small>'+t('من '+nDays(x.n)+' سجّلتها','From '+nDays(x.n)+' you logged')+'</small>'+(x.a?'<button type="button" class="sk-link" data-note="'+esc(x.a[1])+'">'+x.a[0]+I('chevron','flip')+'</button>':'')+'</div></div>';
+const noteHtml=x=>'<div class="sk-note"><span class="l-ic">'+I(x.i)+'</span><div><b>'+x.h+'</b><p>'+x.p+'</p><small>'+t('عدد الأيام التي استندنا إليها · '+x.n+'','From '+nDays(x.n)+' you logged')+'</small>'+(x.a?'<button type="button" class="sk-link" data-note="'+esc(x.a[1])+'">'+x.a[0]+I('chevron','flip')+'</button>':'')+'</div></div>';
 window.skyInsightCard=()=>{
   const r=insights();
   if(r.list.length){const x=r.list[new Date().getDate()%Math.min(3,r.list.length)];return '<section class="sk-tell"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div>'+noteHtml(x)+'</section>';}
   if(!r.need)return '';
   const have=10-r.need;
-  return '<section class="sk-tell grow"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div><div class="g-dots" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(i<have?'on':'')+'"></i>').join('')+'</div><p>'+t('بعد '+nDays(r.need)+' من التسجيل تظهر أول ملاحظة محسوبة من أيامك أنت. لا نعرض رقمًا قبل أن تكفي بياناته.','After '+nDays(r.need)+' of logging, your first finding appears, worked out from your own days. We show no number before there is enough to stand on.')+'</p></section>';
+  return '<section class="sk-tell grow"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div><div class="g-dots" aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(i<have?'on':'')+'"></i>').join('')+'</div><p>'+t('بعد '+nDays(r.need)+' من التسجيل ستظهر أول ملاحظة عن عاداتك بناءً على ما سجّلته.','After '+nDays(r.need)+' of logging, your first finding appears, worked out from your own days. We show no number before there is enough to stand on.')+'</p></section>';
 };
 
 /* ---------- try it and measure it ---------- */
@@ -80,7 +94,7 @@ function trial(){
   const x=getData(KT,null);
   return {active:x?.active?.id?x.active:null,past:Array.isArray(x?.past)?x.past.filter(v=>typeof v?.start==='string'):[]};
 }
-const CHANGES=()=>({morning:[t('انقلها إلى الصباح','Move it to the morning'),'sun'],evening:[t('انقلها إلى المساء','Move it to the evening'),'moon'],noon:[t('انقلها إلى وسط النهار','Move it to midday'),'today'],small:[t('اكتفِ بدقيقتين منها','Do only two minutes'),'stopwatch'],after:[t('اربطها بعادة ثابتة عندك','Attach it to a steady habit'),'chain']});
+const CHANGES=()=>({morning:[t('انقلها إلى الصباح','Move it to the morning'),'sun'],evening:[t('انقلها إلى المساء','Move it to the evening'),'moon'],noon:[t('انقلها إلى منتصف النهار','Move it to midday'),'today'],small:[t('اكتفِ بدقيقتين منها','Do only two minutes'),'stopwatch'],after:[t('اربطها بعادة منتظمة','Attach it to a steady habit'),'chain']});
 function span(id,from,n){let done=0,missed=0;for(let i=0;i<n;i++){const k=keyAdd(from,i);if(k>todayKey())break;const st=E.status(id,k);if(st==='done')done++;else if(st==='missed')missed++;}return {done,missed};}
 function trialState(){
   const s=trial(),a=s.active;if(!a)return null;
@@ -93,7 +107,7 @@ function trialCard(){
   const a=trialState(),ch=CHANGES();
   if(!a){
     const c=candidate();
-    return '<section class="sk-lab"><div class="sk-h"><h2>'+t('جرّب وقِس','Try it, measure it')+'</h2></div><p>'+t('غيّر شيئًا واحدًا في عادة تتعثر، سبعة أيام. ثم نقارن بأسبوعيها السابقين ونقول لك هل نجح.','Change one thing about a habit that slips, for seven days. Then we compare with the two weeks before and tell you whether it worked.')+'</p>'+
+    return '<section class="sk-lab"><div class="sk-h"><h2>'+t('جرّب وقِس','Try it, measure it')+'</h2></div><p>'+t('غيّر جانبًا واحدًا من عادتك لمدة سبعة أيام، ثم قارن التزامك بالأسبوعين السابقين.','Change one thing about a habit that slips, for seven days. Then we compare with the two weeks before and tell you whether it worked.')+'</p>'+
       (c?'<div class="lab-pick"><span class="l-ic">'+I(S().iconOf(c.id))+'</span><div><b>'+esc(E.label(c.id))+'</b><small>'+t(c.pct+'% في آخر أسبوعين',c.pct+'% in the last two weeks')+'</small></div></div>':'')+
       '<button type="button" class="btn btn-primary btn-block" data-lab="new">'+t('ابدأ تجربة','Start a trial')+'</button></section>';
   }
@@ -224,7 +238,7 @@ function renderPath(){
     '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section>'+yearSky()+
     '<div class="sk-tiles2"><button type="button" onclick="go(\'achievements\')">'+I('medal')+'<b>'+t('شاراتك','Badges')+'</b></button><button type="button" onclick="go(\'pro-challenges\')">'+I('flag')+'<b>'+t('التحديات','Challenges')+'</b></button></div></div></div></div>';
   /* the year opens on the latest weeks: they are on the left in Arabic and on the right in English */
-  const y=w.querySelector('.y-wrap');if(y)y.scrollLeft=AR()?0:y.scrollWidth;
+  const y=w.querySelector('.y-wrap');if(y&&!AR())y.scrollLeft=100000;
 }
 window.renderInsights=renderPath;
 
@@ -238,11 +252,11 @@ function harvest(){
   const slides=[];
   slides.push([C.DEFAULT_PT.fajr+30,'<p class="ha-k">'+esc(range)+'</p><h2>'+t('سبعة أيام في سماء واحدة','Seven days in one sky')+'</h2><div class="ha-week">'+days.map((k,i)=>'<div style="--i:'+i+'">'+window.skyTile(k,sc[i])+'<span>'+esc(S().dayName(k,{weekday:'short'}))+'</span></div>').join('')+'</div>']);
   slides.push([C.DEFAULT_PT.sunrise+40,'<p class="ha-k">'+t('أنجزت','You did')+'</p><div class="ha-big num">'+rep.cur.d+'</div><h2>'+t('من '+tot+' خطوة','of '+tot+' steps')+'</h2><p>'+pct+'%'+(delta?t(delta>0?'، أعلى من أسبوعك السابق بـ'+delta+' نقطة':'، أقل من أسبوعك السابق بـ'+(-delta)+' نقطة',delta>0?', up '+delta+' points on the week before':', down '+(-delta)+' points on the week before'):'')+'</p>']);
-  if(rep.best)slides.push([C.DEFAULT_PT.dhuhr-120,'<p class="ha-k">'+t('أثبت عاداتك','Your steadiest habit')+'</p><div class="ha-ic">'+I(S().iconOf(rep.best[0]))+'</div><h2>'+esc(E.label(rep.best[0]))+'</h2><p>'+rep.best[1]+'% '+t('هذا الأسبوع','this week')+(rep.cur.part?'<br>'+t('ومنها '+rep.cur.part+' بنسخة مخفّفة، وكلها محسوبة.','including '+rep.cur.part+' light ones, and they all count.'):'')+'</p>']);
+  if(rep.best)slides.push([C.DEFAULT_PT.dhuhr-120,'<p class="ha-k">'+t('أكثر عاداتك انتظامًا','Your steadiest habit')+'</p><div class="ha-ic">'+I(S().iconOf(rep.best[0]))+'</div><h2>'+esc(E.label(rep.best[0]))+'</h2><p>'+rep.best[1]+'% '+t('هذا الأسبوع','this week')+(rep.cur.part?'<br>'+t('ومنها '+rep.cur.part+' بنسخة مخفّفة، وكلها محسوبة.','including '+rep.cur.part+' light ones, and they all count.'):'')+'</p>']);
   if(moods.length>=2||foc||good.length)slides.push([C.DEFAULT_PT.asr+40,'<p class="ha-k">'+t('ما بين الخطوات','Between the steps')+'</p><div class="ha-list">'+(moods.length>=2?'<div>'+I('leaf')+'<b class="num">'+(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1)+'<small>/5</small></b><span>'+t('متوسط مزاجك','Average mood')+'</span></div>':'')+(foc?'<div>'+I('stopwatch')+'<b class="num">'+foc+'</b><span>'+t('دقيقة تركيز','focus minutes')+'</span></div>':'')+'</div>'+(good[0]?'<blockquote>'+esc(good[0].text)+'</blockquote>':'')]);
-  const tip=E.coach().tip,rows=[rep.bestDay&&[t('أقوى يوم','Strongest day'),esc(rep.bestDay)],rep.bestTime&&[t('أفضل وقت','Best time'),esc(rep.bestTime)],rep.work!==null&&[t('أيام الدوام','Work days'),rep.work+'%'],rep.off!==null&&[t('أيام الإجازة','Days off'),rep.off+'%'],rep.worst&&[t('تحتاج عناية','Needs care'),esc(E.label(rep.worst[0]))+' '+rep.worst[1]+'%']].filter(Boolean);
+  const tip=E.coach().tip,rows=[rep.bestDay&&[t('أقوى يوم','Strongest day'),esc(rep.bestDay)],rep.bestTime&&[t('أفضل وقت','Best time'),esc(rep.bestTime)],rep.work!==null&&[t('أيام الدوام','Work days'),rep.work+'%'],rep.off!==null&&[t('أيام الإجازة','Days off'),rep.off+'%'],rep.worst&&[t('تحتاج إلى عناية','Needs care'),esc(E.label(rep.worst[0]))+' '+rep.worst[1]+'%']].filter(Boolean);
   if(rows.length||tip)slides.push([C.DEFAULT_PT.maghrib-20,pro?'<p class="ha-k">'+t('آخر أربعة أسابيع','The last four weeks')+'</p><h2>'+t('ما الذي يصنع أيامك؟','What makes your days?')+'</h2><dl class="ha-dl">'+rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>'+(tip?'<p>'+esc(tip.text)+'</p>'+(tip.kind==='grow'?'':'<button type="button" class="st-mini" data-tip>'+t('طبّق الاقتراح','Apply it')+'</button>'):'')
-    :'<p class="ha-k">'+t('في حصاد برو','In the Pro harvest')+'</p><h2>'+t('ما الذي يصنع أيامك؟','What makes your days?')+'</h2><ul class="ha-lock">'+rows.map(([a])=>'<li>'+I('lock')+a+'</li>').join('')+(tip?'<li>'+I('lock')+t('اقتراح واحد للأسبوع القادم','One suggestion for next week')+'</li>':'')+'</ul><button type="button" class="st-mini" data-pay2>'+t('اعرف أكثر','See more')+'</button>']);
+    :'<p class="ha-k">'+t('في حصاد برو','In the Pro harvest')+'</p><h2>'+t('ما الذي يصنع أيامك؟','What makes your days?')+'</h2><ul class="ha-lock">'+rows.map(([a])=>'<li>'+I('lock')+a+'</li>').join('')+(tip?'<li>'+I('lock')+t('اقتراح واحد للأسبوع القادم','One suggestion for next week')+'</li>':'')+'</ul><button type="button" class="st-mini" data-pay2>'+t('تعرّف على المزيد','See more')+'</button>']);
   slides.push([C.DEFAULT_PT.isha+50,'<h2>'+t('بطاقة أسبوعك','Your week’s card')+'</h2><canvas id="haCard" width="1080" height="1350" role="img" aria-label="'+esc(t('بطاقة أسبوعك','Your week’s card'))+'"></canvas><p class="ha-note">'+t('تظهر فيها النسبة والأيام فقط، دون أسماء عاداتك.','It shows only the percentage and the days, never your habits’ names.')+'</p><button type="button" class="st-go" data-share>'+I('share')+t('شارك البطاقة','Share the card')+'</button>']);
   let n=0;const el=S().stage('harvest',slides[0][0]);
   const paint=()=>{S().paintSky(el,slides[n][0]);

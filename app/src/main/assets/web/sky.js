@@ -94,7 +94,7 @@ function clearStars(root){
 }
 
 /* ---------- the arc ---------- */
-const W=360,H=224,CX=180,BASE=206,RX=160,RY=164,SAFE=13*Math.PI/180;
+const W=360,H=188,CX=180,BASE=170,RX=160,RY=132,SAFE=13*Math.PI/180;
 function onArc(p,out=0){const a=SAFE+(Math.PI-2*SAFE)*p,x=Math.cos(a)*(RX+out),y=Math.sin(a)*(RY+out);return [AR()?CX+x:CX-x,BASE-y];}
 const arcPath=(a,b)=>{const pts=[];for(let i=0;i<=40;i++){const [x,y]=onArc(a+(b-a)*i/40);pts.push(x.toFixed(1)+' '+y.toFixed(1));}return 'M'+pts.join('L');};
 const STARS=Array.from({length:34},(_,i)=>{const r=n=>{const x=Math.sin(i*12.9898+n*78.233)*43758.5453;return x-Math.floor(x);};return [r(1)*100,r(2)*62,.6+r(3)*1.1,.35+r(4)*.6];});
@@ -118,7 +118,7 @@ function arcSvg(p,now,asleep){
 function greet(now){const h=C.mod(now)/60;return h>=4&&h<12?t('صباح الخير','Good morning'):h>=12&&h<17?t('نهارك سعيد','Good afternoon'):h>=17&&h<23?t('مساء الخير','Good evening'):t('ليلة هادئة','A quiet night');}
 function headline(p,left,asleep){
   const n=p.items.length;
-  if(!n)return t('يومك مفتوح لك','Your day is open');
+  if(!n)return t('اختر بداية يومك','Your day is open');
   if(!left.length)return t('اكتمل يومك','Your day is complete');
   if(asleep)return t('نم مرتاحًا، وغدًا نكمل','Rest now, more tomorrow');
   if(left.length===n)return t('أمامك ','You have ')+steps(n)+t('',' ahead');
@@ -134,7 +134,7 @@ function nextEvent(p,now,asleep){
   if(asleep)return {big:fmt(w.wake),small:t('موعد استيقاظك','Your waking time')};
   return {big:span(w.sleep-now),small:t('حتى موعد نومك','until your bedtime')};
 }
-const MODES=()=>({work:[t('يوم دوام','Work day'),'work'],off:[t('يوم إجازة','Day off'),'sun'],tired:[t('يوم مخفّف','Light day'),'leaf'],travel:[t('يوم سفر','Travel day'),'plane'],excused:[t('يوم عذر','Excused day'),'shield'],ramadan:[t('رمضان','Ramadan'),'moon'],night:[t('مناوبة ليلية','Night shift'),'moon'],morning:[t('دوام صباحي','Morning shift'),'work'],evening:[t('دوام مسائي','Evening shift'),'work'],busy:[t('يوم مزدحم','Busy day'),'zap'],exam:[t('يوم امتحان','Exam day'),'book-open']});
+const MODES=()=>({work:[t('يوم دوام','Work day'),'work'],off:[t('يوم إجازة','Day off'),'sun'],tired:[t('يوم مخفّف','Light day'),'leaf'],travel:[t('يوم سفر','Travel day'),'plane'],excused:[t('يوم معذور','Excused day'),'shield'],ramadan:[t('رمضان','Ramadan'),'moon'],night:[t('مناوبة ليلية','Night shift'),'moon'],morning:[t('دوام صباحي','Morning shift'),'work'],evening:[t('دوام مسائي','Evening shift'),'work'],busy:[t('يوم مزدحم','Busy day'),'zap'],exam:[t('يوم امتحان','Exam day'),'book-open']});
 
 /* ---------- Today ---------- */
 let arrived=false,justDone='',hintNext='';
@@ -158,15 +158,15 @@ function sub(it,k){
   if(g&&g.amount>1)a.push('<bdi>'+qty(it.id,k)+'/'+g.amount+'</bdi> '+esc(g.unit));
   else if(E.dayMode(k)==='tired'&&!it.done)a.push(t('تكفي دقيقتان اليوم','Two minutes is enough today'));
   if(st>=2)a.push(wk?count(st,'أسبوع متتالٍ','أسبوعان متتاليان','أسابيع متتالية','أسبوعًا متتاليًا','week')+t('',' in a row'):count(st,'يوم متتالٍ','يومان متتاليان','أيام متتالية','يومًا متتاليًا','day')+t('',' in a row'));
-  if(!a.length)a.push(it.fixed?t('ابدأ بأصغر صورة منها','Start with the smallest version'):t('وقت مقترح','Suggested time'));
+  if(!a.length)a.push(it.fixed?t('ابدأ بخطوة بسيطة','Start with the smallest version'):t('وقت مقترح','Suggested time'));
   return a.join(' · ');
 }
 function nowCard(s){
   const {p,now,asleep,left,k}=s;
   if(!p.items.length)return '<section class="sk-now"><div class="n-body"><small>'+t('ابدأ من هنا','Start here')+'</small><h2>'+t('أضف خطوتك الأولى','Add your first step')+'</h2><p>'+t('عادة واحدة صغيرة تكفي لليوم.','One small habit is enough for today.')+'</p></div><button type="button" class="n-go" data-sky="habits" aria-label="'+t('أضف عادة','Add a habit')+'">'+I('plus')+'</button></section>';
-  if(!left.length)return '<section class="sk-now all"><div class="n-body"><small>'+t('أنجزت كل خطواتك','All steps done')+'</small><h2>'+(rite('close')?t('يومك محفوظ في سمائك','Your day is in your sky'):t('اختم يومك بلحظة هدوء','Close your day calmly'))+'</h2><p>'+(rite('close')?t('نراك غدًا بإذن الله.','See you tomorrow.'):t('نصف دقيقة: مزاجك، وشيء جميل، وأولوية الغد.','Half a minute: your mood, one good thing, tomorrow’s priority.'))+'</p></div>'+(rite('close')?'<span class="n-go lit">'+I('check')+'</span>':'<button type="button" class="n-go" data-sky="close" aria-label="'+t('اختم يومك','Close your day')+'">'+I('moon')+'</button>')+'</section>';
+  if(!left.length)return '<section class="sk-now all"><div class="n-body"><small>'+t('أنجزت كل خطواتك','All steps done')+'</small><h2>'+(rite('close')?t('حُفظت إنجازات اليوم','Your day is in your sky'):t('اختم يومك بلحظة هدوء','Close your day calmly'))+'</h2><p>'+(rite('close')?t('نراك غدًا بإذن الله.','See you tomorrow.'):t('نصف دقيقة: مزاجك، وشيء جميل، وأولوية الغد.','Half a minute: your mood, one good thing, tomorrow’s priority.'))+'</p></div>'+(rite('close')?'<span class="n-go lit">'+I('check')+'</span>':'<button type="button" class="n-go" data-sky="close" aria-label="'+t('اختم يومك','Close your day')+'">'+I('moon')+'</button>')+'</section>';
   const ahead=left.filter(x=>x.min>=now-45),it=left.find(x=>x.id===hintNext)||ahead[0]||left[0],late=it.min<now-45,g=E.goalFor(it.id,k);
-  const near=Math.abs(it.min-now)<=45,when=asleep?t('الأقرب إليك','Closest to you'):late?t('ما زال وقتها متاحًا','Still possible today'):near?t('الآن','Now'):t('خطوتك التالية · ','Next · ')+fmt(it.min);
+  const near=Math.abs(it.min-now)<=45,when=asleep?t('الأقرب إليك','Closest to you'):late?t('ما زال بإمكانك إنجازها','Still possible today'):near?t('الآن','Now'):t('خطوتك التالية · ','Next · ')+fmt(it.min);
   const q=g&&g.amount>1?qty(it.id,k):0;
   return '<section class="sk-now" data-now="'+esc(it.id)+'"><div class="n-body"><small class="'+(near||late?'live':'')+'">'+esc(when)+'</small><h2>'+esc(E.label(it.id))+'</h2><p>'+sub(it,k)+'</p></div>'+
     '<button type="button" class="n-go" data-tap="'+esc(it.id)+'" aria-label="'+esc(t('أنجزت: ','Done: ')+E.label(it.id))+'">'+(g&&g.amount>1?'<svg class="n-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle class="v" cx="32" cy="32" r="29" stroke-dasharray="182.2" stroke-dashoffset="'+(182.2*(1-q/g.amount)).toFixed(1)+'"/></svg>'+I('plus'):I('check'))+'</button>'+
@@ -228,13 +228,41 @@ function daily(){
   return '<section class="sk-quote"><p>'+esc(tip)+'</p><div><button type="button" class="sk-link" data-sky="tips">'+I('sparkle')+t('نصيحة أخرى','Another tip')+'</button><button type="button" class="sk-link" data-sky="sharetip">'+I('share')+t('مشاركة','Share')+'</button></div></section>'+
     (book?'<button type="button" class="sk-book" data-sky="book"><span class="b-cover" aria-hidden="true">'+I('book-open')+'</span><span><small>'+t('كتاب اليوم','Book of the day')+'</small><b>'+esc(book.title)+'</b><em>'+esc(book.author||'')+'</em></span>'+I('chevron','flip')+'</button>':'');
 }
+function quickRoutes(){
+  return '<div class="sky-routes"><button type="button" data-sky="dates">'+I('bell')+t('مواعيدك','Reminders')+'</button><button type="button" data-sky="garden">'+I('leaf')+t('حديقتي','My garden')+'</button></div>';
+}
+function firstWeek(s){
+  const start=getData(P+'hz_first','');
+  if(!start||getData(P+'week_hidden',false))return '';
+  const offset=Math.round((dateOf(s.k)-dateOf(start))/86400000);
+  if(!(offset>=0&&offset<7))return '';
+  const ids=E.selected(),days=Array.from({length:7},(_,i)=>keyAdd(start,i));
+  const marked=days.map(k=>k<=s.k&&ids.some(id=>E.doneOn(id,k)));
+  const prompts=[
+    ['ابدأ بعادة واحدة اليوم، وسجّلها حين تنتهي.','Start with one habit and mark it when you finish.'],
+    ['اختر وقتًا يسهل عليك الالتزام به غدًا.','Pick a time you can keep tomorrow.'],
+    ['هل يومك مزدحم؟ جرّب دقيقتين من عادتك.','Busy day? Try two minutes of your habit.'],
+    ['راقب نموّ شجرتك مع كل إنجاز.','See how each check-in grows your garden.'],
+    ['اختر عادة تودّ تكرارها في يوم إجازتك.','Pick a habit to keep on your day off.'],
+    ['راجع مواعيدك وعدّل ما لم يناسبك.','Adjust any reminders that did not work for you.'],
+    ['راجع أسبوعك واختر عادة تستمرّ عليها.','Look back and choose a habit to carry forward.']
+  ];
+  const text=!ids.length?t('اختر عادة بسيطة لتبدأ أسبوعك.','Choose one simple habit to start.'):
+    marked[offset]&&offset===0?t('سجّلت أول إنجاز لك. ظهرت نبتتك في الحديقة.','First check-in saved. Visit your garden.'):
+    offset&&!marked[offset-1]&&!marked[offset]?t('يمكنك العودة بخطوة صغيرة اليوم.','Start again with one small step today.'):t(...prompts[offset]);
+  const route=!ids.length?'habits':offset===6?'path':marked[offset]||offset===3?'garden':offset===1||offset===5?'dates':'habits';
+  const labels={habits:t('عاداتي','My habits'),path:t('مساري','My path'),garden:t('حديقتي','My garden'),dates:t('مواعيدك','Reminders')};
+  return '<section class="sky-week"><div><b>'+t('أسبوعك الأول','Your first week')+' · '+t('اليوم ','Day ')+(offset+1)+'</b><button type="button" data-sky="hideWeek" aria-label="'+t('إخفاء دليل الأسبوع الأول','Dismiss first week guide')+'">'+oasisIcon('close')+'</button></div>'+
+    '<div class="sky-days">'+days.map((k,i)=>'<span class="'+(marked[i]?'checked':'')+'" '+(i===offset?'aria-current="date"':'')+' aria-label="'+k+' '+(marked[i]?t('سجّلت إنجازًا','Checked in'):t('دون تسجيل','No entry'))+'">'+(marked[i]?I('check'):i+1)+'</span>').join('')+'</div><p>'+text+'</p><button type="button" class="sk-link" data-sky="'+route+'">'+labels[route]+I('chevron','flip')+'</button></section>';
+}
+
 function render(){
   const scr=$('#screen-home');if(!scr)return;
   if(typeof afaqMarkDailyVisit==='function')afaqMarkDailyVisit();
   adoptTomorrow();
   const s=state(),keep=$('#skTodo')?.value||'';
   const ram=window.AfaqMonth?.banner?.()||'';
-  scr.innerHTML='<div class="sk-today'+(arrived||calm()?'':' arrive')+'">'+hero(s)+'<div class="sk-flow"><div class="sk-col">'+nowCard(s)+(ram?'<div class="hz sk-ram">'+ram+'</div>':'')+riteCard(s)+line(s)+'</div><div class="sk-col">'+quick(s)+(window.skyInsightCard?.()||'')+weekTiles(s)+(window.skyHarvestCard?.()||'')+tasks()+daily()+'</div></div></div>';
+  scr.innerHTML='<div class="sk-today'+(arrived||calm()?'':' arrive')+'">'+hero(s)+'<div class="sk-flow"><div class="sk-col">'+nowCard(s)+quickRoutes()+firstWeek(s)+(ram?'<div class="hz sk-ram">'+ram+'</div>':'')+riteCard(s)+line(s)+'</div><div class="sk-col">'+quick(s)+(window.skyInsightCard?.()||'')+weekTiles(s)+(window.skyHarvestCard?.()||'')+tasks()+daily()+'</div></div></div>';
   if(keep)$('#skTodo').value=keep;
   const sky=paintSky($('#skHero'),s.now,s.p.pt);if(navStack.length===1&&navStack[0]==='home')bars(sky.top);
   clearStars($('#skHero'));
@@ -282,7 +310,7 @@ function replan(){
   if(!late.length)return;
   const next=C.rearrange(s.p.items,s.p.w,s.now),moved=next.filter(x=>x.moved);
   if(s.p.w.sleep-s.now<30){toast(t('اقترب موعد نومك. اختم يومك، وغدًا بداية جديدة.','Bedtime is close. Close your day and start fresh tomorrow.'));return;}
-  const sh=sheet('<h3>'+t('ترتيب جديد لما بقي','A new plan for what’s left')+'</h3><p class="sub">'+t('وزّعنا خطواتك على وقت فراغك من الآن حتى نومك. لم يضع يومك.','We spread your steps over the free time between now and bedtime. The day isn’t lost.')+'</p><ol class="sk-plan">'+next.map(x=>'<li><bdi>'+fmt(x.min)+'</bdi><span>'+I(iconOf(x.id))+esc(E.label(x.id))+'</span>'+(x.moved?'<em>'+t('نُقلت','moved')+'</em>':'')+'</li>').join('')+'</ol><div class="btn-row"><button type="button" class="btn btn-primary" data-ok>'+t('اعتمد الترتيب','Use this plan')+'</button></div><button type="button" class="sk-quiet" data-rescue>'+t('يومي صعب، خفّف خطواتي','Hard day, lighten my steps')+'</button>');
+  const sh=sheet('<h3>'+t('ترتيب جديد لما بقي','A new plan for what’s left')+'</h3><p class="sub">'+t('وزّعنا خطواتك على وقت فراغك من الآن حتى نومك. ','We spread your steps over the free time between now and bedtime. The day isn’t lost.')+'</p><ol class="sk-plan">'+next.map(x=>'<li><bdi>'+fmt(x.min)+'</bdi><span>'+I(iconOf(x.id))+esc(E.label(x.id))+'</span>'+(x.moved?'<em>'+t('نُقلت','moved')+'</em>':'')+'</li>').join('')+'</ol><div class="btn-row"><button type="button" class="btn btn-primary" data-ok>'+t('اعتمد الترتيب','Use this plan')+'</button></div><button type="button" class="sk-quiet" data-rescue>'+t('يومي صعب، خفّف خطواتي','Hard day, lighten my steps')+'</button>');
   sh.querySelector('[data-ok]').onclick=()=>{afaqCloseTopSheet();move(Object.fromEntries(moved.map(x=>[x.id,x.min])));buzz('success');};
   sh.querySelector('[data-rescue]').onclick=()=>{afaqCloseTopSheet();afaqP4Rescue();};
 }
@@ -297,12 +325,12 @@ function openHabit(id){
   const sh=sheet('<div class="h-head"><span class="l-ic">'+I(iconOf(id))+'</span><div><h3>'+esc(E.label(id))+'</h3><small>'+esc(E.freqText?.(E.sched(id))||'')+(it?' · <bdi>'+fmt(it.min)+'</bdi>':'')+'</small></div></div>'+
     '<div class="h-14" role="img" aria-label="'+esc(t('آخر 14 يومًا','Last 14 days'))+'">'+days+'</div>'+
     '<div class="h-num"><div><b class="num">'+st+'</b><span>'+t('السلسلة الآن','Streak now')+'</span></div><div><b class="num">'+best+'</b><span>'+t('أطول سلسلة','Longest')+'</span></div><div><b class="num">'+(r.pct===null?'–':r.pct+'<small>%</small>')+'</b><span>'+t('آخر 30 يومًا','Last 30 days')+'</span></div><div><b class="num">'+str+'</b><span>'+t('قوة العادة','Strength')+'</span></div></div>'+
-    (it&&!done?'<label class="h-time"><span>'+t('وقتها اليوم فقط','Time, today only')+'</span><input type="time" value="'+C.toHm(it.min)+'"></label>':'')+
+    (it&&!done?'<label class="h-time"><span>'+t('موعدها لهذا اليوم فقط','Time, today only')+'</span><input type="time" value="'+C.toHm(it.min)+'"></label>':'')+
     '<div class="btn-row"><button type="button" class="btn btn-primary" data-do>'+(done?t('تراجع عن الإنجاز','Undo'):t('أنجزتها','Done'))+'</button>'+(done?'':'<button type="button" class="btn btn-outline" data-two2>'+t('دقيقتان فقط','Two minutes')+'</button>')+'</div>'+
     '<div class="h-more"><button type="button" data-sched>'+I('calendar')+'<span>'+t('التكرار والتذكير','Repeat and reminder')+'</span>'+I('chevron','flip')+'</button><button type="button" data-stats>'+I('chart')+'<span>'+t('تحليل العادة','Habit analysis')+'</span>'+I('chevron','flip')+'</button></div>');
   sh.querySelector('[data-do]').onclick=()=>{afaqCloseTopSheet();tap(id);};
   const two=sh.querySelector('[data-two2]');if(two)two.onclick=()=>{afaqCloseTopSheet();twoMinutes(id);};
-  const ti=sh.querySelector('input[type=time]');if(ti)ti.onchange=()=>{const m=C.toMin(ti.value);if(m===null)return;afaqCloseTopSheet();move({[id]:m});toast(t('تغيّر وقتها اليوم فقط','Changed for today only'));};
+  const ti=sh.querySelector('input[type=time]');if(ti)ti.onchange=()=>{const m=C.toMin(ti.value);if(m===null)return;afaqCloseTopSheet();move({[id]:m});toast(t('تغيّر موعدها لهذا اليوم فقط','Changed for today only'));};
   sh.querySelector('[data-sched]').onclick=()=>{afaqCloseTopSheet();afaqP3Schedule(id);};
   sh.querySelector('[data-stats]').onclick=()=>{afaqCloseTopSheet();go('habit-stats');window.afaqP3StatsPick?.(id);};
 }
@@ -364,7 +392,7 @@ function openDay(){
     el.querySelector('[data-x]').onclick=()=>{save();el.close();render();};
     el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{energy=+b.dataset.e;const m=getData(P+'v2_energy',{});m[k]=energy;setData(P+'v2_energy',m);buzz('tap');paint();});
     el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;buzz('tap');
-      if(m==='tired'&&E.dayMode(k)!=='tired'){if(P4.rescuesLeft()<=0){toast(t('استعملت اليومين المخفّفين لهذا الشهر. «دقيقتان فقط» متاحة دائمًا.','Both light days are used this month. “Two minutes” is always available.'));return;}if(!pro()){const u=getData(P+'rescue_uses',{}),mk=k.slice(0,7);u[mk]=(u[mk]||0)+1;setData(P+'rescue_uses',u);}}
+      if(m==='tired'&&E.dayMode(k)!=='tired'){if(P4.rescuesLeft()<=0){toast(t('استخدمت اليومين المخفّفين لهذا الشهر. «دقيقتان فقط» متاحة دائمًا.','Both light days are used this month. “Two minutes” is always available.'));return;}if(!pro()){const u=getData(P+'rescue_uses',{}),mk=k.slice(0,7);u[mk]=(u[mk]||0)+1;setData(P+'rescue_uses',u);}}
       P4.setMode(k,m);P4.syncAlarms();paint();});
     el.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{el.querySelector('#skIntent').value=b.textContent;buzz('tap');});
     el.querySelector('[data-next]').onclick=()=>{if(step===2)save();if(step===3){setRite('open');checkin();el.close();buzz('success');arrived=false;render();return;}step++;paint();};
@@ -380,10 +408,10 @@ function closeDay(){
   const keep=()=>{good=(el.querySelector('#skGood')?.value??good);plan=(el.querySelector('#skPlan')?.value??plan);};
   const paint=()=>{
     const s=planFor(k),d=s.items.filter(x=>x.done).length;
-    const body=step===0?'<h2>'+(first.length?t('هل أنجزت شيئًا ولم تسجّله؟','Did you do any of these?'):t('أنجزت كل خطواتك','You did every step'))+'</h2><p>'+(first.length?t('المس ما أنجزته. ما لم تنجزه يبقى للغد بلا لوم.','Tap what you did. The rest waits for tomorrow, no blame.'):t('يوم كامل يُضاف إلى سمائك.','A full day joins your sky.'))+'</p><div class="st-pick">'+first.map(id=>'<button type="button" data-h="'+esc(id)+'" aria-pressed="'+E.doneOn(id,k)+'">'+I(iconOf(id))+'<span>'+esc(E.label(id))+'</span></button>').join('')+'</div>'
+    const body=step===0?'<h2>'+(first.length?t('هل أنجزت شيئًا ولم تسجّله؟','Did you do any of these?'):t('أنجزت كل خطواتك','You did every step'))+'</h2><p>'+(first.length?t('اضغط على ما أنجزته اليوم. يمكنك البدء من جديد غدًا.','Tap what you did. The rest waits for tomorrow, no blame.'):t('أتممت جميع عادات اليوم.','A full day joins your sky.'))+'</p><div class="st-pick">'+first.map(id=>'<button type="button" data-h="'+esc(id)+'" aria-pressed="'+E.doneOn(id,k)+'">'+I(iconOf(id))+'<span>'+esc(E.label(id))+'</span></button>').join('')+'</div>'
       :step===1?'<h2>'+t('كيف كان يومك؟','How was your day?')+'</h2><div class="st-moods">'+names().map(m=>'<button type="button" data-mood="'+m.id+'" aria-pressed="'+(mood===m.id)+'"><span aria-hidden="true">'+(window.AFAQ_MOOD_EMOJI?.[m.id]||'')+'</span>'+esc(m.label)+'</button>').join('')+'</div>'
       :step===2?'<h2>'+t('شيء جميل حدث اليوم','One good thing today')+'</h2><p>'+t('يُحفظ في دفتر امتنانك.','Saved in your gratitude journal.')+'</p><input id="skGood" maxlength="160" value="'+esc(good)+'" autocomplete="off" placeholder="'+t('مهما كان صغيرًا…','However small…')+'"><h2 class="two">'+t('وأهم ما في غدك؟','And tomorrow’s priority?')+'</h2><input id="skPlan" maxlength="90" value="'+esc(plan)+'" autocomplete="off" placeholder="'+t('أمر واحد تبدأ به…','One thing to start with…')+'">'
-      :'<div class="st-end"><div class="st-tile">'+window.skyTile(k)+'</div><h2>'+t('انضم يومك إلى سمائك','Your day joined your sky')+'</h2><p>'+(s.items.length?t('أنجزت ','You did ')+d+t(' من ',' of ')+s.items.length+t('. نم مرتاحًا.','. Rest well.'):t('نم مرتاحًا.','Rest well.'))+'</p></div>';
+      :'<div class="st-end"><div class="st-tile">'+window.skyTile(k)+'</div><h2>'+t('حُفظ ملخّص يومك','Your day joined your sky')+'</h2><p>'+(s.items.length?t('أنجزت ','You did ')+d+t(' من ',' of ')+s.items.length+t('. نم مرتاحًا.','. Rest well.'):t('نم مرتاحًا.','Rest well.'))+'</p></div>';
     el.innerHTML=shell('<div class="st-dots" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')+'</div>'+body+'<button type="button" class="st-go" data-next>'+(step===3?t('تصبح على خير','Good night'):t('التالي','Next'))+'</button>');
     el.querySelector('[data-x]').onclick=()=>{keep();save();el.close();render();};
     el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const id=b.dataset.h,on=!E.doneOn(id,k);E.setDone(id,k,on);buzz(on?'success':'tap');b.setAttribute('aria-pressed',String(on));});
@@ -464,7 +492,7 @@ document.addEventListener('click',e=>{
   if(d.tap)return tap(d.tap);if(d.later)return later(d.later);if(d.two)return twoMinutes(d.two);if(d.open)return openHabit(d.open);if(d.dot)return openHabit(d.dot);
   if(d.day)return window.skyDay?.(d.day);
   if(d.todo){if(b.dataset.busy)return;b.dataset.busy='1';const li=b.closest('li');b.setAttribute('aria-checked','true');buzz('success');li?.classList.add('gone');setTimeout(()=>{toggleTodo(+d.todo);skyRender();},calm()?0:260);return;}
-  const f={mode:modeSheet,rhythm:rhythmSheet,habits:()=>go('habit'),close:closeDay,open:openDay,replan,intent:intentSheet,mood:moodSheet,focus:()=>go('pomodoro'),path:()=>goTab('insights'),todos:()=>go('todos'),tips:()=>go('tips-library'),book:()=>afaqOpenDailyBook(),
+  const f={dates:()=>window.afaqDates(),garden:()=>window.hzOpen('garden'),hideWeek:()=>{setData(P+'week_hidden',true);b.closest('.sky-week')?.remove();},mode:modeSheet,rhythm:rhythmSheet,habits:()=>go('habit'),close:closeDay,open:openDay,replan,intent:intentSheet,mood:moodSheet,focus:()=>go('pomodoro'),path:()=>goTab('insights'),todos:()=>go('todos'),tips:()=>go('tips-library'),book:()=>afaqOpenDailyBook(),
     sharetip:()=>afaqV2ShareText($('.sk-quote p')?.textContent||''),water:()=>{const w=getData(K.WATER,{date:todayKey(),cups:0}),n=w.date===todayKey()?w.cups||0:0;if(n>=8)return go('water');buzz('tap');if(w.date!==todayKey())setData(K.WATER,{date:todayKey(),cups:0});triggerWaterCup(n+1);skyRender();if(n+1===8)toast(t('اكتملت أكواب اليوم','All eight cups done'));}}[d.sky];
   f?.();
 });

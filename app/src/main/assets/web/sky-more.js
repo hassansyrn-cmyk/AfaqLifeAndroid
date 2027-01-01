@@ -31,7 +31,7 @@ const TOOLS=()=>[
   ['gratitude','flower',t('دفتر الامتنان','Gratitude journal'),t('أشياء جميلة حدثت اليوم','Good things that happened today'),'gratitude'],
   ['journal','notebook',t('المفكرة','Journal'),t('اكتب ما يدور في ذهنك','Write what is on your mind'),'journal'],
   ['reflection','chat',t('سؤال للتأمل','Reflection question'),t('سؤال واحد تجيب عنه بصدق','One question, answered honestly'),'reflection'],
-  ['close','moon',t('ختام اليوم','Close the day'),t('ما أنجزت، وأول خطوة غدًا','What you did, and tomorrow’s first step'),()=>skyCloseDay()],
+  ['close','moon',t('ختام اليوم','Close the day'),t('ما أنجزته اليوم وخطوتك الأولى غدًا','What you did, and tomorrow’s first step'),()=>skyCloseDay()],
   ['wheel','wheel',t('عجلة الحياة','Wheel of life'),t('توازن مجالات حياتك في رسم واحد','Your life’s balance in one drawing'),'wheel'],
   ['life-areas','target',t('مجالات الحياة','Life areas'),t('تقييم شامل تعود إليه كل شهر','A full review to revisit monthly'),'life-areas'],
   ['weekly','calendar',t('المراجعة الأسبوعية','Weekly review'),t('ما نجح، وما ستغيّره','What worked, and what to change'),'weekly'],
@@ -43,12 +43,12 @@ const TOOLS=()=>[
   ['flex-week','swap',t('أسبوعك بطريقتك','Your week, your way'),t('أيام دوام وإجازة وهدف أسبوعي','Work days, days off and weekly goals'),'flex-week'],
   ['shifts','work',t('جدول المناوبات','Shift rotation'),t('نمط يتكرر وحده مهما كان','Any pattern, repeating on its own'),()=>afaqP4ShiftSetup(),1],
   ['chains','chain',t('سلاسل العادات','Habit chains'),t('عادة تذكّرك بالتي تليها','One habit leads to the next'),()=>hzOpen('links')],
-  ['habit-builder','pencil',t('عادة من عندك','A habit of your own'),t('محفّز وفعل ومكافأة','Cue, action and reward'),'habit-builder'],
+  ['habit-builder','pencil',t('عادة مخصّصة','A habit of your own'),t('محفّز وفعل ومكافأة','Cue, action and reward'),'habit-builder'],
   ['habit-stats','chart',t('تحليل العادات','Habit analysis'),t('قوة كل عادة وسلسلتها','Each habit’s strength and streak'),'habit-stats'],
   ['prayer','mosque',t('مواقيت الصلاة','Prayer times'),t('اربط عاداتك بها','Tie your habits to them'),()=>afaqP4PrayerSetup()],
   ['ramadan','moon',t('خطة رمضان','Ramadan plan'),t('ختمتك وصيامك وسحورك','Your khatma, fasting and suhoor'),()=>AfaqMonth.dashboard()],
   ['rescue','shield',t('يوم متعب؟','Rough day?'),t('خفّف يومك دون أن تقطع سلسلتك','Lighten today and keep your streak'),()=>afaqP4Rescue()],
-  ['pro-challenges','flag',t('البرامج والتحديات','Programs and challenges'),t('خطوة كل يوم لأسبوع أو شهر','One step a day, for a week or a month'),'pro-challenges'],
+  ['pro-challenges','flag',t('البرامج والتحديات','Programs and challenges'),t('خطوة يومية لمدة أسبوع أو شهر','One step a day, for a week or a month'),'pro-challenges'],
   ['programs','path',t('مسارات قصيرة','Short tracks'),t('تركيز وعادات في أسبوعين','Focus and habits in two weeks'),'programs'],
   ['daily-program','calendar',t('برنامج يومي','Daily program'),t('عودة هادئة أو روتين صباحي','A gentle return or a morning routine'),()=>hzOpen('course')],
   ['library','book-open',t('مكتبة الكتب','Book library'),t('كتب للقراءة والاستماع ومقترحات','Books to read, hear and discover'),'library'],
@@ -202,7 +202,7 @@ function board(){
     sel.map(id=>{const s=E.sched(id),when=s.tod==='prayer'&&s.prayer?P4.prayerName(s.prayer.p)+(s.prayer.off?' + '+s.prayer.off+t(' د',' min'):''):s.remind?fmt(C.toMin(s.remind)):'',n=E.streak(id);
       return '<section class="hb"><div class="hb-top"><button type="button" class="hb-main" data-x="habit" data-id="'+esc(id)+'"><span class="l-ic">'+I(S.iconOf(id))+'</span><span><b>'+esc(E.label(id))+'</b><small>'+esc(E.freqText(s))+(when?' · '+esc(when):'')+(n>1?' · '+t('سلسلة ','streak ')+n:'')+'</small></span></button><button type="button" class="hb-ed" data-x="sched" data-id="'+esc(id)+'" aria-label="'+t('ضبط الأيام والوقت: ','Days and time: ')+esc(E.label(id))+'">'+I('gear')+'</button></div>'+
         '<div class="hb-week">'+[6,5,4,3,2,1,0].map(i=>{const k=day(i),st=E.status(id,k),on=E.doneOn(id,k);return '<button type="button" data-x="log" data-id="'+esc(id)+'" data-k="'+k+'" aria-pressed="'+on+'" class="'+(on?'on':st==='rest'?'rest':'')+(i?'':' now')+'" aria-label="'+esc(E.label(id)+' · '+S.dayName(k,{weekday:'long',day:'numeric',month:'long'}))+'"><i>'+I('check')+'</i><span>'+esc(S.dayName(k,{weekday:'narrow'}))+'</span></button>';}).join('')+'</div></section>';}).join('')+
-    '<div class="sk-h hb-add"><h2>'+t('أضف عادة','Add a habit')+'</h2></div><div class="hb-pool">'+pool.filter(h=>!sel.includes(h.id)).map(h=>'<button type="button" data-x="pick" data-id="'+esc(h.id)+'">'+I(S.iconOf(h.id))+'<span>'+esc(h.label)+'</span></button>').join('')+'<button type="button" class="own" data-x="tool" data-id="habit-builder">'+I('plus')+'<span>'+t('عادة من عندك','Your own habit')+'</span></button></div>'+
+    '<div class="sk-h hb-add"><h2>'+t('أضف عادة','Add a habit')+'</h2></div><div class="hb-pool">'+pool.filter(h=>!sel.includes(h.id)).map(h=>'<button type="button" data-x="pick" data-id="'+esc(h.id)+'">'+I(S.iconOf(h.id))+'<span>'+esc(h.label)+'</span></button>').join('')+'<button type="button" class="own" data-x="tool" data-id="habit-builder">'+I('plus')+'<span>'+t('عادة مخصّصة','Your own habit')+'</span></button></div>'+
     (full?'<p class="sk-fine">'+t('وصلت إلى خمس عادات. أوقف واحدة لتضيف غيرها، أو أضف بلا حدّ مع برو.','You have five habits. Drop one to add another, or go unlimited with Pro.')+'</p>':'')+
     '<div class="sk-set">'+toolRows(['flex-week','habit-stats','chains'])+'</div>';
 }
