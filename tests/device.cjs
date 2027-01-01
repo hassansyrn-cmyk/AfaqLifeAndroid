@@ -171,16 +171,27 @@ parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
 /* the same tall windows in both versions, opened by the same press (2.6.0 has them too) */
 const PRESS=['compare','hub','garden'].map(n=>[n,`()=>{const b=document.createElement('button');b.dataset.hz='${n}';document.body.append(b);b.click();b.remove();return document.querySelector('.v2-sheet')?1:0;}`]);
 parts.tall=()=>loop(PRESS);parts.oldtall=()=>loop(PRESS,true,OLD);
+/* the new stylesheet with a part of its rules left out */
+const RULES=(()=>{const t=fs.readFileSync('app/src/main/assets/web/sky.css','utf8').replace(/\/\*[\s\S]*?\*\//g,''),out=[];let d=0,from=0;for(let i=0;i<t.length;i++){if(t[i]==='{')d++;else if(t[i]==='}'&&--d===0){out.push(t.slice(from,i+1).trim());from=i+1;}}return out;})();
+const cut=(x,y)=>async()=>{
+  const n=RULES.length,css=RULES.filter((r,i)=>i<Math.floor(n*x)||i>=Math.floor(n*y)).join('\n');console.log('RULES '+n+' without '+Math.floor(n*x)+'..'+Math.floor(n*y));
+  let p=await freshStart(NEW);p=await withData(p);
+  console.log('SWAP '+await p.run(c=>{const l=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>/sky\.css/.test(e.href));const s=document.createElement('style');s.textContent=c;l.after(s);l.disabled=true;return l.disabled&&s.sheet.cssRules.length;},css));await sleep(1200);
+  for(let i=1;i<=10;i++)for(const [w,f] of PRESS){await p.run(f);await sleep(1300);execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);return 1;});await sleep(800);adb('shell','true');console.log('LOOP '+i+' '+w);}
+  p.close();
+};
+const m=/^cut(\d+)-(\d+)$/.exec(PART);if(m)parts[PART]=cut(m[1]/1000,m[2]/1000);
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
   for(let round=1;round<=3;round++)for(const [n,...fns] of list){
     let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
     execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});
-    /* pulled down from just under its top edge */
-    const at=round===2&&open?await p.run(()=>{const e=[...document.querySelectorAll('.v2-sheet.show')].pop();if(!e||e.classList.contains('pw-sheet'))return 0;e.scrollTop=0;const r=e.getBoundingClientRect(),d=devicePixelRatio;return [r.left+r.width/2,r.top+12].map(v=>Math.round(v*d));}):0;
-    if(at){const top=+(quiet('shell','dumpsys','window').match(/statusBars[^\n]*frame=\[0,0\]\[\d+,(\d+)\]/)||[])[1]||0;await clearDialogs();quiet('shell','input','swipe',String(at[0]),String(at[1]),String(at[0]),String(at[1]+900),'450');await sleep(800);
-      if(await p.run(()=>!!document.querySelector('.v2-sheet.show')))console.log('SHEET pull '+n+' stayed '+at+' '+top);}
+    /* pulled down from just under its top edge, by touch */
+    const at=round===2&&open?await p.run(()=>{const e=[...document.querySelectorAll('.v2-sheet.show')].pop();if(!e||e.classList.contains('pw-sheet'))return 0;e.scrollTop=0;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+14];}):0;
+    if(at){const touch=(type,y)=>p.call('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:at[0],y}]});
+      await clearDialogs();await touch('touchStart',at[1]);for(let i=1;i<=8;i++){await touch('touchMove',at[1]+i*20);await sleep(30);}await touch('touchEnd');await sleep(800);
+      const gone=await p.run(()=>!document.querySelector('.v2-sheet'));if(!gone){console.log('SHEET pull '+n+' stayed');failed++;}}
     for(let i=0;i<3&&await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));i++){await back();await sleep(800);}
     const shut=await p.run(()=>!document.querySelector('.v2-sheet.show,.sk-stage'));console.log('SHEET '+round+' '+n+(open?' opened':' NOT-OPEN')+(shut?' closed':' NOT-CLOSED'));if(!shut)failed++;
     await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);goTab('home');return 1;});await sleep(500);
