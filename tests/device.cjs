@@ -40,6 +40,16 @@ const tapText=async(...words)=>{
   }
   return '';
 };
+/* the slow emulator's own home screen sometimes stops answering, and its dialog then covers the app and takes the presses.
+   That dialog is put away. If the app that stopped is ours, the run fails. */
+const clearDialogs=async()=>{
+  for(let i=0;i<4;i++){
+    const w=(quiet('shell','dumpsys','window','windows').match(/(?:Application Not Responding|Application Error): \S+/)||[])[0];if(!w)return;
+    if(w.includes(PKG))check('the app answers',false,w);
+    console.log('DIALOG '+w);if(!await tapText('Wait','Close app'))return;await sleep(1200);
+  }
+};
+const back=async()=>{await clearDialogs();quiet('shell','input','keyevent','4');};
 /* two months of an ordinary user, in the exact shapes 2.6.0 saves */
 const seed=()=>{
   const d0=new Date(),key=n=>{const d=new Date(d0);d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -99,14 +109,14 @@ parts.upgrade=async()=>{
 
 parts.screens=async()=>{
   let p=await freshStart(NEW);shot('fresh');check('first meeting shows on a new phone',await until(p,()=>!!document.querySelector('#start26')));p=await withData(p);shot('home');
-  for(const [n,f] of [['path',()=>{goTab('insights');return 1;}],['explore',()=>{goTab('tools');return 1;}],['me',()=>{goTab('settings');return 1;}]]){await p.run(f);await sleep(1100);shot(n);}
-  await p.run(()=>{goTab('tools');go('habit');return 1;});await sleep(900);quiet('shell','input','keyevent','4');await sleep(900);check('back leaves an inner screen',await p.run(()=>navStack[navStack.length-1]==='tools'));
-  await p.run(()=>{goTab('home');window.skyOpenDay();return 1;});await sleep(1300);shot('open-day');quiet('shell','input','keyevent','4');await sleep(800);check('back closes the opening',await p.run(()=>!document.querySelector('.sk-stage')));
-  await p.run(()=>{window.skyHarvest();return 1;});await sleep(1600);shot('harvest');quiet('shell','input','keyevent','4');await sleep(800);
-  await p.run(()=>{afaqOpenPaywall('settings');return 1;});await sleep(1300);shot('paywall');quiet('shell','input','keyevent','4');await sleep(900);check('back closes the plans',await p.run(()=>!document.querySelector('.pw-sheet')));
+  for(const [n,f] of [['path',()=>{goTab('insights');return 1;}],['explore',()=>{goTab('tools');return 1;}],['me',()=>{goTab('settings');return 1;}]]){await p.run(f);await sleep(1100);await clearDialogs();shot(n);}
+  await p.run(()=>{goTab('tools');go('habit');return 1;});await sleep(900);await back();await sleep(900);check('back leaves an inner screen',await p.run(()=>navStack[navStack.length-1]==='tools'));
+  await p.run(()=>{goTab('home');window.skyOpenDay();return 1;});await sleep(1300);shot('open-day');await back();await sleep(800);check('back closes the opening',await p.run(()=>!document.querySelector('.sk-stage')));
+  await p.run(()=>{window.skyHarvest();return 1;});await sleep(1600);shot('harvest');await back();await sleep(800);
+  await p.run(()=>{afaqOpenPaywall('settings');return 1;});await sleep(1300);shot('paywall');await back();await sleep(900);check('back closes the plans',await p.run(()=>!document.querySelector('.pw-sheet')));
   await p.run(()=>{applyTheme('dark');return 1;});await sleep(900);shot('dark');await p.run(()=>{applyTheme('light');return 1;});
   /* typing: the keyboard must not cover the field */
-  await p.run(()=>{goTab('tools');document.getElementById('skFind').focus();return 1;});quiet('shell','input','tap','500','420');await sleep(2200);shot('typing');quiet('shell','input','keyevent','4');await sleep(600);
+  await p.run(()=>{goTab('tools');document.getElementById('skFind').focus();return 1;});quiet('shell','input','tap','500','420');await sleep(2200);shot('typing');await back();await sleep(600);
   console.log('ERRORS-IN-PAGE '+JSON.stringify(p.errors));check('no script errors',!p.errors.length);p.close();
   /* speed without network */
   quiet('shell','svc','wifi','disable');quiet('shell','svc','data','disable');
@@ -149,6 +159,7 @@ parts.speed=async()=>{
 let finished=false;process.on('exit',()=>{if(!finished){console.log('DEVICE ERROR stopped early');process.exitCode=1;}});
 (async()=>{
   await parts[PART]();finished=true;
+  check('the app never stopped answering',!quiet('logcat','-d','-b','events','-s','am_anr').includes(PKG));
   const crash=quiet('logcat','-d','-b','crash');check('no crash',!crash.includes('Process: '+PKG),crash.split('\n').filter(l=>/FATAL|Exception/.test(l)).slice(0,3).join(' '));
   console.log(failed?'DEVICE FAILED '+failed:'DEVICE OK '+PART);process.exit(failed?1:0);
 })().catch(e=>{finished=true;console.log('DEVICE ERROR '+(e.stack||e));try{shot('error');}catch(_){ }process.exit(1);});
