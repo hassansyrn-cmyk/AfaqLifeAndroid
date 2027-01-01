@@ -181,6 +181,13 @@ const cut=(x,y)=>async()=>{
   p.close();
 };
 const m=/^cut(\d+)-(\d+)$/.exec(PART);if(m)parts[PART]=cut(m[1]/1000,m[2]/1000);
+/* one rule, or one line of a rule, left out: [start of the rule, start of the line] */
+const LINE={bd:['.v2-backdrop{'],sheet:['.v2-sheet{'],shbg:['.v2-sheet{','background:'],shborder:['.v2-sheet{','border:0'],shround:['.v2-sheet{','border-radius'],shpad:['.v2-sheet{','padding'],shmax:['.v2-sheet{','max-height'],shshadow:['.v2-sheet{','box-shadow'],
+  btns:['.btn'],hzfont:['.hz{'],hzbutton:['.hz button{'],hzgold:['.hz .primary'],art:['.hz .art,.hz .scenic{'],artiso:['.hz .art,.hz .scenic{','isolation'],artround:['.hz .art,.hz .scenic{','border-radius'],arthide:['.hz .art,.hz .scenic{','overflow'],
+  dune:['.hz .art:after'],duneclip:['.hz .art:after','clip-path'],duneop:['.hz .art:after','opacity'],panels:['.hz :is(.bed']};
+if(LINE[PART]){const [r,line]=LINE[PART];let hit=0;for(let i=0;i<RULES.length;i++)if(RULES[i].startsWith(r)){const k=RULES[i].indexOf('{');
+  if(!line){RULES[i]='';hit++;}else{const body=RULES[i].slice(k+1,-1).split(';'),rest=body.filter(x=>!x.startsWith(line));hit+=body.length-rest.length;RULES[i]=RULES[i].slice(0,k+1)+rest.join(';')+'}';}}
+  console.log('LEFT OUT '+PART+' '+hit);if(!hit)throw Error('nothing left out');parts[PART]=cut(0,0);}
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
