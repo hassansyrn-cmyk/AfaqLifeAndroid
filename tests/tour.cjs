@@ -15,7 +15,7 @@ function seed(lang){
     habits_sel:['water','reading','walk','quran'],
     habit_prog:{water:days(i=>i%7!==5),reading:days(i=>i<9||i%3),walk:days(i=>i%2),quran:days(i=>i<5||i%4!==0)},
     habit_sched:{water:{freq:'daily',tod:'any',remind:'09:00'},reading:{freq:'daily',tod:'evening',remind:'21:00'},walk:{freq:'daily',tod:'morning',remind:'07:00'},quran:{freq:'daily',tod:'any',remind:''}},
-    xp:340,daily_visits_v2:Object.fromEntries(Array.from({length:30},(_,i)=>i+1).filter(i=>i!==12).map(i=>[ago(i),true])),daily_visit_xp_v2:{[ago(0)]:true},streak:{last:ago(1),count:11,longest:18},checkin:ago(1),activity_log:log,mood_history:moods,focus_log:focus,
+    xp:340,daily_visits_v2:Object.fromEntries(Array.from({length:30},(_,i)=>i+1).filter(i=>i!==12).map(i=>[ago(i),true])),daily_visit_xp_v2:{[ago(0)]:true},streak:{last:ago(1),count:11,longest:18},checkin:ago(1),activity_log:log,mood_history:moods,focus_log:focus,stat_focus_min:Object.values(focus).reduce((x,y)=>x+y,0),
     water:{date:ago(0),cups:3},hz_first:ago(40),hz_last:ago(1),hz_offer:'2099-01-01',v2_last_level:9,
     todos_v14:ar?[{id:1,text:'تجديد رخصة القيادة',done:false},{id:2,text:'الاتصال بالوالدة',done:true}]:[{id:1,text:'Renew driving licence',done:false},{id:2,text:'Call mum',done:true}],
     goals:[{title:ar?'قراءة 12 كتابًا هذا العام':'Read 12 books this year',date:'2027-12',milestones:[{text:ar?'كتاب يناير':'January book',done:true},{text:ar?'كتاب فبراير':'February book',done:false}]}],

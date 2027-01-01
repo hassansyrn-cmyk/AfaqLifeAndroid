@@ -113,6 +113,8 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             val total = arr.length()
             val count = when {
                 total == 0 -> if (arabic) "ابدأ هنا" else "Start here"
+                // «2 / 4» تنقلب في سطر عربي، فتُكتب كلامًا
+                arabic -> (if (done == total) "✓ " else "") + "$done من $total"
                 done == total -> "✓ $done / $total"
                 else -> "$done / $total"
             }

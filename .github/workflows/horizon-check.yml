@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [first, daily, offers, screens]
+        suite: [first, daily, offers, screens, odd]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

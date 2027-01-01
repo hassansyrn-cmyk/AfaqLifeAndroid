@@ -47,10 +47,6 @@ try {
   .icon-lg{ width:28px; height:28px; }
   .icon-sm{ width:15px; height:15px; }
 
-  .blob{ position:fixed; border-radius:50%; filter:blur(60px); z-index:0; opacity:.35; pointer-events:none; }
-  .blob-1{ width:260px; height:260px; background:var(--accent); top:-90px; right:-70px; }
-  .blob-2{ width:220px; height:220px; background:var(--primary); bottom:60px; left:-90px; opacity:.25; }
-  @media (prefers-reduced-motion: no-preference){ .blob{ animation: floaty 9s ease-in-out infinite alternate; } .blob-2{ animation-duration:11s; } }
   @keyframes floaty{ from{ transform:translateY(0) scale(1);} to{ transform:translateY(18px) scale(1.05);} }
 
   #app{ max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; background:transparent; z-index:1; }
@@ -599,8 +595,6 @@ try {
 <link rel="stylesheet" href="afaq-pro.css">
 </head>
 <body>
-<div class="blob blob-1"></div>
-<div class="blob blob-2"></div>
 
 <svg style="display:none">
 <defs>

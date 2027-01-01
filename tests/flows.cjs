@@ -1,5 +1,5 @@
 // What a person can do in the app, pressed the way a person presses it. Every rule that 2.6.0 kept is checked here too.
-// Usage: node tests/flows.cjs [first|daily|offers|screens]
+// Usage: node tests/flows.cjs [first|daily|offers|screens|odd]
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const URL='file://'+process.cwd()+'/app/src/main/assets/web/index.html',only=process.argv[2];
 const parts={};
@@ -66,7 +66,7 @@ parts.daily=async b=>{
     await p.evaluate(()=>skyMood());await p.waitForTimeout(300);await s.closeAll();
     /* open and close the day, then the week story */
     for(const [f,end] of [['skyOpenDay','open'],['skyCloseDay','close']]){await p.evaluate(f=>window[f](),f);await p.waitForTimeout(350);
-      for(let i=0;i<8&&await p.locator('.sk-stage [data-next]').count();i++){await p.locator('.sk-stage [data-next]').first().click();await p.waitForTimeout(200);}await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.waitForTimeout(150);
+      for(let i=0;i<8&&await p.locator('.sk-stage [data-next]').count();i++){await p.locator('.sk-stage [data-next]').first().click();await p.waitForTimeout(520);}await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.waitForTimeout(150);
       assert.equal(await p.locator('.sk-stage').count(),0);}
     await p.evaluate(()=>skyHarvest());await p.waitForTimeout(400);assert.equal(await p.locator('.sk-stage').count(),1);assert.equal(await s.back(),true,'back closes the story');await p.waitForTimeout(200);assert.equal(await p.locator('.sk-stage').count(),0);
     /* tabs answer at once and mark the right one */
@@ -131,6 +131,27 @@ parts.screens=async b=>{
     /* system bars follow the page */
     const bars=await p.evaluate(()=>calls.filter(c=>c[0]==='bars').pop());assert.ok(/^#[0-9a-f]{6}$/i.test(bars[1])&&bars[4]===(theme==='dark'),JSON.stringify(bars));
     await s.done();
+  }
+};
+/* people whose saved data is not tidy: nothing breaks and nothing is invented */
+parts.odd=async b=>{
+  const cases={
+    'no habits at all':{habits_sel:[],habit_prog:{}},
+    'broken hours':{start_profile:{chosen:[],wake:'',mode:'work',start:'x',end:null},prayer:{city:'gone',lat:null,lng:null}},
+    'unknown habit ids':{habits_sel:['water','deleted_one','custom_9'],habit_prog:{deleted_one:{days:{'2026-11-01':true}},water:{}}},
+    'wrong types':{habit_prog:[],mood_history:[],focus_log:[],activity_log:'x',todos_v14:null,sky_today:5,sky_trial:'x',sky_rite:null,streak:null},
+    'many habits':{habits_sel:['water','reading','walk','quran','write','tidy','exercise','sleep','english','gratitude','family','breathe'],habit_sched:{water:{freq:'weekly',times:3},reading:{freq:'days',days:[0,2]},walk:{freq:'daily',tod:'prayer',prayer:{p:'fajr',off:10}}},shift:{type:'x'}},
+    'night worker':{start_profile:{chosen:[0],wake:'16:00',sleep:'08:30',mode:'shifts',start:'19:00',end:'07:00'},prayer:{city:'dubai',lat:25.2,lng:55.27,method:'uae',asr:1}},
+    'far north':{prayer:{city:'x',lat:69.6,lng:18.9,method:'mwl',asr:1}}
+  };
+  for(const [name,data] of Object.entries(cases)){
+    const s=await open(b,{data}),{p}=s;
+    for(const t of ['home','insights','tools','settings','home']){await p.evaluate(t=>goTab(t),t);await p.waitForTimeout(60);}
+    for(const x of ['habit','habit-stats','stats','mood','todos','weekly','flex-week']){await p.evaluate(x=>go(x),x);await p.waitForTimeout(40);}
+    await p.evaluate(()=>goTab('home'));
+    for(const f of ['skyOpenDay','skyCloseDay','skyHarvest','skyRhythm','skyAdd','skyMood','afaqP4Report']){await p.evaluate(f=>window[f](),f);await p.waitForTimeout(120);await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.evaluate(()=>{while(document.querySelector('.v2-sheet')&&afaqCloseTopSheet());});await p.waitForTimeout(60);}
+    const text=await p.evaluate(()=>['home','insights','tools','settings'].map(t=>{goTab(t);return document.querySelector('.screen.active').innerText;}).join(' '));
+    assert.ok(!/NaN|undefined|null|Infinity|\[object/.test(text),name+' :: '+(text.match(/.{0,40}(NaN|undefined|null|Infinity|\[object).{0,40}/)||[])[0]);console.log('odd ok:',name);await s.done();
   }
 };
 (async()=>{

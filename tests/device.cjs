@@ -18,10 +18,10 @@ async function page(){
       const pid=adb('shell','pidof',PKG).trim().split(' ')[0];if(!pid)throw 0;
       adb('forward','tcp:9333','localabstract:webview_devtools_remote_'+pid);
       const list=await (await fetch('http://127.0.0.1:9333/json')).json(),p=list.find(x=>/index\.html/.test(x.url));if(!p)throw 0;
-      const ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+      const ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;setTimeout(()=>j(Error('no answer')),5000);});
       let n=0;const wait=new Map(),errors=[];
       ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id){wait.get(d.id)?.(d);wait.delete(d.id);}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);};
-      const call=(method,params={})=>new Promise(r=>{const id=++n;wait.set(id,r);ws.send(JSON.stringify({id,method,params}));});
+      const call=(method,params={})=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>j(Error('the page did not answer '+method)),30000);wait.set(id,d=>{clearTimeout(t);r(d);});ws.send(JSON.stringify({id,method,params}));});
       await call('Runtime.enable');
       const run=async(f,...args)=>{const src='('+f+')('+args.map(a=>JSON.stringify(a)).join(',')+')';const d=await call('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});if(d.result?.exceptionDetails)throw Error(d.result.exceptionDetails.exception?.description||'page error');return d.result?.result?.value;};
       return {run,call,errors,close:()=>ws.close()};
@@ -48,7 +48,7 @@ const seed=()=>{
   const data={lang:'ar',start26:true,start_profile:{chosen:[0,1],wake:'06:30',mode:'work',start:'08:00',end:'16:00'},
     habits_sel:['water','reading','walk','quran'],habit_prog:{water:days(i=>i!==13&&i!==31),reading:days(i=>i<9||i%3),walk:days(i=>i%2),quran:days(i=>i<22||i%4)},
     habit_sched:{water:{freq:'daily',tod:'any',remind:'09:00'},reading:{freq:'daily',tod:'evening',remind:'21:00'},walk:{freq:'daily',tod:'morning',remind:'07:00'},quran:{freq:'daily',tod:'any',remind:''}},
-    xp:340,daily_visits_v2:Object.fromEntries(Array.from({length:58},(_,i)=>i+1).filter(i=>i!==20&&i!==41).map(i=>[key(i),true])),streak:{last:key(1),count:19,longest:20},checkin:key(1),activity_log:log,mood_history:moods,focus_log:focus,water:{date:key(0),cups:3},hz_first:key(58),hz_last:key(1),hz_offer:'2099-01-01',
+    xp:340,daily_visits_v2:Object.fromEntries(Array.from({length:58},(_,i)=>i+1).filter(i=>i!==20&&i!==41).map(i=>[key(i),true])),streak:{last:key(1),count:19,longest:20},checkin:key(1),activity_log:log,mood_history:moods,focus_log:focus,stat_focus_min:Object.values(focus).reduce((x,y)=>x+y,0),water:{date:key(0),cups:3},hz_first:key(58),hz_last:key(1),hz_offer:'2099-01-01',
     todos_v14:[{id:1,text:'تجديد رخصة القيادة',done:false},{id:2,text:'الاتصال بالوالدة',done:true}],
     goals:[{title:'قراءة 12 كتابًا هذا العام',date:'2027-12',milestones:[{text:'كتاب يناير',done:true},{text:'كتاب فبراير',done:false}]}],
     journal:[{date:key(2),text:'كان يومًا هادئًا ومثمرًا.'}],gratitude:[{date:key(1),text:'قهوة الصباح مع العائلة'}],
@@ -60,6 +60,8 @@ const snapshot=()=>{const E=AFAQ_P3,all={};for(const k of Object.keys(localStora
   return {all,ids:E.selected(),streak:E.selected().map(E.streak),best:E.selected().map(E.bestStreak),strength:E.selected().map(E.strength),today:E.selected().map(id=>!!E.doneOn(id,dateKeyOffset(0))),visits:getData('afaq3_streak',{}),level:levelInfo(getData('afaq3_xp',0)).level,pro:typeof afaqIsPro==='function'&&afaqIsPro()};};
 const freshStart=async apk=>{
   adb('wait-for-device');quiet('root');await sleep(3000);adb('wait-for-device');quiet('shell','setprop','persist.sys.timezone','Asia/Dubai');quiet('shell','input','keyevent','82');
+  /* no network: the app is offline by nature, and Google's test ads and questions stay out of the pictures */
+  quiet('shell','settings','put','global','hide_error_dialogs','1');quiet('shell','svc','wifi','disable');quiet('shell','svc','data','disable');
   quiet('uninstall',PKG);console.log(adb('install',apk).trim());start();const p=await page();await sleep(4000);return p;
 };
 /* an ordinary person's data, then a fresh page that reads it */
@@ -67,8 +69,6 @@ const withData=async p=>{
   await p.run(seed);await p.run(()=>{location.reload();return 1;});await sleep(1500);p.close();p=await page();
   check('saved habits are read',await until(p,()=>!!window.AFAQ_P3&&AFAQ_P3.selected().length===4));await sleep(3000);return p;
 };
-/* Google's own privacy question covers the app on a new phone: the most private answer */
-const quietAds=async()=>{const hit=await tapText('Do not consent');if(hit)await sleep(1500);return hit;};
 const parts={};
 
 parts.upgrade=async()=>{
@@ -76,7 +76,7 @@ parts.upgrade=async()=>{
   p=await withData(p);
   /* the old version writes by itself: a habit done today and a notification plan */
   await p.run(()=>{AFAQ_P3.setDone('water',dateKeyOffset(0),true);AFAQ_P3.refreshAll();return 1;});await sleep(1500);
-  const before=await p.run(snapshot);p.close();await quietAds();shot('old-home');
+  const before=await p.run(snapshot);p.close();shot('old-home');
   console.log('OLD '+JSON.stringify({ids:before.ids,streak:before.streak,best:before.best,today:before.today,visits:before.visits,level:before.level,keys:Object.keys(before.all).length}));
   quiet('shell','am','force-stop',PKG);const prefs=quiet('shell','run-as',PKG,'ls','shared_prefs');
   adb('logcat','-c');console.log(adb('install','-r',NEW).trim());
@@ -98,7 +98,7 @@ parts.upgrade=async()=>{
 };
 
 parts.screens=async()=>{
-  let p=await freshStart(NEW);await quietAds();shot('fresh');check('first meeting shows on a new phone',await until(p,()=>!!document.querySelector('#start26')));p=await withData(p);shot('home');
+  let p=await freshStart(NEW);shot('fresh');check('first meeting shows on a new phone',await until(p,()=>!!document.querySelector('#start26')));p=await withData(p);shot('home');
   for(const [n,f] of [['path',()=>{goTab('insights');return 1;}],['explore',()=>{goTab('tools');return 1;}],['me',()=>{goTab('settings');return 1;}]]){await p.run(f);await sleep(1100);shot(n);}
   await p.run(()=>{goTab('tools');go('habit');return 1;});await sleep(900);quiet('shell','input','keyevent','4');await sleep(900);check('back leaves an inner screen',await p.run(()=>navStack[navStack.length-1]==='tools'));
   await p.run(()=>{goTab('home');window.skyOpenDay();return 1;});await sleep(1300);shot('open-day');quiet('shell','input','keyevent','4');await sleep(800);check('back closes the opening',await p.run(()=>!document.querySelector('.sk-stage')));
@@ -118,7 +118,7 @@ parts.screens=async()=>{
 };
 
 parts.outside=async()=>{
-  let p=await freshStart(NEW);await quietAds();p=await withData(p);await p.run(()=>{AFAQ_P3.setDone('water',dateKeyOffset(0),true);AFAQ_P3.setDone('quran',dateKeyOffset(0),true);AFAQ_P3.refreshAll();return 1;});
+  let p=await freshStart(NEW);p=await withData(p);await p.run(()=>{AFAQ_P3.setDone('water',dateKeyOffset(0),true);AFAQ_P3.setDone('quran',dateKeyOffset(0),true);AFAQ_P3.refreshAll();return 1;});
   const pin=await p.run(()=>AfaqAndroid.pinHabitsWidget());await sleep(2500);shot('pin');
   const hit=pin?await tapText('Add to home screen','Add automatically','Add'):'';await sleep(2500);quiet('shell','input','keyevent','3');await sleep(3000);shot('widget');check('widget is on the home screen',new RegExp('HabitsWidgetProvider').test(quiet('shell','dumpsys','appwidget').split('Hosts:')[0].split('Widgets:')[1]||''),hit);
   quiet('shell','cmd','uimode','night','yes');await sleep(3500);shot('widget-night');quiet('shell','cmd','uimode','night','no');p.close();
@@ -133,7 +133,7 @@ parts.outside=async()=>{
 parts.speed=async()=>{
   const sum={};
   for(const [name,apk] of [['2.6.0',OLD],['this',NEW]]){
-    let p=await freshStart(apk);await quietAds();p=await withData(p);await sleep(1500);
+    let p=await freshStart(apk);p=await withData(p);await sleep(1500);
     const tabs=await p.run(async()=>{const out={};const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       for(const round of ['first','again'])for(const tab of ['tools','settings','insights','home']){if(round==='first')window.invalidateAfaqTabs?.();await two();const t=performance.now();goTab(tab);const js=performance.now()-t;await two();out[tab+' '+round]=Math.round(js)+'/'+Math.round(performance.now()-t);await new Promise(r=>setTimeout(r,250));}return out;});
     const tap=await p.run(async()=>{const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const o=[];for(let i=0;i<4;i++){const t=performance.now();afaqP3Tap('walk');const js=performance.now()-t;await two();o.push(Math.round(js)+'/'+Math.round(performance.now()-t));await new Promise(r=>setTimeout(r,500));}return o;});
@@ -146,8 +146,9 @@ parts.speed=async()=>{
   }
 };
 
+let finished=false;process.on('exit',()=>{if(!finished){console.log('DEVICE ERROR stopped early');process.exitCode=1;}});
 (async()=>{
-  await parts[PART]();
+  await parts[PART]();finished=true;
   const crash=quiet('logcat','-d','-b','crash');check('no crash',!crash.includes('Process: '+PKG),crash.split('\n').filter(l=>/FATAL|Exception/.test(l)).slice(0,3).join(' '));
   console.log(failed?'DEVICE FAILED '+failed:'DEVICE OK '+PART);process.exit(failed?1:0);
-})().catch(e=>{console.log('DEVICE ERROR '+(e.stack||e));try{shot('error');}catch(_){ }process.exit(1);});
+})().catch(e=>{finished=true;console.log('DEVICE ERROR '+(e.stack||e));try{shot('error');}catch(_){ }process.exit(1);});
