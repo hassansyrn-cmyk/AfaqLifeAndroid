@@ -28,7 +28,7 @@ function haptic(kind){
 window.afaqHaptic = haptic;
 
 function keyToDate(k){ const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
-function weekdayShort(k){ return keyToDate(k).toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { weekday: 'short' }); }
+function weekdayShort(k){ return keyToDate(k).toLocaleDateString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: 'short' }); }
 function countUp(el, to, ms){
   if(!el) return; const from = Number(el.dataset.v || 0); el.dataset.v = to;
   if(from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = to; return; }
@@ -234,7 +234,7 @@ window.afaqV2QuickMood = function(id){
 };
 function energyButtons(){
   const e = getData(V2.ENERGY, {})[todayKey()] || 0;
-  return `<div class="v2-energy">${[1, 2, 3, 4, 5].map(n => `<button class="${e === n ? 'on' : ''}" onclick="afaqV2SetEnergy(${n}, this)">${'⚡'.repeat(n > 3 ? 3 : n === 1 ? 1 : 2)}<br><small>${n}</small></button>`).join('')}</div>`;
+  return `<div class="v2-energy">${[1, 2, 3, 4, 5].map(n => `<button class="${e === n ? 'on' : ''}" onclick="afaqV2SetEnergy(${n}, this)"><i style="--r:${6+n*3}px"></i><br><small>${n}</small></button>`).join('')}</div>`;
 }
 window.afaqV2SetEnergy = function(n, btn){
   const e = getData(V2.ENERGY, {}); e[todayKey()] = n; setData(V2.ENERGY, e); haptic('tap');
@@ -493,7 +493,7 @@ function renderInsights(){
   const ins = [];
   const dowCount = [0, 0, 0, 0, 0, 0, 0]; for(let i = 0; i < 56; i++){ const k = dateKeyOffset(i); dowCount[keyToDate(k).getDay()] += (log[k] || 0); }
   const best = dowCount.indexOf(Math.max(...dowCount));
-  if(Math.max(...dowCount) > 3){ const nm = new Date(2024, 0, 7 + best).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long' }); ins.push(['📅', L(`أكثر يوم تكون فيه نشيطًا هو ${nm}. خطّط لأصعب مهامك فيه.`, `Your most active day is ${nm}. Plan your hardest tasks for it.`)]); }
+  if(Math.max(...dowCount) > 3){ const nm = new Date(2024, 0, 7 + best).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: 'long' }); ins.push(['📅', L(`أكثر يوم تكون فيه نشيطًا هو ${nm}. خطّط لأصعب مهامك فيه.`, `Your most active day is ${nm}. Plan your hardest tasks for it.`)]); }
   // habit vs mood
   let withH = [], withoutH = []; for(let i = 0; i < 30; i++){ const k = dateKeyOffset(i), v = moodScore(k); if(!v) continue; (sel.some(h => habitDone(h, k)) ? withH : withoutH).push(v); }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -533,7 +533,7 @@ function enhanceMood(){
   grid.innerHTML = MOODS_DATA[lang].map(m => `<div class="mood-item ${today === m.id ? 'selected' : ''}" id="mood-${m.id}" onclick="selectMood('${m.id}'); afaqHaptic('tap');"><span class="em">${MOOD_EMOJI[m.id] || '🙂'}</span><span class="lbl">${esc(m.label)}</span></div>`).join('');
   let en = document.getElementById('v2EnergyCard');
   if(!en){ en = document.createElement('div'); en.className = 'card'; en.id = 'v2EnergyCard'; grid.after(en); }
-  en.innerHTML = `<h3>⚡ ${L('مستوى طاقتك اليوم', "Today's energy")}</h3>${energyButtons()}`;
+  en.innerHTML = `<h3>${L('مستوى طاقتك اليوم', "Today's energy")}</h3>${energyButtons()}`;
   const hw = document.getElementById('moodHistoryWrap');
   if(hw){ const hist = getData(K.MOOD_HISTORY, {});
     hw.innerHTML = `<p class="muted" style="margin:18px 0 8px;">${I18N_DICT[lang]['last_7_days']}</p><div class="v2-week">${Array.from({ length: 7 }, (_, i) => { const k = dateKeyOffset(6 - i); return `<div class="v2-wd ${i === 6 ? 'today' : ''}"><div class="dot" style="font-size:20px">${hist[k] ? (MOOD_EMOJI[hist[k]] || '•') : '·'}</div>${weekdayShort(k)}</div>`; }).join('')}</div>`; }
@@ -559,7 +559,7 @@ function enhanceBreathing(){
   let st = document.getElementById('v2BreathStats');
   const bl = getData(P + 'breath_log', {}); let total = 0; Object.values(bl).forEach(v => total += v);
   if(!st){ st = document.createElement('div'); st.id = 'v2BreathStats'; st.className = 'v2-breath-stats'; document.querySelector('.breathe-wrap').appendChild(st); }
-  st.innerHTML = `<span>🫁 ${L('اليوم', 'Today')}: ${bl[todayKey()] || 0}</span><span>🌿 ${L('المجموع', 'Total')}: ${total}</span>`;
+  st.innerHTML = `<span>${L('اليوم', 'Today')}: ${bl[todayKey()] || 0}</span><span>${L('المجموع', 'Total')}: ${total}</span>`;
 }
 window.afaqV2SetPattern = function(k){ if(breathingActive) resetBreathingUI(); setData(V2.BREATH_PATTERN, k); haptic('tap'); enhanceBreathing(); };
 window.resetBreathingUI = resetBreathingUI = function(){
@@ -640,7 +640,7 @@ window.afaqOnBackupImported = async function(text){
   try{ file=JSON.parse(text); count=HorizonCore.validate(file).length; }
   catch(e){ showToast(L('النسخة فارغة أو غير صالحة. لم تتغيّر بياناتك.', 'Invalid or empty backup. No changes made.')); return; }
   const date = new Date(file.created);
-  const stamp = Number.isFinite(date.getTime()) ? date.toLocaleDateString(AR()?'ar-AE':'en-US') : '';
+  const stamp = Number.isFinite(date.getTime()) ? date.toLocaleDateString(AR()?'ar-AE-u-nu-latn':'en-US') : '';
   if(!await confirmSheet(L('استرجاع النسخة؟','Restore backup?'), L(
     'سيحلّ '+count+' سجلًا من النسخة '+stamp+' محل بيانات الجهاز. صدّر نسخة أولاً إن أردت الاحتفاظ بها.',
     count+' records from '+stamp+' will replace device data. Export a copy first to keep it.'

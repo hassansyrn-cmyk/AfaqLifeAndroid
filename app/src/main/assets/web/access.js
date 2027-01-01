@@ -26,6 +26,7 @@ function name(el){
  else if(fn.includes('afaqSetCustomTime'))label=text+t(' دقيقة',' minutes');
  else if(el.closest('.rm-days'))label=t('اليوم ','Day ')+text;
  else if(['minus','plus','five'].includes(el.dataset.rm))label=el.dataset.rm==='minus'?t('إنقاص صفحة','Remove one page'):el.dataset.rm==='five'?t('إضافة خمس صفحات','Add five pages'):t('إضافة صفحة','Add one page');
+ else if(el.type==='range')label=(el.closest('.area-card,.slider-row')?.querySelector('h4,span,label')||el.previousElementSibling)?.textContent.trim()||label;
  else if(!text&&!label)label=el.querySelector('img')?.alt||el.closest('label')?.textContent.trim();
  if(label){el.setAttribute('aria-label',label);el.dataset.autoName='1';}
 }

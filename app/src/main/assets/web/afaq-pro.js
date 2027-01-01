@@ -123,9 +123,10 @@ function paywallHtml(source){
     <div class="pw-in">
       ${n >= 14 ? `<p class="pw-you">${L(`سجّلت ${n} يومًا في آفاق. برو يقرؤها كلها من اليوم الأول.`, `You have logged ${n} days in Afaq. Pro reads them all from day one.`)}</p>` : ''}
       <ul class="pw-feats">${list.slice(0, 6).map(f => `<li>${SI(f[1])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}<li>${SI('sparkle')}<span><b>${L('بلا إعلانات، مع كل الألوان والبرامج', 'No ads, with every colour and program')}</b></span></li></ul>
+      <div id="pwTrial">${trialLine()}</div>
       <p class="pw-free"><b>${L('يبقى مجانيًا دائمًا:', 'Always free:')}</b> ${L('خمس عادات، وخطة يومك، ومواقيت الصلاة، وافتتاح اليوم وختامه، وخطة رمضان، والمكتبة كاملة.', 'five habits, your day plan, prayer times, opening and closing the day, the Ramadan plan and the whole library.')}</p>
     </div>
-    <div class="pw-foot"><div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div><div id="pwTrial">${trialLine()}</div>
+    <div class="pw-foot"><div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div>
       <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${ctaText()}</button>
       <p class="pw-fine" id="pwFine">${fineText()}</p></div></div>`;
 }
@@ -212,7 +213,7 @@ function cloudStatus(){ return has('cloudBackupStatus') ? parse(bridge().cloudBa
 function when(ms){
   if(!ms) return L('لا توجد نسخة بعد', 'No backup yet');
   const d = new Date(ms);
-  return d.toLocaleString(AR() ? 'ar-EG' : 'en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 function proCardHtml(){
   const dbg = state.debugBuild ? `<div class="settings-row pro-debug"><p style="margin:0">${L('محاكاة البرو (نسخة الاختبار فقط)', 'Simulate Pro (test build only)')}</p>

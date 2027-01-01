@@ -38,7 +38,7 @@ function record(n){
   return out;
 }
 const rateOf=ds=>{const u=ds.reduce((s,d)=>s+d.due,0);return u?Math.round(ds.reduce((s,d)=>s+d.done,0)/u*100):null;};
-const wd=i=>new Date(2024,0,7+i,12).toLocaleDateString(AR()?'ar-EG':'en-GB',{weekday:'long'});
+const wd=i=>new Date(2024,0,7+i,12).toLocaleDateString(AR()?'ar-EG-u-nu-latn':'en-GB',{weekday:'long'});
 const q=id=>'«'+esc(E.label(id))+'»';
 const nDays=n=>S().count(n,'يوم واحد','يومين','أيام','يومًا','day');
 /* each observation: what we saw, on how many days, and one step that uses it */
@@ -163,7 +163,7 @@ function monthGrid(){
   const first=Object.values(getData(K.HABIT_PROG,{})).flatMap(h=>Object.keys(h?.days||{}).filter(k=>h.days[k])).sort()[0]||today;
   const more=keys[0]>first&&(monthOff<3||window.afaqIsPro());
   return '<section class="sk-month"><div class="m-head"><button type="button" data-mo="1" aria-label="'+t('الشهر السابق','Previous month')+'" '+(keys[0]>first?'':'disabled')+'>'+I('chevron','flip back')+'</button><div><h2>'+esc(name)+'</h2><p>'+(u?'<b>'+Math.round(d/u*100)+'%</b> '+t('من خطواتك','of your steps')+(full?' · '+S().count(full,'يوم كامل','يومان كاملان','أيام كاملة','يومًا كاملًا','full day'):''):t('سماؤك تبدأ من أول خطوة','Your sky starts with the first step'))+'</p></div><button type="button" data-mo="-1" aria-label="'+t('الشهر التالي','Next month')+'" '+(monthOff?'':'disabled')+'>'+I('chevron','flip')+'</button></div>'+
-    '<div class="m-dow" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<span>'+new Date(2024,0,7+(ws+i)%7,12).toLocaleDateString(AR()?'ar-EG':'en-GB',{weekday:'narrow'})+'</span>').join('')+'</div>'+
+    '<div class="m-dow" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<span>'+new Date(2024,0,7+(ws+i)%7,12).toLocaleDateString(AR()?'ar-EG-u-nu-latn':'en-GB',{weekday:'narrow'})+'</span>').join('')+'</div>'+
     '<div class="m-grid">'+'<i></i>'.repeat(pad)+keys.map(k=>{const s=dayScore(k);return '<button type="button" data-day="'+k+'" class="'+(k===today?'now':'')+'" '+(s.future?'disabled':'')+' aria-label="'+esc(S().dayName(k,{day:'numeric',month:'long'})+(s.due?': '+s.done+'/'+s.due:''))+'">'+window.skyTile(k,s)+'<span>'+(+k.slice(8))+'</span></button>';}).join('')+'</div></section>';
 }
 function yearSky(){

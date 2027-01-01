@@ -184,7 +184,7 @@ function renderShift(){
   const b = document.getElementById('p4ShiftBody'); if(!b || !shiftDraft) return; const KT = KIND_TXT(); const de = Number(getData(K4.DAYEND, 0)) || 0;
   const next = Array.from({ length: 14 }, (_, i) => { const k = (() => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + i); return kOf(d); })();
     const n = Math.round((new Date(k + 'T12:00') - new Date(shiftDraft.start + 'T12:00')) / 86400000); const kind = shiftDraft.pattern[((n % shiftDraft.pattern.length) + shiftDraft.pattern.length) % shiftDraft.pattern.length];
-    return `<div class="p4-cal ${kind}"><small>${new Date(k + 'T12:00').toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { weekday: 'short' })}</small><b>${Number(k.slice(8))}</b><span>${KT[kind]}</span></div>`; }).join('');
+    return `<div class="p4-cal ${kind}"><small>${new Date(k + 'T12:00').toLocaleDateString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: 'short' })}</small><b>${Number(k.slice(8))}</b><span>${KT[kind]}</span></div>`; }).join('');
   b.innerHTML = `<h3>${L('جدول المناوبات', 'Shift rotation')}</h3><p class="sub">${L('اختر نمطك، وسيعرف التطبيق كل يوم إن كان دوامًا أو إجازة. يمكنك تغيير أي يوم بلمسة من الرئيسية.', 'Pick your pattern and Afaq knows each day. You can still change any single day from home.')}</p>
     <div class="p3-chips">${PRESETS().map(([id, t, pat]) => `<button type="button" class="p3-chip${shiftDraft.preset === id ? ' on' : ''}" onclick="afaqP4ShiftPreset('${id}')">${t}</button>`).join('')}<button type="button" class="p3-chip${shiftDraft.preset === 'custom' ? ' on' : ''}" onclick="afaqP4ShiftPreset('custom')">${L('نمط خاص', 'Custom')}</button></div>
     ${shiftDraft.preset === 'custom' ? `<div class="p3-lbl">${L('اضغط على اليوم لتغييره، وأضف أيامًا أو احذفها', 'Tap a day to change it; add or remove days')}</div><div class="p4-pattern">${shiftDraft.pattern.map((k, i) => `<button type="button" class="p4-cal ${k}" onclick="afaqP4ShiftCycle(${i})"><b>${i + 1}</b><span>${KT[k]}</span></button>`).join('')}</div>
@@ -358,7 +358,7 @@ function report(){
   const bestDay = wd.map((x, i) => [x[1] ? x[0] / x[1] : -1, i]).sort((a, b) => b[0] - a[0])[0];
   const bucketName = { fajr: L('بعد الفجر', 'Early morning'), morning: L('الصباح', 'Morning'), noon: L('الظهر', 'Afternoon'), evening: L('المساء', 'Evening'), night: L('الليل', 'Night') };
   const bestB = samples >= 5 ? Object.entries(buckets).sort((a, b) => b[1] - a[1])[0][0] : null;
-  return { ws, cur, prev, best: rated[0], worst: rated.length > 1 ? rated[rated.length - 1] : null, bestDay: bestDay && bestDay[0] >= 0 ? new Date(2024, 0, 7 + bestDay[1], 12).toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { weekday: 'long' }) : null,
+  return { ws, cur, prev, best: rated[0], worst: rated.length > 1 ? rated[rated.length - 1] : null, bestDay: bestDay && bestDay[0] >= 0 ? new Date(2024, 0, 7 + bestDay[1], 12).toLocaleDateString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: 'long' }) : null,
     bestTime: bestB ? bucketName[bestB] : null, work: wk[1] ? Math.round(wk[0] / wk[1] * 100) : null, off: of[1] ? Math.round(of[0] / of[1] * 100) : null, tip: (E().coach().tip || {}).text || '' };
 }
 window.afaqP4Report = function(){

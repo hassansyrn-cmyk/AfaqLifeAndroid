@@ -53,9 +53,9 @@ if(typeof window!=='undefined')window.AfaqMonth=(()=>{
    return '<button class="rm-banner full" type="button" data-rm="open"><strong>'+tr('رمضان · اليوم ','Ramadan · Day ')+n+'</strong><span>'+tr('ورد اليوم ','Reading ')+p.today+' / '+p.goal+' '+tr('صفحة','pages')+'</span></button>';
  }
  function form(){
-   const c=cfg(),start=R.valid(c.start)?c.start:'';
-   const body=title('AFAQ  /  RAMADAN',tr('خطتي الرمضانية','My Ramadan plan'))+
-     '<p>'+tr('اختر أول يوم صيام وفق الإعلان المحلي. يمكنك تصحيح التاريخ والمدة لاحقًا.','Use the locally announced first day of fasting. You can change the dates later.')+'</p>'+
+   const c=cfg(),guess=R.valid(c.start)?'':window.skyRamadanStart?.()||'',start=R.valid(c.start)?c.start:guess;
+   const body=title(tr('آفاق · رمضان','Afaq · Ramadan'),tr('خطتي الرمضانية','My Ramadan plan'))+
+     '<p>'+(guess?tr('وضعنا الموعد المتوقع حسب تقويم أم القرى. عدّله عند إعلان بلدك.','We filled in the expected date from the Umm al-Qura calendar. Change it when your country announces.'):tr('اختر أول يوم صيام وفق الإعلان المحلي. يمكنك تصحيح التاريخ والمدة لاحقًا.','Use the locally announced first day of fasting. You can change the dates later.'))+'</p>'+
      '<label>'+tr('أول يوم صيام','First fast')+'<input id="rmStart" type="date" required value="'+start+'"></label>'+
      '<div class="row"><label>'+tr('مدة الشهر','Month length')+'<select id="rmLength"><option>30</option><option '+(c.length===29?'selected':'')+'>29</option></select></label>'+
      '<label>'+tr('هدف الصفحات','Page target')+'<input id="rmTarget" type="number" min="1" max="6000" value="'+(Number(c.pages)||604)+'"></label></div>'+
@@ -97,7 +97,7 @@ if(typeof window!=='undefined')window.AfaqMonth=(()=>{
      if(done)active++;
      return '<button type="button" data-rm="date-'+(i+1)+'" aria-pressed="'+(date===k)+'" class="'+(done?'marked ':'')+(date===k?'primary':'')+'">'+(i+1)+'</button>';
    }).join('');
-   const body=title('AFAQ  /  RAMADAN',escapeHtml(note))+
+   const body=title(tr('آفاق · رمضان','Afaq · Ramadan'),escapeHtml(note))+
      '<div class="row"><b><bdi>'+k+'</bdi></b>'+slot('edit',tr('تعديل الخطة','Edit plan'))+'</div>'+
      (pt?'<div class="rm-times">'+[['fajr',tr('الفجر','Fajr')],['maghrib',tr('المغرب','Maghrib')],['isha',tr('العشاء','Isha')]].map(([id,t])=>'<div>'+t+'<br><bdi>'+fmt(pt[id])+'</bdi></div>').join('')+'</div><small>'+tr('أوقات تقديرية حسب توقيت الجهاز. تحقّق من التقويم المحلي.','Estimated with device time. Check your local calendar.')+'</small>':slot('city',tr('اختر مدينة الصلاة','Set prayer city'),'full'))+
      '<div class="panel"><b>'+tr('الختمة','Reading goal')+' · <bdi>'+p.total+' / '+c.pages+'</bdi></b><progress aria-label="'+tr('التقدم','Progress')+'" value="'+Math.min(p.total,c.pages)+'" max="'+c.pages+'"></progress>'+

@@ -78,23 +78,10 @@
 .bottom-nav.v2-nav,.topbar{background:var(--surface)}
 /* Never start the home viewport transparent while WebView is compositing. */
 #screen-home.screen,#screen-home .v2-stagger>*{animation:none!important}
-#start26{position:fixed;inset:0;z-index:999999;overflow:auto;background:var(--bg,#f6f4ec);color:var(--text-primary);padding:12px 18px 42px;display:block}
-#start26 .start-wrap{max-width:460px;margin:auto;display:grid;gap:12px}
 .start-head{display:flex;align-items:center;justify-content:space-between}
 .start-head button{min-width:78px}
 .start-art{background:linear-gradient(90deg,#113532cc,#0a3834),url(horizon.webp) center/cover;color:white;border-radius:26px;padding:25px 18px}
 .start-art h1{font-size:1.45rem;color:white;line-height:1.5;margin:0}
-#start26 .start-art p{color:#f2ebd7;margin:.5em 0 0}
-#start26 [aria-pressed=true]{background:#d7ede2;color:#0e5144;border-color:#35816e}
-#start26 button{min-height:52px;font-size:1rem}
-#start26 input,#start26 select{width:100%;max-width:100%;min-height:48px;font:inherit}
-#start26 label{display:grid;gap:4px}
-#start26 small:empty{display:none}
-#start26 small{color:var(--danger)}
-#start26 [hidden]{display:none}
-#start26 [role=alert]{font-size:1rem}
-#start26 .start-art,#start26 .start-wrap>*{min-width:0;overflow-wrap:anywhere}
-#start26 .start-art h1:focus{outline:none}
 #screen-settings .date-card{display:none}
 #dateOptions .date-card{display:block;padding:12px}
 #dateOptions .switch input{min-height:0}
@@ -102,7 +89,6 @@
 #dateOptions .switch{display:inline-block}
 #dateStatus,#dateHabits,#dateOptions{display:grid;gap:10px;margin:16px auto}
 [data-theme=dark] .hero-title,[data-theme=dark] .v2-hello h1,[data-theme=dark] .screen>h1,[data-theme=dark] .topbar h1{background:none!important;color:#fff8e8!important;-webkit-text-fill-color:#fff8e8!important}
-[data-theme=dark] #start26{background:#102624;color:white}
 .pw .pw-feats{grid-template-columns:1fr}
 .pw .pw-feat{min-width:0}
 .pw .pw-plan{flex-wrap:wrap}
@@ -137,10 +123,6 @@
 .v2-today-top>div:last-child{flex:1 1 90px}
 [data-theme=dark] .blob{display:none}
 [data-theme=dark] .v2-hello .v2-date,[data-theme=dark] .hero-sub{color:#c3d2cb}
-#start26 .start-head{direction:inherit}
-#start26 .areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#start26 .areas button{padding:10px 5px;min-height:64px;margin:0}
-#start26 .areas button[aria-pressed=true]{background:#d7ede2;color:#0e5144}
 
 @media(max-width:365px){.v2-plan{gap:5px}.v2-plan-item{padding-inline:1px}}
 /* Reserve the first viewport for the daily action on compact Android screens. */

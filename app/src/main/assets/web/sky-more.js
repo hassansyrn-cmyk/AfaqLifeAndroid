@@ -55,7 +55,10 @@ const TOOLS=()=>[
   ['tips-library','sparkle',t('مكتبة النصائح','Tips library'),t('أفكار قصيرة تتحوّل إلى عادات','Short ideas that become habits'),'tips-library'],
   ['reading','notebook',t('قائمة قراءتي','My reading list'),t('ما تقرؤه الآن وتقييمك له','What you’re reading, and your rating'),'reading'],
   ['achievements','medal',t('الشارات','Badges'),t('ما فتحته وما بقي','Earned, and still to come'),'achievements'],
-  ['steps','walk',t('خطواتي ونومي','Steps and sleep'),t('من Health Connect بإذنك','From Health Connect, with your permission'),()=>{hzOpen('hub');const d=$$('.hz-sheet details').find(x=>x.querySelector('[data-hz^=metric-]'));if(d){d.open=true;d.scrollIntoView({block:'start'});}}],
+  ['steps','walk',t('خطواتي ونومي','Steps and sleep'),t('من Health Connect بإذنك','From Health Connect, with your permission'),()=>inHub('[data-hz^=metric-]')],
+  ['reports','trending',t('تقارير الشهر والسنة','Month and year reports'),t('إنجازك مقارنًا بما قبله','Your progress against the time before'),()=>inHub('[data-hz=month],[data-hz=compare]'),1],
+  ['partner','share',t('شارك إنجازًا','Share a result'),t('عادة واحدة مع شخص يشجّعك','One habit, with someone who cheers you on'),()=>inHub('#hzShare')],
+  ['onboarding','compass',t('مجالات تهمّك','Your focus areas'),t('نقترح عليك على أساسها','We suggest things based on them'),'onboarding'],
   ['widget','widget',t('ودجات الشاشة الرئيسية','Home-screen widgets'),t('عاداتك وماؤك ومهامك خارج التطبيق','Habits, water and tasks outside the app'),()=>widgets()],
   ['dates','bell',t('مواعيد التذكير','Reminder times'),t('متى نذكّرك، وهل تصلك','When we remind you, and whether it arrives'),()=>afaqDates()],
   ['rhythm','bed',t('أوقات يومي','My hours'),t('استيقاظك ونومك ودوامك','Waking, sleep and work'),()=>skyRhythm()]
@@ -66,6 +69,7 @@ const WORLDS=()=>[
   ['dusk',1052,t('اهدأ','Ease'),t('أعد يومك إلى إيقاعه','Bring the day back to its pace'),['breathing','mood','gratitude','journal','reflection','close']],
   ['night',1290,t('تأمّل','Look back'),t('حياتك من مسافة أبعد','Your life from further away'),['wheel','life-areas','weekly','harvest','garden','stats']]
 ];
+const inHub=q=>{hzOpen('hub');const d=$$('.hz-sheet details').find(x=>x.querySelector(q));if(d){d.open=true;d.scrollIntoView({block:'start'});}};
 const SYSTEM=['habit','build','flex-week','shifts','chains','habit-builder','habit-stats'];
 const run=id=>{const x=TOOLS().find(y=>y[0]===id);if(!x)return;buzz('tap');typeof x[4]==='string'?go(x[4]):x[4]();};
 const toolRows=ids=>{const all=TOOLS();return ids.map(id=>all.find(x=>x[0]===id)).filter(Boolean).map(x=>row('data-x="tool" data-id="'+x[0]+'"',x[1],esc(x[2]),esc(x[3]),x[5]&&!pro()?PROTAG():'')).join('');};
@@ -74,14 +78,14 @@ function worldNow(){const k=todayKey(),w=S.rhythm(k),p=C.pos(C.norm(S.clock(),w)
 /* ---------- books ---------- */
 const INK=[['#123F52','#3F7F86'],['#5A3D5E','#C95F57'],['#0F4A4C','#5E9A7F'],['#7A3E2C','#E39A5C'],['#1B2F55','#5B7BA6'],['#4A4A26','#A79A55'],['#3A293C','#8A6070'],['#8A5D2B','#E0B363']];
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
-const cover=(b,big)=>{const h=hash(b.title),[a,z]=INK[h%INK.length],y=58+h%17;return '<span class="bk'+(big?' big':'')+'" style="--a:'+a+';--z:'+z+'" aria-hidden="true"><svg viewBox="0 0 100 46" preserveAspectRatio="none"><circle cx="'+(24+h%52)+'" cy="'+(y-40)+'" r="9"/><path d="M0 '+(y-34)+'C24 '+(y-50)+' 44 '+(y-44)+' 66 '+(y-34)+'S92 '+(y-28)+' 100 '+(y-38)+'V46H0Z"/></svg><i>'+esc(b.title)+'</i><u>'+esc(b.author||'')+'</u></span>';};
+const cover=(b,big)=>{const h=hash(b.title),[a,z]=INK[h%INK.length],y=58+h%17;return '<span class="bk'+(big?' big':'')+'" style="--a:'+a+';--z:'+z+'" aria-hidden="true"><svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice"><circle cx="'+(22+h%56)+'" cy="'+(y-36)+'" r="8"/><path d="M0 '+(y-24)+'C24 '+(y-40)+' 44 '+(y-34)+' 66 '+(y-24)+'S92 '+(y-18)+' 100 '+(y-28)+'V60H0Z"/></svg><i>'+esc(b.title)+'</i></span>';};
 function books(lang,type){
   if(type==='picks')return ((window.AFAQ_BOOKS||{})[lang]||[]).map(([title,author,cat,desc],i)=>({title,author,cat,desc,pick:i,lang}));
   return ((AFAQ_LIBRARY[lang]||{})[type]||[]).map(b=>({title:b.title,author:b.author,cat:b.cat,desc:b.desc,url:b.embedUrl||b.url,source:b.source,audio:type==='audio',lang}));
 }
 const allBooks=lang=>[...books(lang,'books'),...books(lang,'audio'),...books(lang,'picks')];
 let shown=[];
-const bookBtn=b=>{shown.push(b);return '<button type="button" class="bk-btn" data-x="book" data-i="'+(shown.length-1)+'">'+cover(b)+'<b>'+esc(b.title)+'</b><small>'+esc(b.author||'')+'</small></button>';};
+const bookBtn=b=>{shown.push(b);return '<button type="button" class="bk-btn" data-x="book" data-i="'+(shown.length-1)+'" aria-label="'+esc(b.title+(b.author?' · '+b.author:''))+'">'+cover(b)+'<small>'+esc(b.author||'')+'</small></button>';};
 function openBook(b){
   const mine=(getData(K.BOOKS,[])||[]).some(x=>(x.title||'').trim()===b.title.trim()),shelf=/hindawi\.org\/books\/?$/.test(b.url||'');
   const sh=sheet('<div class="bk-open">'+cover(b,true)+'<div><h3>'+esc(b.title)+'</h3><p>'+esc(b.author||'')+'</p><small>'+esc(b.cat||'')+(b.source?' · '+esc(b.source):'')+'</small></div></div><p class="bk-desc">'+esc(b.desc||'')+'</p>'+
@@ -102,6 +106,7 @@ function toRamadan(){
   }catch{}
   ramCache={k,n};return n;
 }
+window.skyRamadanStart=()=>{const n=toRamadan();return n>0?S.keyAdd(todayKey(),n):'';};
 function season(){
   const day=window.AfaqMonth?.day(todayKey()),n=toRamadan();if(!day&&n===null)return '';
   const title=day?t('اليوم ','Day ')+day+t(' من رمضان',' of Ramadan'):n===0?t('رمضان بدأ','Ramadan has begun'):t('رمضان بعد ','Ramadan in ')+count(n,'يوم واحد','يومين','أيام','يومًا','day');
@@ -135,7 +140,7 @@ function shelves(){
     '<section><div class="sk-h"><h2>'+t('المكتبة','Library')+'</h2>'+link('library')+'</div><div class="sk-shelf books">'+pick.map(bookBtn).join('')+'</div><button type="button" class="sk-more" data-x="tool" data-id="library">'+I('book-open')+'<span>'+t(nb+' كتابًا للقراءة والاستماع والاكتشاف',nb+' books to read, hear and discover')+'</span>'+I('chevron','flip')+'</button></section>'+
     '<section class="sk-quote"><div class="sk-h"><h2>'+t('نصائح تصير عادات','Tips that become habits')+'</h2>'+link('tips-library')+'</div><p>'+esc(tip)+'</p><button type="button" class="sk-more" data-x="tool" data-id="tips-library">'+I('sparkle')+'<span>'+(v.items.length>50?t(v.items.length+' نصيحة في '+v.cats.length+' بابًا',v.items.length+' tips in '+v.cats.length+' topics'):t('كل النصائح حسب الباب','All tips by topic'))+'</span>'+I('chevron','flip')+'</button></section>'+
     '<section><div class="sk-h"><h2>'+t('نظام عاداتك','Your habit system')+'</h2></div><div class="sk-set">'+toolRows(SYSTEM)+'</div></section>'+
-    '<section><div class="sk-h"><h2>'+t('حولك','Around you')+'</h2></div><div class="sk-set">'+toolRows(['prayer','rescue','steps','reading','achievements','widget','programs','daily-program'])+'</div></section>';
+    '<section><div class="sk-h"><h2>'+t('حولك','Around you')+'</h2></div><div class="sk-set">'+toolRows(['prayer','rescue','steps','reading','reports','achievements','partner','widget','programs','daily-program','onboarding'])+'</div></section>';
 }
 const link=id=>'<button type="button" class="sk-link" data-x="tool" data-id="'+id+'">'+t('الكل','All')+I('chevron','flip')+'</button>';
 function results(q){
@@ -295,6 +300,8 @@ document.addEventListener('input',e=>{
 });
 
 /* ---------- keep the two tabs current ---------- */
+const _go=window.go;
+window.go=go=function(name){_go(name);if(name==='daily-tip'&&typeof revealTip==='function')revealTip();};
 const _show=showScreen;
 window.showScreen=showScreen=function(name){
   _show(name);

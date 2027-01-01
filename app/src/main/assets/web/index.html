@@ -987,7 +987,7 @@ try {
       <button class="btn-chip active" data-min="25" onclick="setPomoDuration(25,this)">25 <span data-i18n="minute">دقيقة</span></button>
       <button class="btn-chip" data-min="15" onclick="setPomoDuration(15,this)">15 <span data-i18n="minute">دقيقة</span></button>
       <button class="btn-chip" data-min="45" onclick="setPomoDuration(45,this)">45 <span data-i18n="minute">دقيقة</span></button>
-      <button class="btn-chip" onclick="afaqOpenCustomTimePicker()" id="customTimeChip" style="background:var(--accent-soft); color:var(--accent); border-color:var(--accent);">⚙️ <span data-i18n="custom_time">مخصص</span></button>
+      <button class="btn-chip" onclick="afaqOpenCustomTimePicker()" id="customTimeChip" style="background:var(--accent-soft); color:var(--accent); border-color:var(--accent);"><span data-i18n="custom_time">مخصص</span></button>
     </div>
 
     <!-- v1.6: dialog إدخال وقت مخصص -->
@@ -1246,7 +1246,7 @@ try {
   <div class="screen" id="screen-stats">
     <h1 class="hero-title" data-i18n="your_stats">إحصائياتك</h1>
     <p class="hero-sub" data-i18n="stats_sub_long">نظرة شاملة على رحلتك مع آفاق</p>
-    <button class="btn btn-gold btn-block" style="margin-bottom:16px;" onclick="afaqShareProgress()">📤 <span id="shareProgressLabel">مشاركة إنجازك</span></button>
+    <button class="btn btn-gold btn-block" style="margin-bottom:16px;" onclick="afaqShareProgress()"><span id="shareProgressLabel">مشاركة إنجازك</span></button>
     <div class="stat-grid" style="margin-bottom:16px;">
       <div class="stat-box"><div class="sv" id="statStreak">0</div><div class="sl" data-i18n="streak_days">أيام متتالية</div></div>
       <div class="stat-box"><div class="sv" id="statLongest">0</div><div class="sl" data-i18n="longest_streak">أطول سلسلة</div></div>
@@ -1460,12 +1460,12 @@ function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.get
 function currentLang(){ return getData(K.LANG, 'ar'); }
 
 function formatArabicDate(){ 
-  const loc = currentLang() === 'ar' ? 'ar-EG' : 'en-US';
+  const loc = currentLang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US';
   return new Date().toLocaleDateString(loc, {weekday:'long', year:'numeric', month:'long', day:'numeric'}); 
 }
 function dayLabel(offset){ 
   const d=new Date(); d.setDate(d.getDate()-offset); 
-  const loc = currentLang() === 'ar' ? 'ar-EG' : 'en-US';
+  const loc = currentLang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US';
   return d.toLocaleDateString(loc,{weekday:'short'}); 
 }
 function dateKeyOffset(offset){ const d=new Date(); d.setDate(d.getDate()-offset); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -2404,6 +2404,10 @@ function applyTheme(mode){
   if(document.getElementById('screen-wheel') && document.getElementById('screen-wheel').classList.contains('active')) drawRadar(getWheelValues());
 }
 function toggleTheme(){ applyTheme(getData(K.THEME,'light')==='dark' ? 'light':'dark'); }
+function afaqNiceDate(s){
+  const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s||'');if(!m)return String(s||'');
+  return new Date(+m[1],+m[2]-1,+(m[3]||1),12).toLocaleDateString(currentLang()==='ar'?'ar-EG-u-nu-latn':'en-GB',m[3]?{weekday:'long',day:'numeric',month:'long'}:{month:'long',year:'numeric'});
+}
 function showLegal(){ document.getElementById('legalText').style.display='block'; document.getElementById('legalBtn').style.display='none'; }
 function clearAllData(){
   if(confirm(I18N_DICT[currentLang()]['confirm_clear'])){
@@ -2754,7 +2758,7 @@ function renderGratitudeEntries(){
   const list = getData(K.GRATITUDE, []);
   const html = list.slice(-5).reverse().map(item => `
     <div class="entry-item">
-      <div class="date">${item.date}</div>
+      <div class="date">${afaqNiceDate(item.date)}</div>
       <div>${escapeHtml(item.text)}</div>
     </div>
   `).join('');
@@ -2995,7 +2999,7 @@ function renderWheelHistory(){
     html += `
       <div class="wheel-history-entry">
         <div>
-          <div class="h-date">${entry.date}</div>
+          <div class="h-date">${afaqNiceDate(entry.date)}</div>
           ${idx === 0 ? `<span style="font-size:10px; color:var(--accent); font-weight:800;">${lang==='ar'?'الأحدث':'Latest'}</span>` : ''}
         </div>
         <div style="text-align:center;">
@@ -3264,7 +3268,7 @@ function fwWeekDates(){
   return out;
 }
 function fwT(ar, en){ return currentLang()==='ar' ? ar : en; }
-function fwDayName(d){ return d.toLocaleDateString(currentLang()==='ar'?'ar-EG':'en-US',{weekday:'short'}); }
+function fwDayName(d){ return d.toLocaleDateString(currentLang()==='ar'?'ar-EG-u-nu-latn':'en-US',{weekday:'short'}); }
 function fwMatches(when, type){ return when==='any' || when===type; }
 function fwMarkUse(){
   const use = getData(K.FLEX_USE, {});
@@ -3490,7 +3494,7 @@ function renderJournal(){
   if(!items.length){document.getElementById('journalEntries').textContent=currentLang()==='ar'?'ابدأ بجملة عن يومك، وستظهر تدويناتك هنا.':'Write one sentence about your day to begin.';return;}
   document.getElementById('journalEntries').innerHTML = items.slice(-4).reverse().map(j => `
     <div class="entry-item">
-      <div class="date">${j.date}</div>
+      <div class="date">${afaqNiceDate(j.date)}</div>
       <p style="margin:0; font-size:14px; line-height:1.6;">${escapeHtml(j.text)}</p>
     </div>
   `).join('');
@@ -3525,7 +3529,7 @@ function renderGoals(){
         <div style="display:flex; justify-content:space-between; align-items:flex-start;">
           <div>
             <h4 style="margin:0 0 4px;">${escapeHtml(g.title)}</h4>
-            ${g.date?`<span class="muted" style="font-size:11px;">🎯 ${g.date}</span>`:''}
+            ${g.date?`<span class="muted" style="font-size:11px;">${escapeHtml(afaqNiceDate(g.date))}</span>`:''}
           </div>
           <button style="background:none;border:none;color:var(--text-secondary);cursor:pointer;" onclick="deleteGoalRow(${idx})">✕</button>
         </div>
@@ -3593,7 +3597,7 @@ function renderWeekly(){
   if(!history.length){document.getElementById('weeklyHistory').textContent=lang==='ar'?'أجب عن سؤال واحد واحفظ أول مراجعة لك.':'Answer a question and save your first review.';return;}
   document.getElementById('weeklyHistory').innerHTML = history.slice().reverse().map(h => `
     <details class="entry-item weekly-entry">
-      <summary><span class="date">📅 ${lang==='ar'?'مراجعة أسبوع':'Week review'}: ${h.date}</span>
+      <summary><span class="date">${lang==='ar'?'مراجعة أسبوع':'Week review'}: ${afaqNiceDate(h.date)}</span>
       <p class="muted" style="margin:4px 0 0; font-size:12.5px;">${escapeHtml(h.summary || '')}</p></summary>
       ${(h.answers||[]).map(a=>`<div class="weekly-qa"><b>${escapeHtml(a.q)}</b><p>${escapeHtml(a.a)}</p></div>`).join('')}
     </details>
@@ -3637,7 +3641,7 @@ function renderReading(){
           ${[1,2,3,4,5].map(star => `<span class="star-btn ${star<=(b.rating||0)?'on':''}" onclick="rateBookRow(${idx}, ${star})">★</span>`).join('')}
         </div>
       </div>
-      <button class="status-chip" onclick="toggleBookStatus(${idx})">${b.status === 'reading'?(lang==='ar'?'📖 أقرأه حاليًا':'📖 Reading'):(lang==='ar'?'✓ مكتمل':'✓ Completed')}</button>
+      <button class="status-chip" onclick="toggleBookStatus(${idx})">${b.status === 'reading'?(lang==='ar'?'أقرؤه الآن':'Reading'):(lang==='ar'?'✓ مكتمل':'✓ Completed')}</button>
     </div>
   `).join('');
 }
@@ -3827,7 +3831,7 @@ function renderPrograms(){
   const lang = currentLang();
   document.getElementById('programCards').innerHTML = PROGRAMS_DATA[lang].map(p => `
     <div class="program-card" onclick="viewProgramDetailsRow('${p.id}')" style="cursor:pointer;">
-      <h4>🚀 ${p.title}</h4><p class="muted" style="margin:4px 0 0; font-size:12px;">${p.desc}</p>
+      <h4>${p.title}</h4><p class="muted" style="margin:4px 0 0; font-size:12px;">${p.desc}</p>
     </div>
   `).join('');
   document.getElementById('programDetails').innerHTML = '';
@@ -4363,7 +4367,7 @@ function afaqConfirmCustomTime(){
   const customChip = document.getElementById('customTimeChip');
   if(customChip) customChip.classList.add('active');
   // حدّث chip المخصص ليعرض المدة
-  if(customChip) customChip.innerHTML = '⚙️ ' + mins + ' <span data-i18n="minute">دقيقة</span>';
+  if(customChip) customChip.innerHTML = mins + ' <span data-i18n="minute">دقيقة</span>';
   updatePomoUI();
   showToast(currentLang()==='ar'?`تم ضبط المؤقت على ${mins} دقيقة`:`Timer set to ${mins} minutes`);
 }

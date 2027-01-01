@@ -23,7 +23,7 @@ function fromKey(k){ const [y, m, d] = k.split('-').map(Number); return new Date
 function addDays(k, n){ const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); }
 function today(){ return todayKey(); }
 function weekStart(k){ const ws = cached(K.FLEX_WEEKSTART, 6); const d = fromKey(k); const back = (d.getDay() - ws + 7) % 7; d.setDate(d.getDate() - back); return keyOf(d); }
-function dowName(i, short){ const base = new Date(2024, 0, 7 + i, 12); return base.toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { weekday: short ? 'short' : 'long' }); }
+function dowName(i, short){ const base = new Date(2024, 0, 7 + i, 12); return base.toLocaleDateString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { weekday: short ? 'short' : 'long' }); }
 
 /* ---------- read cache (one pass of rendering reads localStorage once) ---------- */
 let memo = null;
@@ -394,7 +394,7 @@ function renderChallenges(){
     ${CH.map(c => { const locked = !c.free && !pro; const fin = (st.finished || []).filter(f => f.id === c.id).length;
       return `<button type="button" class="p3-ch-row" onclick="${x && x.c.id === c.id ? '' : `afaqP3StartCh('${c.id}')`}">
         <span class="p3-ch-len">${c.days}</span><span class="p3-ch-info"><b>${esc(chT(c, 0))}</b><small>${esc(chT(c, 1))}</small></span>
-        <span class="pro-badge ${c.free ? 'free' : ''}">${x && x.c.id === c.id ? L('جارٍ', 'Active') : fin ? '✓ ' + fin : c.free ? L('مجاني', 'Free') : locked ? '🔒 ' + L('برو', 'Pro') : L('برو', 'Pro')}</span></button>`; }).join('')}`;
+        <span class="pro-badge ${c.free ? 'free' : ''}">${x && x.c.id === c.id ? L('جارٍ', 'Active') : fin ? '✓ ' + fin : c.free ? L('مجاني', 'Free') : locked ? L('برو', 'Pro') : L('برو', 'Pro')}</span></button>`; }).join('')}`;
 }
 
 /* ---------- stats screen ---------- */
@@ -435,7 +435,7 @@ function renderStats(){
 }
 window.afaqP3StatsPick = function(id){ statsId = id; haptic('tap'); renderStats(); };
 window.afaqP3ShareReport = function(){
-  const sel = selected(); const month = new Date().toLocaleDateString(AR() ? 'ar-EG' : 'en-US', { month: 'long' });
+  const sel = selected(); const month = new Date().toLocaleDateString(AR() ? 'ar-EG-u-nu-latn' : 'en-US', { month: 'long' });
   const lines = sel.map(id => { const r = rate(id, 30); return `• ${label(id)}: ${r.pct === null ? '—' : r.pct + '%'} · ${L('قوة', 'strength')} ${strength(id)}`; });
   const text = `${L('تقريري في آفاق', 'My Afaq report')} · ${month}\n${lines.join('\n')}\n${L('تطبيق آفاق | تطوير الحياة', 'Afaq | Life Development')}`;
   if(has('shareText')) bridge().shareText(text); else if(navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast(L('نُسخ التقرير ✓', 'Report copied ✓')));

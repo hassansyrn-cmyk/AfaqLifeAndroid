@@ -36,7 +36,7 @@ function compare(){
     [tr('الجدول','Schedule'),tr('دوام وإجازة','Work & rest'),tr('مناوبات متكررة','Rotating shifts')],
     [tr('التقدّم','Progress'),tr('أساسي','Basic'),tr('تحليل معمّق','Deep insights')],
   ];
-  const copy='<button type="button" class="hz-close" data-hz="dismiss" aria-label="'+tr('إغلاق','Close')+'">×</button>'+art('AFAQ  ✦  PRO',tr('روتين يتكيّف مع يومك','A routine that adapts'))+
+  const copy='<button type="button" class="hz-close" data-hz="dismiss" aria-label="'+tr('إغلاق','Close')+'">×</button>'+art(tr('آفاق برو','Afaq Pro'),tr('روتين يتكيّف مع يومك','A routine that adapts'))+
     '<p>'+tr('تتبدّل مناوباتك؟ دع آفاق يرتّب عاداتك حول أوقات عملك وراحتك.','Changing shifts? Fit your habits around work and days off.')+'</p>'+
     '<table><thead><tr><th>'+tr('المزايا','Features')+'</th><th>'+tr('مجاني','Free')+'</th><th>'+tr('آفاق برو','Pro')+'</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>'+
@@ -163,7 +163,7 @@ function periodSummary(kind){
   const privateNote=buckets[2].total>=7&&buckets[3].total>=7?
     tr('الإنجاز في أيام الهدوء والبهجة ','Calm and positive days ')+percent(buckets[2])+tr('، وفي أيام الإجهاد ',' · Difficult days ')+percent(buckets[3])+tr('. هذه ملاحظة وليست علاقة سببية.','. This is an association, not a cause.'):'';
   const body=Object.entries(stats).map(([id,r])=>'<div class="bed">'+esc(E.label(id))+' · '+percent(r)+'<progress aria-label="'+esc(E.label(id))+'" value="'+r.done+'" max="'+r.total+'"></progress></div>').join('');
-  const sh=open(art('AFAQ  /  '+days,lines[0])+lines.slice(1).map(line=>'<p>'+esc(line)+'</p>').join('')+body+
+  const sh=open(art(tr('آفاق · ','Afaq · ')+days+tr(' يومًا',' days'),lines[0])+lines.slice(1).map(line=>'<p>'+esc(line)+'</p>').join('')+body+
     '<small>'+esc(privateNote)+'</small>'+btn('periodShare',tr('مشاركة الملخص فقط','Share summary only'),'primary full')+btn('dismiss',tr('إغلاق','Close'),'full'),lines[0]);
   sh.dataset.summary=lines.join('\n');
 }
@@ -254,7 +254,7 @@ function pairRequest(op,code){
 function partner(){
   if(!signed){vault();return;}
   pairCode='';
-  open(art('AFAQ  /  07',tr('سبعة أيام معًا','Seven days together'))+
+  open(art(tr('آفاق','Afaq'),tr('سبعة أيام معًا','Seven days together'))+
     '<p>'+tr('اتفقا على هدف. يرى شريكك عدد الأيام والتشجيعات فقط. تُحتسب الأيام من ساعة إنشاء التحدّي.','Agree on a goal. Your partner sees only day and cheer totals. Each day starts at the challenge creation hour.')+'</p><div id="hzPairBody" aria-live="polite"></div>'+
     btn('pair-status',tr('تحديث','Refresh'),'full')+btn('dismiss',tr('إغلاق','Close'),'full quiet'),tr('شريك الالتزام','Partner')).id='hzPair';
   pairRequest('status');
@@ -488,7 +488,7 @@ function boot(){
   setTimeout(()=>{
     if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show'))return;
     if(returning&&!read('course',null)){
-      open(art('AFAQ',tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
+      open(art(tr('آفاق','Afaq'),tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
 
     }
   },950);
