@@ -171,23 +171,6 @@ parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
 /* the same tall windows in both versions, opened by the same press (2.6.0 has them too) */
 const PRESS=['compare','hub','garden'].map(n=>[n,`()=>{const b=document.createElement('button');b.dataset.hz='${n}';document.body.append(b);b.click();b.remove();return document.querySelector('.v2-sheet')?1:0;}`]);
 parts.tall=()=>loop(PRESS);parts.oldtall=()=>loop(PRESS,true,OLD);
-/* the new stylesheet with a part of its rules left out */
-const RULES=(()=>{const t=fs.readFileSync('app/src/main/assets/web/sky.css','utf8').replace(/\/\*[\s\S]*?\*\//g,''),out=[];let d=0,from=0;for(let i=0;i<t.length;i++){if(t[i]==='{')d++;else if(t[i]==='}'&&--d===0){out.push(t.slice(from,i+1).trim());from=i+1;}}return out;})();
-const cut=(x,y)=>async()=>{
-  const n=RULES.length,css=RULES.filter((r,i)=>i<Math.floor(n*x)||i>=Math.floor(n*y)).join('\n');console.log('RULES '+n+' without '+Math.floor(n*x)+'..'+Math.floor(n*y));
-  let p=await freshStart(NEW);p=await withData(p);
-  console.log('SWAP '+await p.run(c=>{const l=[...document.querySelectorAll('link[rel=stylesheet]')].find(e=>/sky\.css/.test(e.href));const s=document.createElement('style');s.textContent=c;l.after(s);l.disabled=true;return l.disabled&&s.sheet.cssRules.length;},css));await sleep(1200);
-  for(let i=1;i<=10;i++)for(const [w,f] of PRESS){await p.run(f);await sleep(1300);execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);return 1;});await sleep(800);adb('shell','true');console.log('LOOP '+i+' '+w);}
-  p.close();
-};
-const m=/^cut(\d+)-(\d+)$/.exec(PART);if(m)parts[PART]=cut(m[1]/1000,m[2]/1000);
-/* one rule, or one line of a rule, left out: [start of the rule, start of the line] */
-const LINE={bd:['.v2-backdrop{'],sheet:['.v2-sheet{'],shbg:['.v2-sheet{','background:'],shborder:['.v2-sheet{','border:0'],shround:['.v2-sheet{','border-radius'],shpad:['.v2-sheet{','padding'],shmax:['.v2-sheet{','max-height'],shshadow:['.v2-sheet{','box-shadow'],
-  btns:['.btn'],hzfont:['.hz{'],hzbutton:['.hz button{'],hzgold:['.hz .primary'],art:['.hz .art,.hz .scenic{'],artiso:['.hz .art,.hz .scenic{','isolation'],artround:['.hz .art,.hz .scenic{','border-radius'],arthide:['.hz .art,.hz .scenic{','overflow'],
-  dune:['.hz .art:after'],duneclip:['.hz .art:after','clip-path'],duneop:['.hz .art:after','opacity'],panels:['.hz :is(.bed']};
-if(LINE[PART]){const [r,line]=LINE[PART];let hit=0;for(let i=0;i<RULES.length;i++)if(RULES[i].startsWith(r)){const k=RULES[i].indexOf('{');
-  if(!line){RULES[i]='';hit++;}else{const body=RULES[i].slice(k+1,-1).split(';'),rest=body.filter(x=>!x.startsWith(line));hit+=body.length-rest.length;RULES[i]=RULES[i].slice(0,k+1)+rest.join(';')+'}';}}
-  console.log('LEFT OUT '+PART+' '+hit);if(!hit)throw Error('nothing left out');parts[PART]=cut(0,0);}
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
