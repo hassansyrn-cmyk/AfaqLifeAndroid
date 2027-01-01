@@ -83,6 +83,23 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             return arr
         }
 
+        /** سماء هذا الوقت. قوائم 2.6.0 المحفوظة بلا مواعيد، فتتوزع نقاطها بالتساوي حتى يُفتح التطبيق. */
+        private fun sky(arr: JSONArray, rtl: Boolean): android.graphics.Bitmap {
+            val c = java.util.Calendar.getInstance()
+            val minute = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)
+            val first = arr.optJSONObject(0)
+            val wake = (first?.optInt("wake", 390) ?: 390).coerceIn(0, 1439)
+            val sleep = (first?.optInt("sleep", 1350) ?: 1350).coerceIn(0, 1439)
+            val n = minOf(arr.length(), 14)
+            val dots = (0 until n).map { i ->
+                val o = arr.optJSONObject(i)
+                val at = o?.optInt("at", -1) ?: -1
+                val q = if (at in 0..1439) com.afaq.life.SkyColors.position(at, wake, sleep) else (i + 1f) / (n + 1)
+                q to (o?.optBoolean("done") == true)
+            }
+            return SkyStrip.draw(minute, wake, sleep, dots, rtl)
+        }
+
         private fun build(context: Context, widgetId: Int): RemoteViews {
             val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val views = RemoteViews(context.packageName, R.layout.widget_habits)
@@ -100,6 +117,7 @@ class HabitsWidgetProvider : AppWidgetProvider() {
                 else -> "$done / $total"
             }
             views.setTextViewText(R.id.widgetHabitsCount, count)
+            views.setImageViewBitmap(R.id.widgetHabitsSky, sky(arr, arabic))
             views.setViewVisibility(R.id.widgetHabitsEmpty, if (n == 0) View.VISIBLE else View.GONE)
             for (i in 0 until MAX_ROWS) {
                 if (i >= n) { views.setViewVisibility(rowIds[i], View.GONE); continue }

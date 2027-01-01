@@ -695,7 +695,7 @@ window.toggleLanguage = toggleLanguage = function(){
 
 /* ---------- system bars follow dark mode ---------- */
 const _applyTheme = applyTheme;
-window.applyTheme = applyTheme = function(mode){ _applyTheme(mode); if(has('setSystemTheme')) bridge().setSystemTheme(mode === 'dark'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = mode === 'dark' ? '#0F1513' : '#F5F1E8'; };
+window.applyTheme = applyTheme = function(mode){ _applyTheme(mode); if(has('setSystemTheme') && !has('setBarColors')) bridge().setSystemTheme(mode === 'dark'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = mode === 'dark' ? '#0F1513' : '#F5F1E8'; };
 
 /* ---------- boot ---------- */
 function boot(){
@@ -703,7 +703,7 @@ function boot(){
   if(navStack[navStack.length - 1] === 'home' && !document.querySelector('#screen-home .sk-today')) window.renderHome();
   setTimeout(updateNav, 60); addEventListener('resize', updateNav);
   syncNativeReminders();
-  if(has('setSystemTheme')) bridge().setSystemTheme(getData(K.THEME, 'light') === 'dark');
+  if(has('setSystemTheme') && !has('setBarColors')) bridge().setSystemTheme(getData(K.THEME, 'light') === 'dark');
   document.addEventListener('visibilitychange', () => { if(!document.hidden && navStack[navStack.length - 1] === 'home') window.renderHome(); });
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else boot();

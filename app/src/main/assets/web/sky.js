@@ -67,7 +67,7 @@ function paintSky(el,min,pt){
 }
 const isDark=()=>document.documentElement.dataset.theme==='dark';
 function bars(top){
-  const ground=isDark()?'#071316':'#F1F5F3';
+  const ground=isDark()?(document.documentElement.classList.contains('hz-oled')?'#000000':'#071316'):'#F1F5F3';
   const want=top||ground;if(barTop===want+ground)return;barTop=want+ground;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',want);
   if(has('setBarColors'))bridge().setBarColors(want,ground,lum(want)<.3,isDark());

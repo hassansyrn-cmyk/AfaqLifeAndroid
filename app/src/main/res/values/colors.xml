@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#4A6760</color>
-    <color name="splash_background">#F8F5ED</color>
+    <color name="brand_primary">#0F4A4C</color>
+    <color name="splash_background">#0F3F45</color>
+    <color name="icon_background">#FDFDFD</color>
+    <color name="w_ground">#F1F5F3</color>
+    <color name="w_surface">#FFFFFF</color>
+    <color name="w_ink">#0B1F22</color>
+    <color name="w_soft">#4B6164</color>
+    <color name="w_brand">#0F4A4C</color>
+    <color name="w_on_brand">#FFFFFF</color>
+    <color name="w_line">#C9D6D3</color>
+    <color name="w_lit">#FFC15E</color>
+    <color name="w_lit_ink">#3A2205</color>
 </resources>

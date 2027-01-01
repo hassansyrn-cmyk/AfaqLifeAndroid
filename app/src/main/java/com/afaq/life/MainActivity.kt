@@ -3,7 +3,6 @@ package com.afaq.life
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -204,19 +203,83 @@ class MainActivity : ComponentActivity() {
         webView.performHapticFeedback(constant)
     }
 
+    /** شريط الحالة بلون أعلى السماء، وكل ما تحته بلون الأرض. */
+    private class Ground(var top: Int, var ground: Int) : android.graphics.drawable.Drawable() {
+        private val paint = android.graphics.Paint()
+        var inset = 0
+        override fun draw(canvas: android.graphics.Canvas) {
+            paint.color = ground
+            canvas.drawRect(bounds, paint)
+            paint.color = top
+            canvas.drawRect(0f, 0f, bounds.width().toFloat(), inset.toFloat(), paint)
+        }
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) = Unit
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
+    }
+
+    private val ground by lazy { Ground(SPLASH, SPLASH) }
+
+    /** الويب يرسل لون أعلى السماء ولون الأرض كلما تغيّرت الشاشة أو الوقت. */
+    fun setBarColors(top: String, bottom: String, lightIcons: Boolean, dark: Boolean) {
+        val sky = SkyColors.parse(top, if (dark) GROUND_DARK else GROUND_LIGHT)
+        val floor = SkyColors.parse(bottom, if (dark) GROUND_DARK else GROUND_LIGHT)
+        paintBars(sky, floor, lightIcons, dark)
+    }
+
+    private fun paintBars(top: Int, floor: Int, lightIcons: Boolean, lightNavIcons: Boolean) {
+        ground.top = top
+        ground.ground = floor
+        ground.invalidateSelf()
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            window.statusBarColor = top
+            // قبل أندرويد 8 لا يقبل شريط التنقل أيقونات داكنة، فيبقى داكنًا
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = if (Build.VERSION.SDK_INT < 26 && !lightNavIcons) SPLASH else floor
+        }
+        if (::webView.isInitialized) webView.setBackgroundColor(floor)
+        if (::adContainer.isInitialized) adContainer.setBackgroundColor(floor)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !lightIcons
+        controller.isAppearanceLightNavigationBars = !lightNavIcons
+    }
+
     /** v2.0: لون أشرطة النظام يتبع الوضع الداكن/الفاتح بالتطبيق. */
     fun applySystemTheme(dark: Boolean) {
-        val bg = Color.parseColor(if (dark) "#0F1513" else "#F5F1E8")
-        @Suppress("DEPRECATION")
-        window.statusBarColor = bg
-        @Suppress("DEPRECATION")
-        window.navigationBarColor = bg
-        if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(bg)
-        if (::webView.isInitialized) webView.setBackgroundColor(bg)
-        if (::adContainer.isInitialized) adContainer.setBackgroundColor(bg)
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = !dark
-        controller.isAppearanceLightNavigationBars = !dark
+        val bg = if (dark) GROUND_DARK else GROUND_LIGHT
+        paintBars(bg, bg, dark, dark)
+    }
+
+    /** يكتب صورة الويب في ذاكرة مؤقتة خاصة، ثم يفتح نافذة المشاركة بإذن قراءة لمرة واحدة. */
+    fun shareImage(base64: String, text: String) {
+        if (base64.length > 12_000_000) return
+        Thread {
+            val file = runCatching {
+                val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                require(bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte() && bytes[2] == 'N'.code.toByte() && bytes[3] == 'G'.code.toByte())
+                val dir = java.io.File(cacheDir, "shared").apply { mkdirs() }
+                java.io.File(dir, "afaq.png").apply { writeBytes(bytes) }
+            }.getOrNull()
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                runCatching {
+                    val send = Intent(Intent.ACTION_SEND)
+                    if (file == null) {
+                        send.type = "text/plain"
+                    } else {
+                        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", file)
+                        send.type = "image/png"
+                        send.putExtra(Intent.EXTRA_STREAM, uri)
+                        send.clipData = android.content.ClipData.newRawUri(null, uri)
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    send.putExtra(Intent.EXTRA_TEXT, text.take(2000))
+                    startActivity(Intent.createChooser(send, null))
+                }
+            }
+        }.start()
     }
     private var lastBackPressTime = 0L
 
@@ -250,7 +313,7 @@ class MainActivity : ComponentActivity() {
 
 
         webView = WebView(this)
-        webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
+        webView.setBackgroundColor(SPLASH)
 
         // v1.8: اقرأ target_screen من intent (من ودجة أو إشعار)
         handleTargetScreen(intent)
@@ -259,7 +322,7 @@ class MainActivity : ComponentActivity() {
         val mainLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             id = View.generateViewId()
-            setBackgroundColor(Color.parseColor("#F8F5ED"))
+            background = ground
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -283,15 +346,17 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            setBackgroundColor(Color.parseColor("#F8F5ED"))
+            setBackgroundColor(SPLASH)
             visibility = View.GONE // GONE initially, hides space until loaded
         }
         mainLayout.addView(adContainer)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContentView(mainLayout)
         rootLayout = mainLayout
-        applySystemTheme(false)
+        // بلون شاشة البداية حتى ترسم الصفحة سماءها، فلا تومض شاشة بيضاء
+        paintBars(SPLASH, SPLASH, true, true)
 
         // v2.0: Android 15+ يرسم التطبيق تحت شريط الحالة وشريط التنقل (edge-to-edge).
         // نضيف مسافات بقدر الأشرطة والكيبورد حتى ما يختفي شي تحتها.
@@ -299,6 +364,8 @@ class MainActivity : ComponentActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            ground.inset = bars.top
+            ground.invalidateSelf()
             WindowInsetsCompat.CONSUMED
         }
 
@@ -480,7 +547,7 @@ class MainActivity : ComponentActivity() {
         rootLayout.removeView(view)
         view.destroy()
         webView = WebView(this)
-        webView.setBackgroundColor(Color.parseColor("#F8F5ED"))
+        webView.setBackgroundColor(ground.ground)
         configureWebView()
         rootLayout.addView(webView, 0, params)
         val now = android.os.SystemClock.elapsedRealtime()
@@ -702,6 +769,9 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val SPLASH = 0xFF0F3F45.toInt()
+        private const val GROUND_LIGHT = 0xFFF1F5F3.toInt()
+        private const val GROUND_DARK = 0xFF071316.toInt()
         private const val REQUEST_POST_NOTIFICATIONS = 1001
         private const val REQUEST_POST_NOTIFICATIONS_FROM_JS = 1002
         private const val LOCAL_WEB_BASE_URL = "file:///android_asset/web/"

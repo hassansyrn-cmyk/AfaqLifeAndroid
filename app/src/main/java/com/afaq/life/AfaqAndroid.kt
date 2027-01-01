@@ -584,6 +584,21 @@ class AfaqAndroid(
         }
     }
 
+    /** آفاق 3: لون أعلى السماء لشريط الحالة، ولون الأرض لشريط التنقل. */
+    @JavascriptInterface
+    fun setBarColors(top: String, ground: String, lightIcons: Boolean, dark: Boolean) {
+        mainHandler.post { (context as? MainActivity)?.setBarColors(top, ground, lightIcons, dark) }
+    }
+
+    @JavascriptInterface
+    fun appVersion(): String = BuildConfig.VERSION_NAME
+
+    /** يشارك صورة رسمتها الواجهة (بطاقة الأسبوع) مع نص قصير. */
+    @JavascriptInterface
+    fun shareImage(base64: String, text: String) {
+        (context as? MainActivity)?.shareImage(base64, text)
+    }
+
     private fun openAppSettings() {
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -668,7 +683,7 @@ class AfaqAndroid(
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_afaq)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

@@ -495,6 +495,8 @@ function syncWidget(){
   if(!has('updateHabitsWidget')) return;
   const t = today(); const rows=getData(P+'hz_rows',5);
   const items = selected().filter(id => isDue(id, t)).map(id => ({ id, rows, label: label(id), done: doneOn(id, t), goal:goalFor(id,t)?.amount||1,qty:qtyGet(id,t) }));
+  // الودجة ترسم قوس اليوم نفسه، فنرسل موعد كل عادة وحدود اليوم
+  try{ const p=window.SKY?.planFor(t); if(p) items.forEach(x => { const i=p.items.find(y => y.id===x.id); x.at=i?((Math.round(i.min)%1440)+1440)%1440:-1; x.wake=p.w.wake%1440; x.sleep=p.w.sleep%1440; }); }catch(e){}
   if(items.length>rows)items.sort((a,b)=>Number(a.done)-Number(b.done));
   try{ bridge().updateHabitsWidget(JSON.stringify(items), L('عاداتك اليوم', "Today's habits")); }catch(e){}
 }

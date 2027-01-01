@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_ground">#0F2024</color>
+    <color name="w_surface">#182D31</color>
+    <color name="w_ink">#E9F1EF</color>
+    <color name="w_soft">#A3B7B6</color>
+    <color name="w_brand">#8FD0C8</color>
+    <color name="w_on_brand">#0B2A2E</color>
+    <color name="w_line">#35504F</color>
+</resources>

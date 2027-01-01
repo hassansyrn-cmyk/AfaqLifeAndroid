@@ -1,0 +1,66 @@
+name: Afaq device check
+# The real app on an emulator: 2.6.0 (the version on Google Play) with saved data, then this version over it.
+on:
+  push:
+    branches: [feature/afaq-polish-27]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: device-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: ${{ !contains(github.event.head_commit.message, '[pictures]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4013a46f60d630032ce0946caa4e2e728e006f73
+          path: old
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          bash gradlew testDebugUnitTest assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk new.apk
+      - run: cd old && bash gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../old.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: |
+            old.apk
+            new.apk
+          if-no-files-found: error
+          retention-days: 7
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Allow the runner user to use KVM
+        run: sudo setfacl -m u:"$USER":rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: node tests/device.cjs old.apk new.apk

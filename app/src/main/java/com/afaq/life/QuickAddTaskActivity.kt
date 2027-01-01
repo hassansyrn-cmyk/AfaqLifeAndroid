@@ -60,14 +60,14 @@ class QuickAddTaskActivity : Activity() {
         // خلفية شفافة
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#CC000000"))
+            setBackgroundColor(Color.parseColor("#99071316"))
             setPadding(48, 48, 48, 48)
             gravity = Gravity.CENTER
         }
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#F8F5ED"))
+            setBackgroundColor(Color.parseColor("#F1F5F3"))
             setPadding(40, 32, 40, 24)
             val params = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -80,16 +80,16 @@ class QuickAddTaskActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             val shape = android.graphics.drawable.GradientDrawable()
             shape.shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            shape.setColor(Color.parseColor("#F8F5ED"))
+            shape.setColor(Color.parseColor("#F1F5F3"))
             shape.cornerRadius = 32f
-            shape.setStroke(1, Color.parseColor("#E7E1D2"))
+            shape.setStroke(1, Color.parseColor("#C9D6D3"))
             card.background = shape
         }
 
         // العنوان
         val title = TextView(this).apply {
             text = "إضافة مهمة سريعة"
-            setTextColor(Color.parseColor("#26342F"))
+            setTextColor(Color.parseColor("#0B1F22"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER
@@ -100,8 +100,8 @@ class QuickAddTaskActivity : Activity() {
         // حقل الإدخال
         val input = EditText(this).apply {
             hint = "اكتب المهمة هنا..."
-            setTextColor(Color.parseColor("#26342F"))
-            setHintTextColor(Color.parseColor("#6D7B75"))
+            setTextColor(Color.parseColor("#0B1F22"))
+            setHintTextColor(Color.parseColor("#4B6164"))
             setBackgroundColor(Color.parseColor("#FFFFFF"))
             setPadding(24, 16, 24, 16)
             textSize = 14f
@@ -128,7 +128,7 @@ class QuickAddTaskActivity : Activity() {
             shape.shape = android.graphics.drawable.GradientDrawable.RECTANGLE
             shape.setColor(Color.parseColor("#FFFFFF"))
             shape.cornerRadius = 16f
-            shape.setStroke(1, Color.parseColor("#E7E1D2"))
+            shape.setStroke(1, Color.parseColor("#C9D6D3"))
             input.background = shape
         }
         card.addView(input)
@@ -143,7 +143,7 @@ class QuickAddTaskActivity : Activity() {
         // زر الإلغاء
         val cancelBtn = Button(this).apply {
             text = "إلغاء"
-            setTextColor(Color.parseColor("#6D7B75"))
+            setTextColor(Color.parseColor("#4B6164"))
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(20, 12, 20, 12)
             val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -157,7 +157,7 @@ class QuickAddTaskActivity : Activity() {
         val addBtn = Button(this).apply {
             text = "إضافة"
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#4A6760"))
+            setBackgroundColor(Color.parseColor("#0F4A4C"))
             setPadding(20, 12, 20, 12)
             val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             layoutParams = params
@@ -175,7 +175,7 @@ class QuickAddTaskActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             val shape = android.graphics.drawable.GradientDrawable()
             shape.shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            shape.setColor(Color.parseColor("#4A6760"))
+            shape.setColor(Color.parseColor("#0F4A4C"))
             shape.cornerRadius = 24f
             addBtn.background = shape
         }

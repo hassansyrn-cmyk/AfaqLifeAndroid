@@ -97,7 +97,7 @@ function monthlyEquivalent(){
   if(!y?.currency||!(y.micros>0))return '';
   try{
     const money=new Intl.NumberFormat(currentLang()==='ar'?'ar-AE-u-nu-latn':'en',{style:'currency',currency:y.currency}).format(y.micros/12000000);
-    return L('نحو ','About ')+'<bdi>'+esc(money)+'</bdi>'+L(' في الشهر',' a month');
+    return L('نحو ','About ')+'<bdi>'+esc(money)+'</bdi>'+L(' شهريًا',' a month');
   }catch{return '';}
 }
 function planBtn(p){

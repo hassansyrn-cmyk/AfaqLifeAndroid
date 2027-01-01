@@ -306,7 +306,7 @@ class FocusTimerService : Service() {
         )
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setSmallIcon(R.drawable.ic_stat_afaq)
             .setContentTitle(title)
             .setContentText(content)
             .setContentIntent(openPending)
@@ -353,7 +353,7 @@ class FocusTimerService : Service() {
         )
 
         val notif = NotificationCompat.Builder(this, "afaq_focus_timer")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_afaq)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
