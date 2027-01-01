@@ -161,16 +161,16 @@ const loop=async(list,look=true,apk=NEW)=>{
   let p=await freshStart(apk);p=await withData(p);const mem=()=>(quiet('shell','dumpsys','meminfo',PKG).match(/Graphics:\s+\d+|TOTAL PSS:\s+\d+/g)||[]).join(' ');
   console.log('LOOP start '+mem());
   for(let i=1;i<=15;i++)for(const [n,f] of list){
-    await p.run(f);await sleep(1300);if(look)execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await back();await sleep(900);
+    const up=await p.run(f);if(!up)console.log('NOT-OPEN '+n);await sleep(1300);if(look)execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await back();await sleep(900);
     adb('shell','true');console.log('LOOP '+i+' '+n+(i%5?'':' '+mem()));
   }
   check('no script errors',!p.errors.length);p.close();
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
-/* the plans table, which 2.6.0 has too: the same window in both versions */
-const COMPARE=[['compare',()=>{hzOpen('compare');return 1;}]];
-parts.compare=()=>loop(COMPARE);parts.oldcompare=()=>loop(COMPARE,true,OLD);
+/* the same tall windows in both versions, opened by the same press (2.6.0 has them too) */
+const PRESS=['compare','hub','garden'].map(n=>[n,`()=>{const b=document.createElement('button');b.dataset.hz='${n}';document.body.append(b);b.click();b.remove();return document.querySelector('.v2-sheet')?1:0;}`]);
+parts.tall=()=>loop(PRESS);parts.oldtall=()=>loop(PRESS,true,OLD);
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
