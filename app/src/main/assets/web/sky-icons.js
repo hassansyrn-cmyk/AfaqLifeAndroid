@@ -62,6 +62,8 @@ window.skyIcon=(()=>{
     palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.6-2.2-.5-1.6.4-2.8 2-2.8h2.1c1.7 0 2.8-1.2 2.8-3.2 0-5-4-8.8-8.5-8.8zM7.8 12h.01M10 7.8h.01M15 8h.01"/>',
     widget:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 10.5h16M10.5 10.5V20"/>',
     info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7h.01"/>',
+    rehal:'<path d="M12 6C9.8 4.4 7 4 4 4.2v8.8c3-.2 5.8.2 8 1.8 2.2-1.6 5-2 8-1.8V4.2C17 4 14.2 4.4 12 6zM12 6v8.8M7.2 20.8l4.8-3.8 4.8 3.8"/>',
+    beads:'<circle cx="12" cy="10" r="6.3" stroke-dasharray="2.4 1.9" stroke-width="2.6"/><path d="M12 16.8v2M10.8 21.2l1.2-2.4 1.2 2.4"/>',
     wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.7 5.7l12.6 12.6M18.3 5.7 5.7 18.3"/>'
   };
   const icon=(n,cls='')=>'<svg class="si '+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+(S[n]||S.sparkle)+'</svg>';

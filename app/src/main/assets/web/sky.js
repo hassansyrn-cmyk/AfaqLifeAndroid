@@ -49,7 +49,8 @@ function planFor(k){
   return {k,w,pt,items:C.arrange(items,w),rest:E.selected().filter(id=>!E.isDue(id,k))};
 }
 const qty=(id,k)=>((getData(P+'habit_qty',{})[id]||{})[k])||0;
-const iconOf=id=>{const h=afaqHabitPool(currentLang()).find(x=>x.id===id);return h?h.icon:'sparkle';};
+const OWN={quran:'rehal',dhikr:'beads',sleep:'bed',english:'globe'};
+const iconOf=id=>{if(OWN[id])return OWN[id];const h=afaqHabitPool(currentLang()).find(x=>x.id===id);return h?h.icon:'sparkle';};
 const count=(n,one,two,few,many,en)=>AR()?C.arCount(n,one,two,few,many):n+' '+(n===1?en:en+'s');
 const steps=n=>count(n,'خطوة واحدة','خطوتان','خطوات','خطوة','step');
 
@@ -305,7 +306,8 @@ window.skyCloseStage=()=>{const el=stages[stages.length-1];if(!el)return false;e
 /* the back button closes a moment before it leaves the screen */
 const _closeTop=window.afaqCloseTopSheet;
 window.afaqCloseTopSheet=()=>_closeTop()||window.skyCloseStage();
-const shell=(body,back=true)=>'<div class="st-sky" aria-hidden="true">'+STARS.map(([x,y,r,o])=>'<i style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+(r*2).toFixed(1)+'px;height:'+(r*2).toFixed(1)+'px;opacity:'+o.toFixed(2)+'"></i>').join('')+'</div>'+(back?'<button type="button" class="st-x" data-x aria-label="'+t('إغلاق','Close')+'">'+I('close')+'</button>':'')+'<div class="st-body">'+body+'</div>';
+const stDunes='<svg class="st-dunes" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--far)" d="M0 52C60 14 120 16 176 44S286 70 360 26V150H0Z"/><path fill="var(--near)" d="M0 88C52 58 104 62 158 82S276 108 360 66V150H0Z"/></svg>';
+const shell=(body,back=true)=>stDunes+'<div class="st-sky" aria-hidden="true">'+STARS.map(([x,y,r,o])=>'<i style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;width:'+(r*2).toFixed(1)+'px;height:'+(r*2).toFixed(1)+'px;opacity:'+o.toFixed(2)+'"></i>').join('')+'</div>'+(back?'<button type="button" class="st-x" data-x aria-label="'+t('إغلاق','Close')+'">'+I('close')+'</button>':'')+'<div class="st-body">'+body+'</div>';
 window.skyShell=shell;
 
 /* two minutes: the smallest version of a step, with the sun rising over it */
@@ -333,7 +335,7 @@ function openDay(){
   const ES=()=>[t('منهك','Drained'),t('منخفضة','Low'),t('متوسطة','Steady'),t('جيدة','Good'),t('عالية','High')];
   const paint=()=>{
     const s=planFor(k);
-    const body=step===0?'<h2>'+t('كيف طاقتك هذا الصباح؟','How is your energy?')+'</h2><p>'+t('إجابتك تساعدنا على ترتيب يومك، ثم تظهر لك أنماطها لاحقًا.','It shapes today’s plan, and later shows you patterns.')+'</p><div class="st-energy">'+ES().map((l,i)=>'<button type="button" data-e="'+(i+1)+'" aria-pressed="'+(energy===i+1)+'"><i style="--r:'+(12+i*5)+'px"></i><span>'+l+'</span></button>').join('')+'</div>'
+    const body=step===0?'<h2>'+t('كيف طاقتك الآن؟','How is your energy?')+'</h2><p>'+t('تساعدك على اختيار يومك في الخطوة التالية، ثم نريك كيف ترتبط بإنجازك.','It helps you choose your day next, and later we show how it links to what you get done.')+'</p><div class="st-energy">'+ES().map((l,i)=>'<button type="button" data-e="'+(i+1)+'" aria-pressed="'+(energy===i+1)+'"><i style="--r:'+(12+i*5)+'px"></i><span>'+l+'</span></button>').join('')+'</div>'
       :step===1?'<h2>'+t('ما نوع يومك؟','What kind of day is it?')+'</h2><p>'+t('نرتّب خطواتك حول دوامك وراحتك.','Steps are placed around your work and rest.')+'</p><div class="st-pick">'+[['work',t('يوم دوام','Work day'),'work'],['off',t('يوم إجازة','Day off'),'sun'],['tired',t('أريده يومًا خفيفًا','Keep it light'),'leaf']].map(([m,l,i])=>'<button type="button" data-m="'+m+'" aria-pressed="'+(E.dayMode(k)===m)+'">'+I(i)+'<span>'+l+'</span></button>').join('')+'</div>'+(energy&&energy<=2?'<p class="st-hint">'+t('طاقتك منخفضة اليوم، والخطوات الصغيرة تُحتسب كاملة في سلسلتك.','Your energy is low. Small steps still keep your streak.')+'</p>':'')
       :step===2?'<h2>'+t('ما أهم شيء اليوم؟','What matters most today?')+'</h2><p>'+t('أمر واحد فقط. إن أنجزته، فقد نجح يومك.','One thing only. If it’s done, the day is a success.')+'</p><input id="skIntent" maxlength="90" value="'+esc(text)+'" placeholder="'+t('اكتب أولويتك…','Write your priority…')+'" autocomplete="off">'+(todo.length?'<div class="st-chips">'+todo.map(x=>'<button type="button" data-fill>'+esc(x)+'</button>').join('')+'</div>':'')
       :'<h2>'+t('هذا يومك','This is your day')+'</h2><p>'+(text?t('الأهم: ','First: ')+esc(text):t('رتّبنا خطواتك على وقت فراغك.','Your steps are placed in your free time.'))+'</p><ol class="sk-plan light">'+s.items.map((x,i)=>'<li style="--i:'+i+'"><bdi>'+fmt(x.min)+'</bdi><span>'+I(iconOf(x.id))+esc(E.label(x.id))+'</span></li>').join('')+'</ol>';
@@ -360,7 +362,7 @@ function closeDay(){
     const body=step===0?'<h2>'+(first.length?t('هل أنجزت شيئًا ولم تسجّله؟','Did you do any of these?'):t('أنجزت كل خطواتك','You did every step'))+'</h2><p>'+(first.length?t('المس ما أنجزته. ما لم تنجزه يبقى للغد بلا لوم.','Tap what you did. The rest waits for tomorrow, no blame.'):t('يوم كامل يُضاف إلى سمائك.','A full day joins your sky.'))+'</p><div class="st-pick">'+first.map(id=>'<button type="button" data-h="'+esc(id)+'" aria-pressed="'+E.doneOn(id,k)+'">'+I(iconOf(id))+'<span>'+esc(E.label(id))+'</span></button>').join('')+'</div>'
       :step===1?'<h2>'+t('كيف كان يومك؟','How was your day?')+'</h2><div class="st-moods">'+names().map(m=>'<button type="button" data-mood="'+m.id+'" aria-pressed="'+(mood===m.id)+'"><span aria-hidden="true">'+(window.AFAQ_MOOD_EMOJI?.[m.id]||'')+'</span>'+esc(m.label)+'</button>').join('')+'</div>'
       :step===2?'<h2>'+t('شيء جميل حدث اليوم','One good thing today')+'</h2><p>'+t('يُحفظ في دفتر امتنانك.','Saved in your gratitude journal.')+'</p><input id="skGood" maxlength="160" value="'+esc(good)+'" autocomplete="off" placeholder="'+t('مهما كان صغيرًا…','However small…')+'"><h2 class="two">'+t('وأهم ما في غدك؟','And tomorrow’s priority?')+'</h2><input id="skPlan" maxlength="90" value="'+esc(plan)+'" autocomplete="off" placeholder="'+t('أمر واحد تبدأ به…','One thing to start with…')+'">'
-      :'<div class="st-tile">'+window.skyTile(k)+'</div><h2>'+t('انضم يومك إلى سمائك','Your day joined your sky')+'</h2><p>'+(s.items.length?t('أنجزت ','You did ')+d+t(' من ',' of ')+s.items.length+t('. نم مرتاحًا.','. Rest well.'):t('نم مرتاحًا.','Rest well.'))+'</p>';
+      :'<div class="st-end"><div class="st-tile">'+window.skyTile(k)+'</div><h2>'+t('انضم يومك إلى سمائك','Your day joined your sky')+'</h2><p>'+(s.items.length?t('أنجزت ','You did ')+d+t(' من ',' of ')+s.items.length+t('. نم مرتاحًا.','. Rest well.'):t('نم مرتاحًا.','Rest well.'))+'</p></div>';
     el.innerHTML=shell('<div class="st-dots" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')+'</div>'+body+'<button type="button" class="st-go" data-next>'+(step===3?t('تصبح على خير','Good night'):t('التالي','Next'))+'</button>');
     el.querySelector('[data-x]').onclick=()=>{keep();save();el.close();render();};
     el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const id=b.dataset.h,on=!E.doneOn(id,k);E.setDone(id,k,on);buzz(on?'success':'tap');b.setAttribute('aria-pressed',String(on));});
