@@ -168,6 +168,12 @@ const loop=async(list,look=true,apk=NEW)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
+/* the plans table alone, with one thing taken away at a time */
+const C=css=>()=>loop([['compare',`()=>{if(!document.getElementById('tx')){const s=document.createElement('style');s.id='tx';s.textContent=${JSON.stringify(css)};document.head.append(s);}hzOpen('compare');return 1;}`]]);
+parts.cbase=C('.zz{}');parts.cnoclip=C('.hz .art:after{display:none!important}');parts.cnoart=C('.hz .art{display:none!important}');parts.cnotable=C('.hz table{display:none!important}');
+parts.cnogold=C('.hz .gold{display:none!important}');parts.cinstant=C('.v2-sheet,.v2-backdrop{transition:none!important;transform:none!important}');parts.cflat=C('.hz .art{background:#16324E!important}');parts.cnoround=C('.hz .art{border-radius:0!important}');
+parts.hubnoclip=()=>loop([['hub',`()=>{const s=document.createElement('style');s.textContent='.hz .art:after,.hz .scenic:after{display:none!important}';document.head.append(s);hzOpen('hub');return 1;}`]]);
+parts.hubbase=()=>loop([['hub',()=>{hzOpen('hub');return 1;}]]);
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
