@@ -63,13 +63,15 @@ jobs:
         run: lscpu | grep 'Model name'; sudo setfacl -m u:"$USER":rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
+          # Keep the emulator reproducible. 37.3.10 drops ADB mid-run across both API levels.
+          emulator-build: 12414864
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
           disable-animations: false
           ram-size: 3072M
-          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -cores 2 -no-metrics -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -cores 2 -no-snapshot -noaudio -no-boot-anim
           script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}
       - name: What the machine says when the emulator itself died
         if: failure()

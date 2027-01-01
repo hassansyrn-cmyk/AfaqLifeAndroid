@@ -91,7 +91,9 @@ parts.upgrade=async()=>{
   console.log('OLD '+JSON.stringify({ids:before.ids,streak:before.streak,best:before.best,today:before.today,visits:before.visits,level:before.level,keys:Object.keys(before.all).length}));
   quiet('shell','am','force-stop',PKG);const prefs=quiet('shell','run-as',PKG,'ls','shared_prefs');
   adb('logcat','-c');console.log(adb('install','-r',NEW).trim());
-  check('installed over the old one',/versionCode=25 /.test(adb('shell','dumpsys','package',PKG)),(adb('shell','dumpsys','package',PKG).match(/versionName=\S+/)||[''])[0]);
+  const expected=fs.readFileSync('app/build.gradle.kts','utf8').match(/\bversionCode\s*=\s*(\d+)/)[1];
+  const installed=adb('shell','dumpsys','package',PKG).match(/\bversionCode=(\d+)/)?.[1];
+  check('installed over the old one',installed===expected,'expected '+expected+' installed '+installed);
   start();await sleep(700);shot('new-first-frame');p=await page();
   check('today screen opens, no first meeting',await until(p,()=>!!document.querySelector('#skHero svg')&&!document.querySelector('#start26')));await sleep(3000);shot('new-home');
   const after=await p.run(snapshot);
