@@ -8,7 +8,8 @@ const C=SkyCore,I=window.skyIcon,E=window.AFAQ_P3,P4=window.AFAQ_P4;
 const AR=()=>currentLang()==='ar',t=(a,b)=>AR()?a:b,esc=escapeHtml;
 const S=()=>window.SKY,KT=P+'sky_trial';
 const MOOD={happy:5,excited:5,grateful:5,calm:4,busy:3,unsure:3,tired:2,anxious:2,sad:1,angry:1};
-const keyAdd=(k,n)=>{const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d+n,12);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const KEYS=new Map();
+const keyAdd=(k,n)=>{const id=k+n;let v=KEYS.get(id);if(v)return v;const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d+n,12);v=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(KEYS.size>2000)KEYS.clear();KEYS.set(id,v);return v;};
 const dow=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12).getDay();};
 
 /* ---------- a day as a small sky ---------- */

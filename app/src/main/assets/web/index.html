@@ -4,11 +4,14 @@
 <script src="horizon-core.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#4A6760" />
+<meta name="theme-color" content="#0F3F45" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>آفاق | تطوير الحياة</title>
+<!-- لون شاشة البداية يبقى حتى ترسم الصفحة سماءها، فلا يظهر بينهما شيء غير مكتمل -->
+<style>html:not(.rdy),html:not(.rdy) body{background:#0F3F45!important}html:not(.rdy) body>*{visibility:hidden!important}</style>
+<script>setTimeout(()=>document.documentElement.classList.add('rdy'),4000);</script>
 <script>
 try {
   window.firstAfaqVisit=localStorage.getItem('startPending26')==='1'||!Object.keys(localStorage).some(k=>k.startsWith('afaq3_')&&!['afaq3_lang','afaq3_theme'].includes(k));

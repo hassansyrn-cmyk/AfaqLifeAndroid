@@ -61,7 +61,7 @@ const snapshot=()=>{const E=AFAQ_P3,all={};for(const k of Object.keys(localStora
 const freshStart=async apk=>{
   adb('wait-for-device');quiet('root');await sleep(3000);adb('wait-for-device');quiet('shell','setprop','persist.sys.timezone','Asia/Dubai');quiet('shell','input','keyevent','82');
   /* no network: the app is offline by nature, and Google's test ads and questions stay out of the pictures */
-  quiet('shell','settings','put','global','hide_error_dialogs','1');quiet('shell','svc','wifi','disable');quiet('shell','svc','data','disable');
+  quiet('shell','settings','put','global','hide_error_dialogs','1');quiet('shell','cmd','connectivity','airplane-mode','enable');quiet('shell','svc','wifi','disable');quiet('shell','svc','data','disable');await sleep(1500);
   quiet('uninstall',PKG);console.log(adb('install',apk).trim());start();const p=await page();await sleep(4000);return p;
 };
 /* an ordinary person's data, then a fresh page that reads it */

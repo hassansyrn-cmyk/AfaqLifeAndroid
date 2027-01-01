@@ -21,8 +21,11 @@ const span=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+':'+String(m%
 const dateOf=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12);};
 const keyAdd=(k,n)=>{const d=dateOf(k);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const loc=()=>AR()?'ar-EG-u-nu-latn':'en-GB';
-const dayName=(k,o)=>dateOf(k).toLocaleDateString(loc(),o);
-function hijri(k){
+/* making a formatter is the slow part on a weak phone, so each one is made once */
+const FMT=new Map(),HIJ=new Map();
+const dayName=(k,o)=>{const id=loc()+JSON.stringify(o);if(!FMT.has(id))FMT.set(id,new Intl.DateTimeFormat(loc(),o));return FMT.get(id).format(dateOf(k));};
+function hijri(k){const id=loc()+k;if(!HIJ.has(id))HIJ.set(id,hijriOf(k));return HIJ.get(id);}
+function hijriOf(k){
   try{const f=new Intl.DateTimeFormat((AR()?'ar-SA':'en-GB')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'});
     return /^islamic/.test(f.resolvedOptions().calendar)?f.format(dateOf(k)).replace(/\s*(هـ|AH)\s*$/,''):'';}catch{return '';}
 }
@@ -504,7 +507,7 @@ window.applyTheme=applyTheme=function(m){_theme(m);barTop='';barsBack();};
 window.SKY={t,I,PREF,arcSvg,clearStars,dunes,fmt,span,keyAdd,dayName,dateOf,hijri,planFor,rhythm,paintSky,sheet,stage,shell,buzz,pro,toast,iconOf,count,steps,clock,isDark,esc,rite,calm,has,bridge};
 function boot(){
   nav();document.body.classList.add('sk','sk-tab');document.body.dataset.screen='home';
-  if(navStack[navStack.length-1]==='home')render();
+  try{if(navStack[navStack.length-1]==='home')render();}finally{document.documentElement.classList.add('rdy');}
   requestAnimationFrame(()=>requestAnimationFrame(()=>bridge()?.homePainted?.()));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>skyRender(),0);});
 }
