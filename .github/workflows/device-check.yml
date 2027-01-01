@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       # [loop] in the commit message: the Pro page again and again, beside the other screens without it
       matrix:
-        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"plans","api":35,"n":1},{"part":"plans","api":35,"n":2},{"part":"plans","api":35,"n":3},{"part":"others","api":35,"n":1},{"part":"others","api":35,"n":2},{"part":"others","api":35,"n":3},{"part":"plans","api":34,"n":1},{"part":"plansblind","api":35,"n":1},{"part":"plansblind","api":35,"n":2}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34}]') }}
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"nofoot","api":35,"n":1},{"part":"nofoot","api":35,"n":2},{"part":"noplans","api":35,"n":1},{"part":"noplans","api":35,"n":2},{"part":"noshadow","api":35,"n":1},{"part":"noshadow","api":35,"n":2},{"part":"nostick","api":35,"n":1},{"part":"nostick","api":35,"n":2},{"part":"nodunes","api":35,"n":1},{"part":"nodunes","api":35,"n":2},{"part":"nohero","api":35,"n":1},{"part":"nohero","api":35,"n":2},{"part":"noslide","api":35,"n":1},{"part":"noslide","api":35,"n":2},{"part":"plain","api":35,"n":1},{"part":"plain","api":35,"n":2},{"part":"oldplans","api":35,"n":1},{"part":"oldplans","api":35,"n":2}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

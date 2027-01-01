@@ -157,8 +157,8 @@ parts.speed=async()=>{
 };
 
 /* the same screens again and again: does one of them stop the phone? */
-const loop=async(list,look=true)=>{
-  let p=await freshStart(NEW);p=await withData(p);const mem=()=>(quiet('shell','dumpsys','meminfo',PKG).match(/Graphics:\s+\d+|TOTAL PSS:\s+\d+/g)||[]).join(' ');
+const loop=async(list,look=true,apk=NEW)=>{
+  let p=await freshStart(apk);p=await withData(p);const mem=()=>(quiet('shell','dumpsys','meminfo',PKG).match(/Graphics:\s+\d+|TOTAL PSS:\s+\d+/g)||[]).join(' ');
   console.log('LOOP start '+mem());
   for(let i=1;i<=15;i++)for(const [n,f] of list){
     await p.run(f);await sleep(1300);if(look)execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await back();await sleep(900);
@@ -168,6 +168,12 @@ const loop=async(list,look=true)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
+/* one thing taken away at a time, to find what stops the emulator */
+const WITHOUT={nofoot:'.pw-foot{display:none!important}',noplans:'.pw-plans{display:none!important}',noshadow:'.pw-sheet *,.pw-sheet{box-shadow:none!important}',nostick:'.pw-foot{position:static!important}',
+  nodunes:'.pw-hero .sk-dunes{display:none!important}',nohero:'.pw-hero{background:#123!important}',noslide:'.v2-sheet{transition:none!important;transform:none!important}'};
+for(const [n,css] of Object.entries(WITHOUT))parts[n]=()=>loop([['plans '+n,`()=>{if(!document.getElementById('tx')){const s=document.createElement('style');s.id='tx';s.textContent=${JSON.stringify(css)};document.head.append(s);}afaqOpenPaywall('settings');return 1;}`]]);
+parts.plain=()=>loop([['plain sheet',()=>{afaqOpenSheet('<h3>A sheet</h3><p>'+'words '.repeat(300)+'</p>');return 1;}]]);
+parts.oldplans=()=>loop(PLANS,true,OLD);
 parts.others=()=>loop([['harvest',()=>{window.skyHarvest();return 1;}],['opening',()=>{goTab('home');window.skyOpenDay();return 1;}]]);
 
 let finished=false;process.on('exit',()=>{if(!finished){console.log('DEVICE ERROR stopped early');process.exitCode=1;}});
