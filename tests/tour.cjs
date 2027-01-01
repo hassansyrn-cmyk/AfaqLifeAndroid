@@ -35,6 +35,7 @@ const DUSK='2027-01-05T18:05:00+04:00',LATE='2027-01-05T21:40:00+04:00',NIGHT='2
 Object.assign(SETS,{
   'quick':{lang:'ar',quick:true},'quick-dark':{lang:'ar',theme:'dark',quick:true},'quick-en':{lang:'en',quick:true},
   'dusk-ar':{lang:'ar',now:DUSK,quick:true,half:true},'late-ar':{lang:'ar',now:LATE,quick:true,done:true},'nightshift':{lang:'ar',now:NIGHT,quick:true,night:true,half:true},
+  'inner-ar':{lang:'ar',inner:true},'inner-dark':{lang:'ar',theme:'dark',inner:true},
   'ramadan-ar':{lang:'ar',now:'2027-02-12T15:20:00+04:00',quick:true,ramadan:true},'nocity':{lang:'ar',quick:true,nocity:true}
 });
 const SCREENS=['habit','habit-stats','pro-challenges','flex-week','mood','water','pomodoro','breathing','todos','routine','journal','gratitude','reflection','goals','weekly','reading','library','tips-library','daily-tip','affirmations','challenge','wheel','life-areas','matrix','programs','habit-builder','onboarding','stats','achievements'];
@@ -109,9 +110,10 @@ const audit=lang=>{
     if(o.fresh){
       const click=async s=>{try{await p.click(s,{timeout:2500});return true;}catch{console.log('NOCLICK '+set+' '+s);return false;}};
       if(await p.locator('#start26').count()){
-        for(let s=1;s<=5&&await p.locator('#start26').count();s++){
-          if(s===1){await click('[data-start=area0]');await click('[data-start=area1]');}
-          await shot('0'+s+'-welcome',true);await click('[data-start=next]');
+        for(let s=1;s<=6&&await p.locator('#start26').count();s++){
+          if(await p.locator('[data-start=area0]').count()){await click('[data-start=area0]');await click('[data-start=area4]');}
+          if(await p.locator('[data-start=city-dubai]').count())await click('[data-start=city-dubai]');
+          await shot('0'+s+'-welcome');await click('[data-start=next]');
         }
       }
       await shot('06-home');await shot('06-home-full',true);
@@ -119,11 +121,17 @@ const audit=lang=>{
       await p.evaluate(()=>goTab('home'));
       for(const s of ['habit','habit-stats','mood','water','todos','goals','journal','stats','achievements','reading','weekly']){await p.evaluate(x=>go(x),s);await shot('08-'+s,true);await p.evaluate(()=>goTab('home'));}
       await p.evaluate(()=>afaqP4Report());await shot('09-report');await closeAll();
+    }else if(o.inner){
+      for(const s of SCREENS){await p.evaluate(x=>{goTab('home');go(x);},s);await shot('20-'+s,true);}
+      await p.evaluate(()=>goTab('home'));await p.waitForTimeout(150);
+      for(const [n,...fns] of SHEETS.slice(7)){try{for(const f of fns){await p.evaluate(f);await p.waitForTimeout(480);}await shot('30-'+n);}catch(e){console.log('SHEET-FAIL '+set+' '+n+' '+e.message.split('\n')[0]);fail++;}await closeAll();await p.evaluate(()=>goTab('home'));}
     }else if(o.quick){
       await shot('10-home');await shot('10-home-full',true);await p.evaluate(()=>goTab('insights'));await shot('11-insights',true);await p.evaluate(()=>goTab('home'));
       if(/^quick/.test(set)){
-        for(const t of ['tools','settings']){await p.evaluate(x=>goTab(x),t);await shot('11-'+t,true);}await p.evaluate(()=>goTab('home'));
-        for(const [n,f] of SHEETS.slice(0,7)){try{await p.evaluate(f);await p.waitForTimeout(480);await shot('30-'+n);}catch(e){console.log('SHEET-FAIL '+set+' '+n+' '+e.message.split('\n')[0]);fail++;}await closeAll();await p.evaluate(()=>goTab('home'));}
+        for(const t of ['tools','settings']){await p.evaluate(x=>goTab(x),t);await shot('11-'+t);await shot('11-'+t+'-full',true);}
+        await p.evaluate(()=>goTab('tools'));await p.fill('#skFind',o.lang==='ar'?'نوم':'sleep');await p.waitForTimeout(260);await shot('12-search');await p.fill('#skFind','');await p.waitForTimeout(260);
+        await p.locator('.bk-btn').first().click();await p.waitForTimeout(460);await shot('12-book');await closeAll();await p.evaluate(()=>goTab('home'));
+        for(const [n,f] of SHEETS.filter((x,i)=>i<7||/paywall/.test(x[0]))){try{await p.evaluate(f);await p.waitForTimeout(480);await shot('30-'+n);}catch(e){console.log('SHEET-FAIL '+set+' '+n+' '+e.message.split('\n')[0]);fail++;}await closeAll();await p.evaluate(()=>goTab('home'));}
       }
       await moments();
     }else{

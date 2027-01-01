@@ -12,92 +12,73 @@ const categories=[
  ['quran','العبادة والذكر','Spirituality','dhikr','gratitude'],
  ['family','الأسرة والتواصل','Family','gratitude','nophone']
 ];
-const clock=m=>[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
-const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
-function slots(wake,start,end,mode){
- const w=minutes(wake),a=minutes(start),b=minutes(end),free=[];
- for(let d=10;d<930;d+=10){
-   const m=(w+d)%1440;
-   if(mode==='none'||!(a<b?m>=a&&m<b:m>=a||m<b))free.push(clock(m));
- }
- return free.length<3?[]:[free[0],free[Math.floor(free.length/2)],free[free.length-1]];
-}
+/* first meeting: the day is drawn while the person answers, and every answer can be skipped */
 function welcome(){
- const box=document.createElement('section');
- box.id='start26';box.className='hz';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
- box.setAttribute('aria-labelledby','startTitle');
+ const S=window.SKY,C=window.SkyCore||SkyCore,I=S.I,P4=window.AFAQ_P4,box=document.createElement('section');
+ box.id='start26';box.className='sk-stage st26 in';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','startTitle');
  document.body.append(box);
  const background=[...document.body.children].filter(e=>e!==box&&!['SCRIPT','STYLE'].includes(e.tagName)&&!e.inert);
  background.forEach(e=>e.inert=true);
- let step=0,chosen=[],ids=[],mode='work',wake='06:30',start='08:00',end='16:00';
- const btn=(id,text,cls='',on)=>{
-   const pick=on!==undefined;
-   return '<button type="button" data-start="'+id+'" class="'+cls+(pick?' pick':'')+'" '+(pick?'aria-pressed="'+on+'"':'')+'>'+
-     (pick?'<span class="gem">'+icon(id)+'</span>':'')+'<span>'+esc(text)+'</span>'+
-     (pick?'<i class="mark">'+(on?icon('check'):'')+'</i>':id==='next'?icon(step===2?'notifications':'arrow'):'')+'</button>';
- };
- const input=(id,name,value)=>'<label>'+name+'<input type="time" id="'+id+'" value="'+value+'"></label>';
- function paint(){
-   const titles=[t('ما الذي تودّ تحسينه؟','What would you like to improve?'),t('ثلاث عادات تناسبك','Three habits for you'),t('متى يبدأ يومك؟','When does your day start?')];
-   const intro=[t('اختر مجالًا أو أكثر لنقترح خطواتك الأولى.','Pick one or more areas to begin.'),t('يمكنك الاكتفاء بعادة واحدة، وتعديل خطتك لاحقًا.','Keep even just one habit. You can edit your plan later.'),t('يمكن أن ينتهي الدوام في اليوم التالي. أدخل ساعات مناوبتك الحالية.','Overnight hours are welcome. Enter your current shift.')];
-   const form=step===0?'<div class="areas">'+categories.map(([id,a,b],i)=>btn('area'+i,t(a,b),'full',chosen.includes(i))).join('')+'</div>':
-    step===1?ids.map(x=>btn(x.id,E.label(x.id),'full',x.on)).join(''):
-    input('wake',t('الاستيقاظ','Wake up'),wake)+'<label>'+t('نظام العمل','Work pattern')+'<select id="workMode">'+
-     [['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work hours')]].map(([id,n])=>'<option value="'+id+'" '+(mode===id?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
-     '<div id="hours" '+(mode==='none'?'hidden':'')+'>'+input('begin',t('بداية الدوام','Start'),start)+input('end',t('نهاية الدوام','End'),end)+'</div><p id="preview"></p>';
-   box.dataset.step=step;
-   box.innerHTML='<div class="start-wrap"><div class="start-head"><b>'+t('آفاق','Afaq')+' · '+(step+1)+t(" من "," of ")+'3</b>'+btn('skip',t('تخطّي','Skip'))+'</div>'+
-    '<div class="steps" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i<=step?'lit':'')+'"></i>').join('')+'</div><div class="sunrise scenic"></div><div class="intro"><h1 id="startTitle" tabindex="-1">'+titles[step]+'</h1><p>'+intro[step]+'</p></div>'+form+
-    '<small role="alert"></small>'+btn('next',step===2?t('حفظ وتفعيل التذكيرات','Save with reminders'):t('متابعة','Continue'),'full primary')+
-    (step===2?btn('silent',t('حفظ دون إشعارات','Save without notifications'),'full'):'')+(step?btn('back',t('السابق','Back'),'full'):'')+'</div>';
-   box.scrollTop=0;box.querySelector('h1').focus({preventScroll:true});if(step===2)preview();
+ const LAST=4,zone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch{return '';}})();
+ const near={'Asia/Dubai':['dubai','abudhabi','sharjah','ajman','alain','rak','fujairah'],'Asia/Riyadh':['riyadh','jeddah','makkah','madinah','dammam','taif','tabuk','abha'],'Asia/Kuwait':['kuwait'],'Asia/Qatar':['doha'],'Africa/Cairo':['cairo','alexandria'],'Asia/Amman':['amman','irbid'],'Asia/Beirut':['beirut'],'Asia/Baghdad':['baghdad','basra','mosul','erbil'],'Asia/Muscat':['muscat'],'Asia/Bahrain':['manama'],'Asia/Damascus':['damascus','aleppo','homs','latakia'],'Asia/Hebron':['jerusalem','gaza'],'Asia/Gaza':['gaza','jerusalem'],'Asia/Jerusalem':['jerusalem'],'Asia/Aden':['sanaa','aden'],'Africa/Khartoum':['khartoum'],'Africa/Tripoli':['tripoli','benghazi'],'Africa/Casablanca':['casablanca','rabat'],'Africa/Algiers':['algiers','oran'],'Africa/Tunis':['tunis'],'Europe/Istanbul':['istanbul']}[zone]||[];
+ const rank=c=>{const i=near.indexOf(c[0]);return i<0?99:i;},cities=[...P4.CITIES].sort((a,b)=>rank(a)-rank(b));
+ let step=0,chosen=[],ids=[],mode='work',wake='06:30',sleep='22:30',start='08:00',end='16:00',city=getData(P+'prayer',null)?.city||'';
+ const win=()=>C.dayWindow({wake,sleep,start,end,works:mode!=='none'});
+ const pt=()=>P4.prayerOn(todayKey());
+ const plan=()=>C.arrange(ids.filter(x=>x.on).map(x=>({id:x.id,done:false,at:null,pref:S.PREF[x.id]||'any'})),win());
+ const btn=(id,text,cls,on)=>'<button type="button" data-start="'+id+'" class="'+(cls||'')+'"'+(on===undefined?'':' aria-pressed="'+on+'"')+'>'+text+'</button>';
+ const time=(id,name,v)=>'<label class="s-time"><span>'+name+'</span><input type="time" id="'+id+'" value="'+v+'"></label>';
+ const arc=(items,now)=>{const w=win();return '<div class="sk-dome s-dome">'+S.arcSvg({w,pt:city?pt():null,items},now===undefined?w.wake+(w.sleep-w.wake)*.3:now,false)+'</div>';};
+ const sky=()=>{const w=win(),m=step===0?402:step===1?470:step===2?w.wake+35:step===3?1060:w.wake+(w.sleep-w.wake)*.3;const s=S.paintSky(box,m,city?pt():null);window.skyBars?.(s.top);};
+ const body=()=>step===0?'<div class="s-hello">'+arc([{id:'a',min:470,done:true},{id:'b',min:690,done:true},{id:'c',min:1130,done:false}],800)+'<h1 id="startTitle" tabindex="-1">'+t('ليومك أفق','Your day has a horizon')+'</h1><p>'+t('يرتّب آفاق عاداتك حول نومك ودوامك وصلاتك، ثم يريك من بياناتك ما ينفعك حقًا.','Afaq places your habits around your sleep, work and prayers, then shows you from your own data what really helps.')+'</p></div>'
+  :step===1?'<h1 id="startTitle" tabindex="-1">'+t('ما الذي تودّ أن يكبر فيك؟','What would you like to grow?')+'</h1><p>'+t('اختر مجالًا أو أكثر.','Pick one or more.')+'</p><div class="s-areas">'+categories.map(([id,a,b],i)=>btn('area'+i,I(AREA[i])+'<span>'+t(a,b)+'</span>','',chosen.includes(i))).join('')+'</div>'
+  :step===2?'<h1 id="startTitle" tabindex="-1">'+t('ارسم يومك','Draw your day')+'</h1><div id="sArc">'+arc([])+'</div><div class="s-form">'+time('wake',t('أستيقظ','I wake'),wake)+time('sleep',t('أنام','I sleep'),sleep)+'<div class="s-seg" role="group" aria-label="'+t('نظام العمل','Work pattern')+'">'+[['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('بلا دوام','No work')]].map(([id,n])=>btn('mode-'+id,n,'',mode===id)).join('')+'</div>'+(mode==='none'?'':time('begin',t('يبدأ الدوام','Work starts'),start)+time('end',t('ينتهي الدوام','Work ends'),end))+'</div><p class="s-note">'+(mode==='shifts'?t('اكتب مناوبتك الحالية. يمكنك ضبط الليلي وحده بعد قليل.','Enter your current shift. You can set nights separately later.'):t('الدوام الليلي أهلًا به: يمكن أن ينتهي في اليوم التالي.','Night work is welcome: it may end the next day.'))+'</p>'
+  :step===3?'<h1 id="startTitle" tabindex="-1">'+t('في أي مدينة أنت؟','Which city are you in?')+'</h1><p>'+t('لنعرف مواقيت صلاتك، فتتلوّن السماء معها. لا نستخدم موقعك.','For your prayer times, which also colour the sky. We don’t use your location.')+'</p><div class="s-cities">'+cities.map(c=>btn('city-'+c[0],esc(AR()?c[1]:c[2]),'',city===c[0])).join('')+'</div>'
+  :'<h1 id="startTitle" tabindex="-1">'+t('هذه بدايتك','This is your start')+'</h1><p>'+t('وضعنا كل خطوة في وقت فارغ من يومك. المس أي خطوة لتزيلها.','Each step sits in a free part of your day. Tap one to remove it.')+'</p>'+arc(plan())+'<div class="s-plan">'+rows()+'</div>';
+ const rows=()=>{const at=new Map(plan().map(x=>[x.id,x.min]));return [...ids].sort((a,b)=>(at.get(a.id)??9e9)-(at.get(b.id)??9e9)).map(x=>btn(x.id,'<bdi>'+(x.on?S.fmt(at.get(x.id)):'—')+'</bdi>'+I(S.iconOf(x.id))+'<span>'+esc(E.label(x.id))+'</span><i>'+I('check')+'</i>','',x.on)).join('');};
+ const AR=()=>currentLang()==='ar';
+ function paint(focus=true){
+   box.dataset.step=step;sky();
+   box.innerHTML='<svg class="st-dunes" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--far)" d="M0 52C60 14 120 16 176 44S286 70 360 26V150H0Z"/><path fill="var(--near)" d="M0 88C52 58 104 62 158 82S276 108 360 66V150H0Z"/></svg>'+
+    '<div class="s-top">'+(step?btn('back',I('chevron','back')+'<span class="sr">'+t('السابق','Back')+'</span>','s-ic'):btn('lang',AR()?'English':'العربية'))+'<div class="st-dots" aria-hidden="true">'+(step?[1,2,3,4].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join(''):'')+'</div>'+btn('skip',t('تخطَّ','Skip'))+'</div>'+
+    '<div class="st-body">'+body()+'<p class="s-err" role="alert"></p><div class="s-foot">'+btn('next',step===0?t('لنرسم يومك','Let’s draw your day'):step===LAST?t('ابدأ مع التذكيرات','Start with reminders'):step===3&&!city?t('لاحقًا','Later'):t('التالي','Next'),'st-go')+(step===LAST?btn('silent',t('ابدأ دون إشعارات','Start without notifications'),'s-quiet'):'')+'</div></div>';
+   box.scrollTop=0;if(focus)box.querySelector('h1').focus({preventScroll:true});
  }
- function preview(){
-   const read=id=>box.querySelector('#'+id).value;
-   wake=read('wake');mode=read('workMode');start=read('begin');end=read('end');
-   box.querySelector('#hours').hidden=mode==='none';
-   const times=wake&&(mode==='none'||(start&&end&&start!==end))?slots(wake,start,end,mode):[];
-   const previewBox=box.querySelector('#preview');
-   previewBox.textContent=times.length?'':t('تحقّق من الأوقات واترك وقتًا لعاداتك.','Check your hours and leave time for habits.');
-   if(times.length)ids.filter(x=>x.on).forEach((x,i)=>{
-     const row=document.createElement('span'),time=document.createElement('bdi');
-     time.textContent=times[i];row.append(E.label(x.id),time);previewBox.append(row);
-   });
-   return times;
- }
+ function read(){const v=id=>box.querySelector('#'+id)?.value;wake=v('wake')||wake;sleep=v('sleep')||sleep;start=v('begin')||start;end=v('end')||end;}
  function finish(){
    setData(key,true);try{localStorage.removeItem('startPending26');}catch{}box.remove();background.forEach(e=>e.inert=false);
-   E.bust();E.refreshAll();AFAQ_P4.syncAlarms();window.afaqSyncNativeReminders?.();
-   document.querySelector('#hzHome button')?.focus({preventScroll:true});
+   E.bust();E.refreshAll();AFAQ_P4.syncAlarms();window.afaqSyncNativeReminders?.();window.skyRender?.();
+   document.querySelector('.n-go')?.focus({preventScroll:true});
  }
- box.oninput=()=>{if(step===2)preview();};
+ box.onchange=()=>{if(step!==2)return;read();sky();const a=box.querySelector('#sArc');if(a)a.innerHTML=arc([]);};
  box.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
-   const id=b.dataset.start,fail=m=>box.querySelector('small').textContent=m;
+   const id=b.dataset.start,fail=m=>box.querySelector('.s-err').textContent=m;
    if(id==='skip')return finish();
-   if(id==='back'){step--;paint();return;}
-   if(id!=='next'&&id!=='silent'){
-     if(!step){const i=Number(id.slice(4));if(chosen.includes(i))chosen=chosen.filter(j=>i!==j);else chosen.push(i);}
-     else {const item=ids.find(x=>x.id===id);item.on=!item.on;}
-     b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
-     b.querySelector('.mark').innerHTML=b.getAttribute('aria-pressed')==='true'?icon('check'):'';
-     box.querySelector('small').textContent='';return;
-   }
-   if(!step){
+   if(id==='lang'){toggleLanguage();return paint();}
+   if(id==='back'){read();step--;return paint();}
+   if(id.startsWith('area')){const i=+id.slice(4);chosen=chosen.includes(i)?chosen.filter(j=>j!==i):[...chosen,i];b.setAttribute('aria-pressed',String(chosen.includes(i)));return fail('');}
+   if(id.startsWith('mode-')){read();mode=id.slice(5);return paint(false);}
+   if(id.startsWith('city-')){const c=cities.find(x=>x[0]===id.slice(5));city=city===c[0]?'':c[0];if(city)setData(P+'prayer',{city,lat:c[3],lng:c[4],method:c[5],asr:1});else localStorage.removeItem(P+'prayer');const y=box.scrollTop;paint(false);box.scrollTop=y;return;}
+   if(id!=='next'&&id!=='silent'){const item=ids.find(x=>x.id===id);if(item){item.on=!item.on;const y=box.scrollTop;paint(false);box.scrollTop=y;}return;}
+   if(step===1){
      if(!chosen.length)return fail(t('اختر مجالًا واحدًا على الأقل.','Choose at least one area.'));
-     ids=[...new Set([...chosen.map(i=>categories[i][0]),...chosen.map(i=>categories[i][3]),...chosen.map(i=>categories[i][4])])].slice(0,3).map(id=>({id,on:true}));
-   }else if(step===1&&!ids.some(x=>x.on))return fail(t('اختر عادة واحدة على الأقل.','Choose at least one habit.'));
-   if(step<2){step++;paint();return;}
-   const times=preview(),alerts=id==='next';if(!times.length)return;
-   const sel=ids.filter(x=>x.on).map(x=>x.id);
-   setData(P+'start_profile',{chosen,wake,mode,start,end});
+     const was=new Map(ids.map(x=>[x.id,x.on]));
+     ids=[...new Set([...chosen.map(i=>categories[i][0]),...chosen.map(i=>categories[i][3]),...chosen.map(i=>categories[i][4])])].slice(0,Math.max(3,Math.min(5,chosen.length))).map(id=>({id,on:was.get(id)??true}));
+   }
+   if(step===2){read();if(wake===sleep)return fail(t('الاستيقاظ والنوم في الوقت نفسه.','Waking and sleep are at the same time.'));if(mode!=='none'&&start===end)return fail(t('بداية الدوام ونهايته متطابقتان.','Work starts and ends at the same time.'));}
+   if(step<LAST){step++;return paint();}
+   const sel=ids.filter(x=>x.on).map(x=>x.id);if(!sel.length)return fail(t('أبقِ خطوة واحدة على الأقل.','Keep at least one step.'));
+   const alerts=id==='next',at=new Map(plan().map(x=>[x.id,C.toHm(x.min)]));
+   setData(P+'start_profile',{chosen,wake,mode,start,end,sleep});
    setData(K.HABITS_SEL,sel);
-   sel.forEach((h,i)=>E.setSched(h,{...E.sched(h),freq:'daily',tod:'any',remind:alerts?times[i]:''}));
+   sel.forEach(h=>E.setSched(h,{...E.sched(h),freq:'daily',tod:'any',remind:alerts?at.get(h):''}));
    setData(K.SMART_NOTIFY,false);setData(P+'built_day',todayKey());finish();
    if(alerts)N?.requestNotificationPermission?.();
  };
  paint();
 }
+const AREA=['walk','book-open','leaf','target','rehal','me'];
 function schedules(){
  const title=t('مواعيدك','Your reminders');
  const sh=afaqOpenSheet('<div class="hz appointment"><div class="twilight scenic"><button data-dates-close aria-label="'+t('إغلاق','Close')+'">'+icon('close')+'</button><h2>'+title+'</h2></div><div id="dateHabits"></div><div id="dateStatus"></div><div id="dateOptions"></div></div>',()=>{

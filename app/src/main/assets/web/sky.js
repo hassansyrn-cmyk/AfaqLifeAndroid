@@ -73,6 +73,17 @@ function bars(top){
   if(has('setBarColors'))bridge().setBarColors(want,ground,lum(want)<.3,isDark());
 }
 window.skyBars=bars;
+/* a star behind Arabic words reads as a letter dot, so stars near any text or button are hidden */
+function clearStars(root){
+  const sky=root.querySelector('.sk-stars,.st-sky');if(!sky||+getComputedStyle(sky).opacity<.03)return;
+  const boxes=[],r=document.createRange(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest('svg,script,style')?1:2});
+  while(w.nextNode()){r.selectNodeContents(w.currentNode);boxes.push(...r.getClientRects());}
+  root.querySelectorAll('button,input,.sk-tile,canvas,.a-dot,#skSun').forEach(e=>boxes.push(e.getBoundingClientRect()));
+  for(const star of sky.children){
+    star.style.visibility='';const a=star.getBoundingClientRect(),x=(a.left+a.right)/2,y=(a.top+a.bottom)/2;
+    if(boxes.some(b=>x>b.left-12&&x<b.right+12&&y>b.top-9&&y<b.bottom+9))star.style.visibility='hidden';
+  }
+}
 
 /* ---------- the arc ---------- */
 const W=360,H=224,CX=180,BASE=206,RX=160,RY=164,SAFE=13*Math.PI/180;
@@ -218,6 +229,7 @@ function render(){
   scr.innerHTML='<div class="sk-today'+(arrived||calm()?'':' arrive')+'">'+hero(s)+'<div class="sk-flow"><div class="sk-col">'+nowCard(s)+(ram?'<div class="hz sk-ram">'+ram+'</div>':'')+riteCard(s)+line(s)+'</div><div class="sk-col">'+quick(s)+(window.skyInsightCard?.()||'')+weekTiles(s)+(window.skyHarvestCard?.()||'')+tasks()+daily()+'</div></div></div>';
   if(keep)$('#skTodo').value=keep;
   const sky=paintSky($('#skHero'),s.now,s.p.pt);if(navStack.length===1&&navStack[0]==='home')bars(sky.top);
+  clearStars($('#skHero'));
   if(!arrived&&!calm())sunrise(s);
   arrived=true;justDone='';
   E.syncWidget?.();
@@ -297,6 +309,7 @@ function stage(cls,min){
   let closed=false;
   el.close=()=>{if(closed)return;closed=true;others.forEach(e=>e.inert=false);el.classList.add('bye');setTimeout(()=>el.remove(),calm()?0:320);stages.splice(stages.indexOf(el),1);el.onleave?.();
     const h=$('#skHero');bars(navStack[navStack.length-1]==='home'&&h?C.skyAt(clock(),P4.prayerToday()).top:'');};
+  new MutationObserver(()=>clearStars(el)).observe(el,{childList:true});
   stages.push(el);el.focus({preventScroll:true});requestAnimationFrame(()=>el.classList.add('in'));
   return el;
 }
@@ -485,7 +498,7 @@ const _theme=applyTheme;
 window.applyTheme=applyTheme=function(m){_theme(m);barTop='';const h=$('#skHero');bars(navStack[navStack.length-1]==='home'&&h?C.skyAt(clock(),P4.prayerToday()).top:'');};
 
 /* ---------- boot ---------- */
-window.SKY={t,I,fmt,span,keyAdd,dayName,dateOf,hijri,planFor,rhythm,paintSky,sheet,stage,shell,buzz,pro,toast,iconOf,count,steps,clock,isDark,esc,rite,calm,has,bridge};
+window.SKY={t,I,PREF,arcSvg,clearStars,dunes,fmt,span,keyAdd,dayName,dateOf,hijri,planFor,rhythm,paintSky,sheet,stage,shell,buzz,pro,toast,iconOf,count,steps,clock,isDark,esc,rite,calm,has,bridge};
 function boot(){
   nav();document.body.classList.add('sk','sk-tab');document.body.dataset.screen='home';
   if(navStack[navStack.length-1]==='home')render();

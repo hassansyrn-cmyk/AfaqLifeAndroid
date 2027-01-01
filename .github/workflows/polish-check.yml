@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sets: ${{ fromJSON(contains(github.event.head_commit.message, '[quick]') && '["quick","quick-dark,quick-en","dusk-ar,late-ar,nightshift","ramadan-ar,nocity,used-tablet"]' || '["quick,dusk-ar,nocity","quick-dark,quick-en","late-ar,nightshift,ramadan-ar","fresh-ar,fresh-en","fresh-dark,fresh-small","used-ar","used-en","used-dark","used-small,used-tablet","used-font,used-font-en","pro-ar,pro-en"]') }}
+        sets: ${{ fromJSON(contains(github.event.head_commit.message, '[quick]') && '["quick","quick-dark,quick-en","fresh-ar,fresh-small","inner-ar","late-ar,ramadan-ar,nocity"]' || '["quick,dusk-ar,nocity","quick-dark,quick-en","late-ar,nightshift,ramadan-ar","fresh-ar,fresh-en","fresh-dark,fresh-small","used-ar","used-en","used-dark","used-small,used-tablet","used-font,used-font-en","pro-ar,pro-en"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

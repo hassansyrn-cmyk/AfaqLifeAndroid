@@ -28,8 +28,6 @@
 #hzHome button{box-shadow:var(--shadow-soft)}
 .hz-simple .v2-home>:not(.v2-hello,.v2-today,#hzHome,.v2-habits,.v2-section-title,.p3-notdue,#p4BuildCard){display:none}
 .hz-simple .v2-home .v2-section-title:not(:has(+.v2-habits)){display:none}
-.hz-large .screen,.hz-large .v2-sheet{font-size:118%}
-.hz-large :is(.screen,.v2-sheet) :is(p,small,button,.hn,.hs,.muted,span,td,th){font-size:1.05rem!important;line-height:1.6!important}
 .hz-contrast{--text-secondary:var(--text-primary);--border:var(--primary)}
 [data-theme=dark].hz-oled{--bg:#000;--surface:#101614}
 .hz-sheet{max-height:92vh!important;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}

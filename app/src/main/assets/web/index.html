@@ -4929,6 +4929,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="sky-core.js"></script>
 <script src="sky.js"></script>
 <script src="sky-path.js"></script>
+<script src="sky-more.js"></script>
 <script src="access.js"></script>
 <script>
 // Preserve references already held by the home screen and the offline tools.
@@ -4948,7 +4949,7 @@ function loadReadingAssets(){
     }
     if(c.MOODS_DATA)Object.assign(MOODS_DATA,c.MOODS_DATA);
     window.afaqLoadTips();
-    if(currentLibraryType==='picks')renderLibrary('picks');
+    window.afaqLibraryReady?.();
     if(navStack[navStack.length-1]==='tips-library')renderTipsLibrary();
   });
 }

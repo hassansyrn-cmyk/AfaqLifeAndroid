@@ -62,47 +62,72 @@ function trialFor(p){
 }
 function fineText(){
   if(!prices?.ready || !prices[plan]?.price)return L('تعذّر عرض السعر. تحقّق من اتصال Google Play قبل الاشتراك.', 'Price unavailable. Check your Google Play connection.');
-  const d = trialFor(plan); const price = priceText(plan);
-  const per = plan === 'monthly' ? L('شهريًا', 'per month') : L('سنويًا', 'per year');
-  const first = d ? L(`بعد ${d} أيام مجانية يصبح السعر ${price} ${per}، ويتجدد تلقائيًا.`, `After ${d} free days it's ${price} ${per}, renewing automatically.`)
-                  : L(`${price} ${per}، يتجدد تلقائيًا.`, `${price} ${per}, renewing automatically.`);
-  const cancel = d ? L('يمكنك الإلغاء من Google Play قبل نهاية التجربة دون أن يُخصم شيء.', 'Cancel in Google Play before the trial ends and you pay nothing.')
-                   : L('يمكنك الإلغاء من Google Play متى شئت.', 'Cancel anytime in Google Play.');
-  return `${first} ${cancel} ${L('يظهر السعر النهائي في Google Play.', 'Google Play shows the final price.')}`;
+  const price = `<bdi>${priceText(plan)}</bdi>`, per = plan === 'monthly' ? L('كل شهر', 'a month') : L('كل سنة', 'a year');
+  return L(`يتجدد الاشتراك تلقائيًا بسعر ${price} ${per} حتى تلغيه من Google Play، وفيها يظهر السعر النهائي.`, `Renews automatically at ${price} ${per} until you cancel in Google Play, which shows the final price.`);
 }
 const FEATURES = () => [
-  ['calendar',L('جدول يتكيّف مع مناوباتك','Scheduling for changing shifts')],
-  ['sparkle',L('اقتراح أسبوعي مبني على إنجازك','Weekly coaching based on your habits')],
-  ['check-circle',L('عادات بلا حدود ودون إعلانات','Unlimited habits and no ads')]
+  ['shifts', 'work', L('خطة تتبع مناوباتك', 'A plan that follows your shifts'), L('ارسم نمط دوامك مرة واحدة، ويعرف آفاق كل يوم قادم: صباحي أو ليلي أو راحة.', 'Draw your pattern once and Afaq knows every day ahead: day, night or off.')],
+  ['insights', 'trending', L('قراءة كاملة لأيامك', 'A full reading of your days'), L('أقوى وقت ويوم لكل عادة، وما يرتبط بإنجازك من طاقة ومزاج ودوام.', 'Each habit’s best time and day, and what goes with a good day.')],
+  ['trial', 'beaker', L('تجارب بلا حدّ', 'Unlimited trials'), L('غيّر وقت عادة أو حجمها سبعة أيام، وشاهد الفرق بالأرقام.', 'Change a habit’s time or size for seven days and see the difference.')],
+  ['habits', 'check-circle', L('عادات وأهداف بلا حدّ', 'Unlimited habits and amounts'), L('أكثر من خمس عادات، وعدّاد للصفحات والدقائق والأكواب.', 'More than five habits, with counters for pages, minutes and cups.')],
+  ['rescue', 'shield', L('أيام مخفّفة متى احتجت', 'Light days whenever you need'), L('السفر والتعب لا يقطعان سلسلتك، ولكل نوع يوم هدفه.', 'Travel and tiredness don’t break your streak; each day type has its target.')],
+  ['year', 'calendar', L('سنتك في سماء واحدة', 'Your year in one sky'), L('اثنان وخمسون أسبوعًا، وحصاد كامل لكل أسبوع.', 'Fifty-two weeks, and the full harvest every week.')],
+  ['cloud', 'cloud', L('نسخة سحابية مشفّرة', 'Encrypted cloud backup'), L('كل يوم تلقائيًا، في المكان الذي تختاره أنت.', 'Daily and automatic, in a place you choose.')],
+  ['challenge', 'flag', L('كل البرامج', 'Every program'), L('نوم ومشي وقراءة وامتنان، خطوة كل يوم لثلاثة أسابيع أو شهر.', 'Sleep, walking, reading and gratitude, one step a day.')]
 ];
+const HEADS = () => ({
+  habits: [L('خمس عادات بداية جميلة', 'Five habits is a fine start'), L('أكمل بلا حدّ، بخطة تتّسع لكل ما تبنيه.', 'Keep going without a limit, in a plan that fits it all.')],
+  rescue: [L('الأيام الصعبة لا تقطع سلسلتك', 'Hard days don’t break your streak'), L('خفّف أي يوم متى احتجت، وعُد غدًا من حيث توقفت.', 'Lighten any day you need, and pick up tomorrow where you left off.')],
+  shifts: [L('يومك يتبع مناوبتك', 'Your day follows your shift'), L('ليلي أو صباحي أو راحة: خطواتك تنتقل وحدها إلى وقتك الفارغ.', 'Night, day or off: your steps move to your free time by themselves.')],
+  modes: [L('لكل يوم خطته', 'Every kind of day has its plan'), L('دوام وسفر وامتحان وتعب، ولكل منها هدف يناسبه.', 'Work, travel, exams and tired days, each with a fitting target.')],
+  prayer: [L('كل عاداتك حول صلاتك', 'All your habits around your prayers'), L('تنتقل المواعيد مع الصلاة طوال السنة دون أن تعدّلها.', 'Times move with the prayers all year, with nothing to edit.')],
+  insights: [L('أيامك تقول أكثر من هذا', 'Your days say more than this'), L('اعرف متى تنجز، وما الذي يسبق أفضل أيامك.', 'Learn when you do your best, and what comes before your best days.')],
+  year: [L('سنة كاملة في سماء واحدة', 'A whole year in one sky'), L('كل يوم أضأته، أمامك في نظرة واحدة.', 'Every day you lit, at a glance.')],
+  trial: [L('جرّب، وقِس، وأبقِ ما ينفعك', 'Try, measure, keep what works'), L('أكثر من تجربة كل شهر، بنتيجة من أرقامك أنت.', 'More than one trial a month, with results from your own numbers.')],
+  report: [L('بقية قصة أسبوعك', 'The rest of your week’s story'), L('أقوى أيامك، وأفضل أوقاتك، وخطوة للأسبوع القادم.', 'Your strongest days, best times and a step for next week.')],
+  goal: [L('أهداف تُعدّ وتُقاس', 'Goals you can count'), L('صفحات ودقائق وأكواب، بدل نعم أو لا.', 'Pages, minutes and cups, instead of yes or no.')],
+  stats: [L('عادتك تحت الضوء', 'Your habit in full light'), L('قوتها، وأقوى أيامها، وكيف ترتبط بغيرها.', 'Its strength, best days and links to your other habits.')],
+  challenge: [L('ثلاثة أسابيع تكفي لتبدأ', 'Three weeks is enough to begin'), L('خطوة واحدة كل يوم، مكتوبة لك من أولها إلى آخرها.', 'One step a day, written for you from start to finish.')],
+  themes: [L('ألوان تشبهك', 'Colours that suit you'), L('ستة ألوان للتطبيق، ومعها كل ما في برو.', 'Six app colours, along with everything in Pro.')],
+  cloud: [L('يضيع الهاتف، ولا تضيع أيامك', 'Lose the phone, keep your days'), L('نسخة يومية مشفّرة بعبارة لا يعرفها أحد غيرك.', 'A daily backup, encrypted with a phrase only you know.')]
+});
+function saving(){ const y = prices?.ready && prices.yearly, m = prices?.ready && prices.monthly; if(!(y?.micros > 0) || !(m?.micros > 0) || y.currency !== m.currency) return 0; return Math.round((1 - y.micros / (m.micros * 12)) * 100); }
 function monthlyEquivalent(){
   const y=prices?.ready&&prices.yearly;
   if(!y?.currency||!(y.micros>0))return '';
   try{
-    const money=new Intl.NumberFormat(currentLang()==='ar'?'ar-AE':'en',{style:'currency',currency:y.currency}).format(y.micros/12000000);
-    return L('نحو ','About ')+esc(money)+L(' شهريًا · ',' per month · ');
+    const money=new Intl.NumberFormat(currentLang()==='ar'?'ar-AE-u-nu-latn':'en',{style:'currency',currency:y.currency}).format(y.micros/12000000);
+    return L('نحو ','About ')+'<bdi>'+esc(money)+'</bdi>'+L(' في الشهر',' a month');
   }catch{return '';}
 }
 function planBtn(p){
-  const on = plan === p;
-  const yearly = p === 'yearly';
-  return `<button type="button" class="pw-plan${on ? ' on' : ''}" aria-pressed="${on}" onclick="afaqProPick('${p}')">
-    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}</b><small>${yearly ? monthlyEquivalent()+L('دفعة واحدة كل عام', 'Billed once a year') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
-    <span class="pw-plan-price">${yearly ? `<em>${L('الأوفر', 'Best value')}</em>` : ''}<b>${priceText(p)}</b></span></button>`;
+  const on = plan === p, yearly = p === 'yearly', save = yearly ? saving() : 0;
+  return `<button type="button" class="pw-plan${on ? ' on' : ''}" aria-pressed="${on}" onclick="afaqProPick('${p}')"><i aria-hidden="true"></i>
+    <span class="pw-plan-txt"><b>${yearly ? L('سنوي', 'Yearly') : L('شهري', 'Monthly')}${save >= 5 ? ` <em>${L('وفّر', 'Save')} ${save}%</em>` : ''}</b><small>${yearly ? monthlyEquivalent() || L('دفعة واحدة كل عام', 'Billed once a year') : L('ألغِ متى شئت', 'Cancel anytime')}</small></span>
+    <b class="pw-plan-price"><bdi>${priceText(p)}</bdi></b></button>`;
 }
+/* what happens and when, in the order it happens */
+function trialLine(){
+  const d = trialFor(plan); if(!d || !prices?.[plan]?.price) return '';
+  return `<ol class="pw-trial"><li><b>${L('اليوم', 'Today')}</b><span>${L('يُفتح كل شيء مجانًا', 'Everything opens, free')}</span></li><li><b>${L('خلال', 'Within')} ${d} ${L(d <= 10 ? 'أيام' : 'يومًا', 'days')}</b><span>${L('ألغِ من Google Play ولا يُخصم شيء', 'Cancel in Google Play and pay nothing')}</span></li><li><b>${L('بعدها', 'After that')}</b><span><bdi>${priceText(plan)}</bdi> ${plan === 'monthly' ? L('كل شهر', 'a month') : L('كل سنة', 'a year')}</span></li></ol>`;
+}
+const ctaText = () => { const d = trialFor(plan); return d ? L(`ابدأ ${d} ${d <= 10 ? 'أيام' : 'يومًا'} مجانًا`, `Start ${d} free days`) : L('اشترك في برو', 'Get Pro'); };
+function loggedDays(){ const s = new Set(); Object.values(getData(K.HABIT_PROG, {}) || {}).forEach(h => Object.entries((h && h.days) || {}).forEach(([k, v]) => { if(v) s.add(k); })); return s.size; }
 function paywallHtml(source){
-  const d = trialFor(plan);
-  const custom = window.AFAQ_P4 && typeof window.AFAQ_P4.paywallHead === 'function' ? window.AFAQ_P4.paywallHead(source) : null;
-  const head = custom || [L('يومك يتغيّر، وروتينك يتكيّف معك', 'Your day changes, and your routine adapts'), L('اختر خطتك وراجع السعر قبل الاشتراك.', 'Choose a plan and review the price before subscribing.')];
+  const SI = window.skyIcon, head = HEADS()[source] || [L('يومك يتغيّر، وخطتك تتغيّر معه', 'Your day changes, and your plan changes with it'), L('كل ما في آفاق، بعمق أكبر ودون إعلانات.', 'Everything in Afaq, deeper and without ads.')];
+  const lead = { modes: 'shifts', prayer: 'shifts', report: 'year', goal: 'habits', stats: 'insights', themes: 'insights' }[source] || source;
+  const list = FEATURES().sort((a, b) => (b[0] === lead) - (a[0] === lead)), n = loggedDays();
   return `<div class="pw">
-    <div class="pw-top"><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button>
-      <button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="pw-hero"><h2>${head[0]}</h2><p>${head[1]}</p></div>
-    <div class="pw-feats">${FEATURES().map(f => `<div class="pw-feat">${ic(f[0])}<b>${f[1]}</b></div>`).join('')}</div>
-    <div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div>
-    <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${d ? L(`ابدأ ${d} أيام مجانية`, `Start ${d} free days`) : L('اشترك', 'Subscribe')}</button>
-    <p class="pw-fine" id="pwFine">${fineText()}</p>
-    <p class="pw-fine">${L('بياناتك محلية ما لم تختر النسخ السحابي.', 'Your data stays local unless you choose cloud backup.')}</p></div>`;
+    <header class="pw-hero" id="pwHero"><div class="pw-top"><button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()">${SI('close')}</button><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button></div>
+      <small>${L('آفاق برو', 'Afaq Pro')}</small><h2>${head[0]}</h2><p>${head[1]}</p>${window.SKY.dunes()}</header>
+    <div class="pw-in">
+      ${n >= 14 ? `<p class="pw-you">${L(`سجّلت ${n} يومًا في آفاق. برو يقرؤها كلها من اليوم الأول.`, `You have logged ${n} days in Afaq. Pro reads them all from day one.`)}</p>` : ''}
+      <ul class="pw-feats">${list.slice(0, 6).map(f => `<li>${SI(f[1])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}<li>${SI('sparkle')}<span><b>${L('بلا إعلانات، مع كل الألوان والبرامج', 'No ads, with every colour and program')}</b></span></li></ul>
+      <p class="pw-free"><b>${L('يبقى مجانيًا دائمًا:', 'Always free:')}</b> ${L('خمس عادات، وخطة يومك، ومواقيت الصلاة، وافتتاح اليوم وختامه، وخطة رمضان، والمكتبة كاملة.', 'five habits, your day plan, prayer times, opening and closing the day, the Ramadan plan and the whole library.')}</p>
+    </div>
+    <div class="pw-foot"><div class="pw-plans" id="pwPlans">${planBtn('yearly')}${planBtn('monthly')}</div><div id="pwTrial">${trialLine()}</div>
+      <button type="button" class="btn btn-primary pw-cta" id="pwCta" onclick="afaqProBuy()">${ctaText()}</button>
+      <p class="pw-fine" id="pwFine">${fineText()}</p></div></div>`;
 }
 function openPaywall(source){
   if(isPro()){ toast(L('برو مفعّل لديك ✓', 'Pro is already on ✓')); return; }
@@ -111,15 +136,16 @@ function openPaywall(source){
   paywallOpen = true;
   const sh = afaqOpenSheet(paywallHtml(source), () => { paywallOpen = false; });
   sh.classList.add('pw-sheet'); sh.dataset.source = source || '';
+  window.SKY.paintSky(sh.querySelector('#pwHero'), 1066, null);
   sh.setAttribute('role','dialog');sh.setAttribute('aria-label',L('خطط آفاق برو','Afaq Pro plans'));
   sh.tabIndex=-1;sh.focus({preventScroll:true});
 }
 function rerenderPaywall(){
   const sh = document.querySelector('.v2-sheet.pw-sheet'); if(!sh) return;
   const plans = sh.querySelector('#pwPlans'); if(plans) plans.innerHTML = planBtn('yearly') + planBtn('monthly');
+  const tl = sh.querySelector('#pwTrial'); if(tl) tl.innerHTML = trialLine();
   const fine = sh.querySelector('#pwFine'); if(fine) fine.innerHTML = fineText();
-  const cta = sh.querySelector('#pwCta'); const d = trialFor(plan);
-  if(cta) cta.textContent = d ? L(`ابدأ ${d} أيام مجانية`, `Start ${d} free days`) : L('اشترك', 'Subscribe');
+  const cta = sh.querySelector('#pwCta'); if(cta) cta.textContent = ctaText();
 }
 window.afaqOpenPaywall = openPaywall;
 window.afaqProPick = function(p){ plan = p === 'monthly' ? 'monthly' : 'yearly'; haptic('tap'); rerenderPaywall(); };

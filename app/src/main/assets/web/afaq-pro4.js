@@ -70,7 +70,15 @@ const CITIES = [
   ['doha', 'الدوحة', 'Doha', 25.2854, 51.531, 'qatar'], ['manama', 'المنامة', 'Manama', 26.2285, 50.586, 'mwl'], ['muscat', 'مسقط', 'Muscat', 23.588, 58.3829, 'mwl'],
   ['amman', 'عمّان', 'Amman', 31.9539, 35.9106, 'mwl'], ['damascus', 'دمشق', 'Damascus', 33.5138, 36.2765, 'mwl'], ['aleppo', 'حلب', 'Aleppo', 36.2021, 37.1343, 'mwl'],
   ['beirut', 'بيروت', 'Beirut', 33.8938, 35.5018, 'mwl'], ['baghdad', 'بغداد', 'Baghdad', 33.3152, 44.3661, 'mwl'], ['cairo', 'القاهرة', 'Cairo', 30.0444, 31.2357, 'egypt'],
-  ['istanbul', 'إسطنبول', 'Istanbul', 41.0082, 28.9784, 'turkey']
+  ['istanbul', 'إسطنبول', 'Istanbul', 41.0082, 28.9784, 'turkey'],
+  ['ajman', 'عجمان', 'Ajman', 25.4052, 55.5136, 'uae'], ['taif', 'الطائف', 'Taif', 21.4373, 40.5127, 'makkah'], ['tabuk', 'تبوك', 'Tabuk', 28.3838, 36.555, 'makkah'], ['abha', 'أبها', 'Abha', 18.2164, 42.5053, 'makkah'],
+  ['salalah', 'صلالة', 'Salalah', 17.0151, 54.0924, 'mwl'], ['sanaa', 'صنعاء', 'Sanaa', 15.3694, 44.191, 'mwl'], ['aden', 'عدن', 'Aden', 12.7855, 45.0187, 'mwl'],
+  ['jerusalem', 'القدس', 'Jerusalem', 31.7683, 35.2137, 'mwl'], ['gaza', 'غزة', 'Gaza', 31.5017, 34.4668, 'mwl'], ['irbid', 'إربد', 'Irbid', 32.5556, 35.85, 'mwl'],
+  ['homs', 'حمص', 'Homs', 34.7324, 36.7137, 'mwl'], ['latakia', 'اللاذقية', 'Latakia', 35.5317, 35.7901, 'mwl'],
+  ['basra', 'البصرة', 'Basra', 30.5085, 47.7804, 'mwl'], ['mosul', 'الموصل', 'Mosul', 36.34, 43.13, 'mwl'], ['erbil', 'أربيل', 'Erbil', 36.1911, 44.0092, 'mwl'],
+  ['alexandria', 'الإسكندرية', 'Alexandria', 31.2001, 29.9187, 'egypt'], ['khartoum', 'الخرطوم', 'Khartoum', 15.5007, 32.5599, 'egypt'], ['tripoli', 'طرابلس (ليبيا)', 'Tripoli (Libya)', 32.8872, 13.1913, 'egypt'], ['benghazi', 'بنغازي', 'Benghazi', 32.1167, 20.0667, 'egypt'],
+  ['tunis', 'تونس', 'Tunis', 36.8065, 10.1815, 'mwl'], ['algiers', 'الجزائر', 'Algiers', 36.7538, 3.0588, 'mwl'], ['oran', 'وهران', 'Oran', 35.6969, -0.6331, 'mwl'],
+  ['casablanca', 'الدار البيضاء', 'Casablanca', 33.5731, -7.5898, 'mwl'], ['rabat', 'الرباط', 'Rabat', 34.0209, -6.8416, 'mwl']
 ];
 const METHOD_NAMES = () => ({ uae: L('الإمارات (الهيئة العامة)', 'UAE (GAIAE)'), makkah: L('أم القرى', 'Umm al-Qura'), mwl: L('رابطة العالم الإسلامي', 'Muslim World League'), egypt: L('الهيئة المصرية', 'Egyptian Authority'), kuwait: L('الكويت', 'Kuwait'), qatar: L('قطر', 'Qatar'), karachi: L('كراتشي', 'Karachi'), isna: L('أمريكا الشمالية', 'ISNA'), turkey: L('تركيا', 'Turkey') });
 const PNAMES = () => ({ fajr: L('الفجر', 'Fajr'), dhuhr: L('الظهر', 'Dhuhr'), asr: L('العصر', 'Asr'), maghrib: L('المغرب', 'Maghrib'), isha: L('العشاء', 'Isha'), sunrise: L('الشروق', 'Sunrise') });
