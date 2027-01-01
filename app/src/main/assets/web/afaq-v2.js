@@ -218,7 +218,7 @@ window.afaqV2ToggleHabit = function(id, el){
   const state = !prog[id].days[t]; prog[id].days[t] = state; setData(K.HABIT_PROG, prog);
   if(state){ rewardOnce('habit:' + id + ':' + t, 5); haptic('success'); if(el) burstAt(el); }
   else haptic('tap');
-  renderHomeV2();
+  window.renderHome();
   if(state){ const n = [...document.querySelectorAll('.v2-habit[data-habit]')].find(x => x.dataset.habit === id); if(n) n.classList.add('v2-just'); }
 };
 window.afaqV2QuickMood = function(id){
@@ -227,7 +227,7 @@ window.afaqV2QuickMood = function(id){
   hist[todayKey()] = id; setData(K.MOOD_HISTORY, hist); if(first) reward(5);
   const m = MOODS_DATA[currentLang()].find(x => x.id === id);
   const adv = m ? (Array.isArray(m.advice) ? m.advice[Math.floor(Math.random() * m.advice.length)] : m.advice) : '';
-  renderHomeV2();
+  window.renderHome();
   openSheet(`<div class="v2-big-emoji">${MOOD_EMOJI[id] || '🙂'}</div><h3>${esc(m ? m.label : '')}</h3><p class="sub">${esc(adv || '')}</p>
     <p class="muted" style="text-align:center; font-weight:700; margin:0 0 6px;">${L('وطاقتك؟', 'And your energy?')}</p>${energyButtons()}
     <div class="btn-row"><button class="btn btn-primary" onclick="afaqCloseTopSheet()">${L('تمام', 'Done')}</button></div>`);
@@ -244,7 +244,7 @@ window.afaqV2AddWater = function(){
   const w = getData(K.WATER, { date: todayKey(), cups: 0 }); if(w.date !== todayKey()){ w.date = todayKey(); w.cups = 0; }
   if(w.cups >= 8){ showToast(L('وصلت إلى هدفك اليوم 💧', 'Daily goal reached 💧')); return; }
   triggerWaterCup((w.cups || 0) + 1); haptic('tap');
-  if(navStack[navStack.length - 1] === 'home') renderHomeV2();
+  if(navStack[navStack.length - 1] === 'home') window.renderHome();
   if((w.cups || 0) + 1 === 8){ confetti(); haptic('success'); }
 };
 window.afaqV2SaveIntent = function(){
@@ -252,7 +252,7 @@ window.afaqV2SaveIntent = function(){
   if(!v){ if(inp) inp.focus(); return; }
   const first = getData(V2.INTENT, {}).date !== todayKey();
   setData(V2.INTENT, { date: todayKey(), text: v }); if(first) reward(5); haptic('success');
-  renderHomeV2();
+  window.renderHome();
 };
 window.afaqV2EditIntent = function(){
   const box = document.getElementById('v2IntentBox'); const cur = getData(V2.INTENT, {}).text || '';
@@ -260,7 +260,7 @@ window.afaqV2EditIntent = function(){
   const b = box.parentNode.querySelector('.ib'); b.textContent = L('حفظ', 'Save'); b.setAttribute('onclick', 'afaqV2SaveIntent()');
   const i = document.getElementById('v2IntentInput'); i.focus(); i.setSelectionRange(cur.length, cur.length);
 };
-window.afaqV2Checkin = function(){ doCheckin(); haptic('success'); confetti(40); renderHomeV2(); };
+window.afaqV2Checkin = function(){ doCheckin(); haptic('success'); confetti(40); window.renderHome(); };
 window.afaqV2ShareText = function(text){
   const t = text + '\n\n' + L('من تطبيق آفاق | تطوير الحياة 🌿', 'via Afaq | Life Development 🌿');
   if(has('shareText')){ bridge().shareText(t); return; }
@@ -324,13 +324,13 @@ window.showScreen = showScreen = function(name){
 };
 const _goTab = goTab;
 window.goTab = goTab = function(tab){
-  if(tab === 'insights'){ navStack = ['insights']; showScreen('insights'); renderInsights(); return; }
+  if(tab === 'insights'){ navStack = ['insights']; showScreen('insights'); window.renderInsights(); return; }
   _goTab(tab);
 };
 const _go = go;
 window.go = go = function(name){
   _go(name);
-  if(name === 'insights') renderInsights();
+  if(name === 'insights') window.renderInsights();
   if(name === 'mood') enhanceMood();
   if(name === 'breathing') enhanceBreathing();
   if(name === 'habit') enhanceHabitBoard();
@@ -689,7 +689,7 @@ const _toggleLanguage = toggleLanguage;
 window.toggleLanguage = toggleLanguage = function(){
   _toggleLanguage(); buildNav(); syncNativeReminders();
   const cur = navStack[navStack.length - 1];
-  if(cur === 'home') renderHomeV2(); else if(cur === 'insights') renderInsights(); else if(cur === 'mood') enhanceMood(); else if(cur === 'breathing') enhanceBreathing();
+  if(cur === 'home') window.renderHome(); else if(cur === 'insights') window.renderInsights(); else if(cur === 'mood') enhanceMood(); else if(cur === 'breathing') enhanceBreathing();
   if(cur === 'insights'){ const t = document.getElementById('screenTitle'); if(t) t.textContent = L('تقدّمي', 'My Progress'); }
 };
 
@@ -700,11 +700,11 @@ window.applyTheme = applyTheme = function(mode){ _applyTheme(mode); if(has('setS
 /* ---------- boot ---------- */
 function boot(){
   ensureInsightsScreen(); buildNav();
-  if(navStack[navStack.length - 1] === 'home' && !document.querySelector('#screen-home .v2-today')) renderHomeV2();
+  if(navStack[navStack.length - 1] === 'home' && !document.querySelector('#screen-home .sk-today')) window.renderHome();
   setTimeout(updateNav, 60); addEventListener('resize', updateNav);
   syncNativeReminders();
   if(has('setSystemTheme')) bridge().setSystemTheme(getData(K.THEME, 'light') === 'dark');
-  document.addEventListener('visibilitychange', () => { if(!document.hidden && navStack[navStack.length - 1] === 'home') renderHomeV2(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && navStack[navStack.length - 1] === 'home') window.renderHome(); });
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0)); else boot();
 })();

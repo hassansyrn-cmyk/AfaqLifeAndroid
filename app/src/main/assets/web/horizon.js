@@ -425,6 +425,7 @@ document.addEventListener('click',e=>{
   if(a==='finish'){save('history',[...read('history',[]),read('course',null)]);save('course',null);}
   hub('course');
 });
+window.hzOpen=name=>({hub,garden,compare,prefs:()=>hub('prefs'),course:()=>hub('course'),links:()=>hub('links'),widget:()=>hub('widget')}[name]||hub)();
 let milestone;
 window.addEventListener('afaq:done',e=>{
   const today=todayKey();

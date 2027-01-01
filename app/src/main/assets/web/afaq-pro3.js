@@ -544,7 +544,7 @@ function hubHtml(){
     </div></div>`;
 }
 function enhanceHubs(){
-  ['screen-tools', 'screen-insights'].forEach(sid => {
+  ['screen-tools'].forEach(sid => {
     const scr = document.getElementById(sid); if(!scr) return;
     const old=scr.querySelector('#p3Hub');
     if(old?.dataset.locale===currentLang())return;
@@ -573,7 +573,7 @@ function refreshAll(){
   if(document.getElementById('p3ThemeCard')) enhanceSettings();
   enhanceHubs(); syncWidget();
 }
-window.AFAQ_P3 = { dayMode, isWork, rotationKind, goalFor, isPartial, doneOn, label, selected, setDone, cached, bust, KM, sched, setSched, isDue, status, strength, streak, bestStreak, rate, weekdayRates, heat, coach, correlation, weekStart, CH, activeCh, refreshAll, heatHtml,
+window.AFAQ_P3 = { dayMode, isWork, rotationKind, goalFor, isPartial, doneOn, label, selected, setDone, cached, bust, KM, sched, setSched, isDue, status, strength, streak, bestStreak, rate, weekdayRates, heat, coach, correlation, weekStart, CH, activeCh, refreshAll, heatHtml, freqText, syncWidget, qtyGet,
   paywallPreview: function(){ const id = selected()[0]; return id ? heatHtml(id, 12) : ''; } };
 
 const _go = window.go;

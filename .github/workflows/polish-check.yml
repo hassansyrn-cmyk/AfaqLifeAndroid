@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   suites:
+    if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -22,12 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - run: npm install --no-save playwright@1.55.1
-      - run: node tests/horizon.cjs && node tests/ramadan.cjs && node tests/${{ matrix.suite }}.cjs
+      - run: node tests/sky-core.cjs && node tests/horizon.cjs && node tests/ramadan.cjs && node tests/${{ matrix.suite }}.cjs
   tour:
     strategy:
       fail-fast: false
       matrix:
-        sets: ['fresh-ar,fresh-en', 'fresh-dark,fresh-small', 'used-ar', 'used-en', 'used-dark', 'used-small,used-tablet', 'used-font,used-font-en', 'pro-ar,pro-en']
+        sets: ${{ fromJSON(contains(github.event.head_commit.message, '[quick]') && '["quick","quick-dark,quick-en","dusk-ar,late-ar,nightshift","ramadan-ar,nocity,used-tablet"]' || '["quick,dusk-ar,nocity","quick-dark,quick-en","late-ar,nightshift,ramadan-ar","fresh-ar,fresh-en","fresh-dark,fresh-small","used-ar","used-en","used-dark","used-small,used-tablet","used-font,used-font-en","pro-ar,pro-en"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

@@ -31,13 +31,21 @@ const SETS={
   'used-tablet':{lang:'ar',w:924,h:1400,dpr:1,main:true},'used-font':{lang:'ar',zoom:140,main:true},'used-font-en':{lang:'en',zoom:140,main:true},
   'pro-ar':{lang:'ar',pro:true,main:true},'pro-en':{lang:'en',pro:true,main:true}
 };
+const DUSK='2027-01-05T18:05:00+04:00',LATE='2027-01-05T21:40:00+04:00',NIGHT='2027-01-05T01:30:00+04:00';
+Object.assign(SETS,{
+  'quick':{lang:'ar',quick:true},'quick-dark':{lang:'ar',theme:'dark',quick:true},'quick-en':{lang:'en',quick:true},
+  'dusk-ar':{lang:'ar',now:DUSK,quick:true,half:true},'late-ar':{lang:'ar',now:LATE,quick:true,done:true},'nightshift':{lang:'ar',now:NIGHT,quick:true,night:true,half:true},
+  'ramadan-ar':{lang:'ar',now:'2027-02-12T15:20:00+04:00',quick:true,ramadan:true},'nocity':{lang:'ar',quick:true,nocity:true}
+});
 const SCREENS=['habit','habit-stats','pro-challenges','flex-week','mood','water','pomodoro','breathing','todos','routine','journal','gratitude','reflection','goals','weekly','reading','library','tips-library','daily-tip','affirmations','challenge','wheel','life-areas','matrix','programs','habit-builder','onboarding','stats','achievements'];
-const SHEETS=[['quickadd',()=>afaqV2QuickAdd()],['hub',()=>document.querySelector('[data-hz=hub]').click()],['garden',()=>document.querySelector('[data-hz=hub]').click(),()=>document.querySelector('.hz-sheet [data-hz=garden]').click()],
-  ['dates',()=>afaqDates()],['rescue',()=>afaqP4Rescue()],['schedule',()=>afaqP3Schedule('reading')],['prayer',()=>afaqP4PrayerSetup()],['buildday',()=>afaqP4BuildDay()],['report',()=>afaqP4Report()],['shifts',()=>afaqP4ShiftSetup()],
-  ['moodsheet',()=>afaqV2QuickMood('calm')],['paywall',()=>afaqOpenPaywall('settings')],['paywall-habits',()=>afaqOpenPaywall('habits')],['paywall-shift',()=>afaqOpenPaywall('shift')],['ramadan',()=>document.querySelector('[data-hz=hub]').click(),()=>document.querySelector('.hz-sheet [data-hz=ramadan]').click()]];
+const SHEETS=[['quickadd',()=>skyAdd()],['mode',()=>document.querySelector('[data-sky=mode]').click()],['rhythm',()=>skyRhythm()],['mood',()=>skyMood()],['habit',()=>skyHabit('reading')],['day',()=>skyDay(dateKeyOffset(1))],['trial',()=>document.querySelector('[data-lab=new]')?.click()||(goTab('insights'),document.querySelector('[data-lab=new]').click())],
+  ['hub',()=>hzOpen('hub')],['garden',()=>hzOpen('garden')],['dates',()=>afaqDates()],['rescue',()=>afaqP4Rescue()],['schedule',()=>afaqP3Schedule('reading')],['prayer',()=>afaqP4PrayerSetup()],['buildday',()=>afaqP4BuildDay()],['shifts',()=>afaqP4ShiftSetup()],
+  ['paywall',()=>afaqOpenPaywall('settings')],['paywall-habits',()=>afaqOpenPaywall('habits')],['paywall-shift',()=>afaqOpenPaywall('shifts')],['ramadan',()=>AfaqMonth.dashboard()]];
+/* full-screen moments: each step is pressed like a person would */
+const MOMENTS=[['open',()=>skyOpenDay(),['[data-next]','[data-next]','[data-next]']],['close',()=>skyCloseDay(),['[data-next]','[data-next]','[data-next]']],['harvest',()=>skyHarvest(),['.next','.next','.next','.next','.next']],['two',()=>document.querySelector('[data-two]')?.click(),[]]];
 const audit=lang=>{
   const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&+s.opacity>.05&&!e.closest('[aria-hidden=true],[inert]');};
-  const top=[...document.querySelectorAll('.v2-sheet.show')].pop()||document.getElementById('start26')||document.body;
+  const top=document.querySelector('.sk-stage')||[...document.querySelectorAll('.v2-sheet.show')].pop()||document.getElementById('start26')||document.body;
   const lum=c=>{const v=c.slice(0,3).map(x=>x/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722;};
   const rgb=s=>{const m=s.match(/[\d.]+/g);return m?m.map(Number):[0,0,0,0];};
   const bgOf=e=>{let c=[];for(let n=e;n;n=n.parentElement){const s=getComputedStyle(n);if(s.backgroundImage!=='none')return null;const b=rgb(s.backgroundColor);const a=b.length>3?b[3]:1;if(a>.02)c.push([b,a]);if(a>.98)break;}if(!c.length)return null;let r=c.pop()[0].slice(0,3);while(c.length){const [b,a]=c.pop();r=r.map((v,i)=>v*(1-a)+b[i]*a);}return r;};
@@ -67,17 +75,22 @@ const audit=lang=>{
   fs.mkdirSync('captures',{recursive:true});
   try{for(const set of want){
     const o=SETS[set];if(!o)throw Error('unknown set '+set);
-    const ctx=await b.newContext({viewport:{width:o.w||360,height:o.h||740},deviceScaleFactor:o.dpr||1.5,isMobile:true,hasTouch:true,timezoneId:'Asia/Dubai',locale:o.lang==='ar'?'ar-AE':'en-AE',reducedMotion:'reduce'});
+    const ctx=await b.newContext({viewport:{width:o.w||360,height:o.h||740},deviceScaleFactor:o.dpr||1.5,hasTouch:true,...(o.zoom?{isMobile:true}:{}),timezoneId:'Asia/Dubai',locale:o.lang==='ar'?'ar-AE':'en-AE',reducedMotion:'reduce'});
     const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
-    await p.clock.setFixedTime(new Date(NOW));
+    await p.clock.setFixedTime(new Date(o.now||NOW));
     await p.route('https://**/*',r=>r.abort());
     const data=o.fresh?{lang:o.lang}:seed(o.lang);if(o.theme)data.theme=o.theme;
+    if(o.half)Object.values(data.habit_prog).slice(0,2).forEach(h=>h.days[(o.now||NOW).slice(0,10)]=true);
+    if(o.done)Object.values(data.habit_prog).forEach(h=>h.days[(o.now||NOW).slice(0,10)]=true);
+    if(o.night)Object.assign(data,{start_profile:{chosen:[0],wake:'16:00',sleep:'08:30',mode:'work',start:'19:00',end:'07:00'},flex_days:{'2027-01-05':'work'}});
+    if(o.nocity)delete data.prayer;
+    if(o.ramadan)Object.assign(data,{ramadan_v1:{enabled:true,start:'2027-02-08',length:30,pages:604,quiet:true,alerts:true}});
     if(o.pro)Object.assign(data,{habits_sel:['water','reading','walk','quran','write','tidy','exercise'],shift:undefined});
     await p.addInitScript(([d,pro])=>{
       if(!sessionStorage.seeded){sessionStorage.seeded=1;for(const [k,v] of Object.entries(d))if(v!==undefined)localStorage.setItem('afaq3_'+k,JSON.stringify(v));}
       window.AfaqAndroid={getProState:()=>JSON.stringify({active:pro,plan:'yearly',autoRenewing:true}),
         getProPrices:()=>JSON.stringify({ready:true,yearly:{price:'AED 59.99',micros:59990000,currency:'AED',trialPeriod:'P1W'},monthly:{price:'AED 9.99',micros:9990000,currency:'AED',trialPeriod:'P1W'}}),
-        reminderStatus:()=>JSON.stringify({notifications:true,exact:false,battery:false}),supportsSteps:()=>true,cloudBackupStatus:()=>JSON.stringify({linked:false}),pinHabitsWidget:()=>true,
+        reminderStatus:()=>JSON.stringify({notifications:true,exact:false,battery:false}),supportsSteps:()=>true,cloudBackupStatus:()=>JSON.stringify({linked:false}),pinHabitsWidget:()=>true,setBarColors(){},
         vaultEnabled:()=>false,appVersion:()=>'2.7.0',buyPro(){},restorePro(){},manageProSubscription(){},testReminder(){},reminderSettings(){},requestNotificationPermission(){},setSystemTheme(){},exportBackup(){},importBackup(){}};
     },[data,!!o.pro]);
     await p.goto('file://'+WEB+'/index.html');await p.waitForTimeout(1500);
@@ -90,6 +103,9 @@ const audit=lang=>{
     };
     const closeAll=async()=>{await p.evaluate(()=>{for(let i=0;i<5&&document.querySelector('.v2-sheet');i++)if(!afaqCloseTopSheet())break;});await p.waitForTimeout(460);};
     await shot('00-launch');
+    const moments=async()=>{for(const [n,f,seq] of MOMENTS){try{await p.evaluate(f);await p.waitForTimeout(420);if(!await p.locator('.sk-stage').count())continue;await shot('40-'+n+'-0');let i=0;
+      for(const q of seq){const b=p.locator('.sk-stage '+q).first();if(!await b.count()||!await b.isEnabled())break;await b.click({timeout:1500});await p.waitForTimeout(200);await shot('40-'+n+'-'+(++i));}
+      await p.evaluate(()=>document.querySelector('.sk-stage')?.close());await p.waitForTimeout(80);}catch(e){console.log('SHEET-FAIL '+set+' '+n+' '+e.message.split('\n')[0]);fail++;await p.evaluate(()=>document.querySelector('.sk-stage')?.close());}}};
     if(o.fresh){
       const click=async s=>{try{await p.click(s,{timeout:2500});return true;}catch{console.log('NOCLICK '+set+' '+s);return false;}};
       if(await p.locator('#start26').count()){
@@ -103,6 +119,13 @@ const audit=lang=>{
       await p.evaluate(()=>goTab('home'));
       for(const s of ['habit','habit-stats','mood','water','todos','goals','journal','stats','achievements','reading','weekly']){await p.evaluate(x=>go(x),s);await shot('08-'+s,true);await p.evaluate(()=>goTab('home'));}
       await p.evaluate(()=>afaqP4Report());await shot('09-report');await closeAll();
+    }else if(o.quick){
+      await shot('10-home');await shot('10-home-full',true);await p.evaluate(()=>goTab('insights'));await shot('11-insights',true);await p.evaluate(()=>goTab('home'));
+      if(/^quick/.test(set)){
+        for(const t of ['tools','settings']){await p.evaluate(x=>goTab(x),t);await shot('11-'+t,true);}await p.evaluate(()=>goTab('home'));
+        for(const [n,f] of SHEETS.slice(0,7)){try{await p.evaluate(f);await p.waitForTimeout(480);await shot('30-'+n);}catch(e){console.log('SHEET-FAIL '+set+' '+n+' '+e.message.split('\n')[0]);fail++;}await closeAll();await p.evaluate(()=>goTab('home'));}
+      }
+      await moments();
     }else{
       await closeAll();await shot('10-home');await shot('10-home-full',true);
       for(const t of ['insights','tools','settings']){await p.evaluate(x=>goTab(x),t);await shot('11-'+t,true);}
