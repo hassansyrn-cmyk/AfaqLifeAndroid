@@ -61,6 +61,12 @@ jobs:
           node-version: 22
       - name: Allow the runner user to use KVM
         run: lscpu | grep 'Model name'; sudo setfacl -m u:"$USER":rw /dev/kvm
+      - name: Use software Mesa on a virtual display
+        run: |
+          Xvfb :99 -screen 0 1280x1024x24 -ac -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+          echo "GALLIUM_DRIVER=llvmpipe" >> "$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           # Keep the emulator reproducible. 37.3.10 drops ADB mid-run across both API levels.
@@ -71,7 +77,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           ram-size: 3072M
-          emulator-options: -no-window -gpu off -feature -Vulkan -cores 2 -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu host -feature -Vulkan -cores 2 -no-snapshot -noaudio -no-boot-anim
           script: |
             adb shell getprop ro.hardware.egl
             adb shell getprop ro.hardware.vulkan
