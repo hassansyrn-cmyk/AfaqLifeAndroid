@@ -168,11 +168,9 @@ const loop=async(list,look=true,apk=NEW)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
-/* what on the page brings the emulator down: one thing taken away at a time */
-const SLIDE='.v2-sheet.pw-sheet{transform:translateY(105%)!important;opacity:1!important;transition:transform .45s!important}.v2-sheet.pw-sheet.show{transform:none!important}';
-const AWAY={base:'',font:'*{font-family:sans-serif!important}',noapp:'#app{display:none!important}',noanim:'*{animation:none!important}',nosvg:'.v2-sheet svg{display:none!important}',noback:'.v2-backdrop{display:none!important}'};
-const withCss=(css,open)=>`()=>{if(!document.getElementById('tx')){const s=document.createElement('style');s.id='tx';s.textContent=${JSON.stringify(css)};document.head.append(s);}${open};return 1;}`;
-for(const [n,css] of Object.entries(AWAY)){parts['p'+n]=()=>loop([['plans '+n,withCss(SLIDE+css,"afaqOpenPaywall('settings')")]]);parts['c'+n]=()=>loop([['compare '+n,withCss(css,"hzOpen('compare')")]]);}
+/* the plans table, which 2.6.0 has too: the same window in both versions */
+const COMPARE=[['compare',()=>{hzOpen('compare');return 1;}]];
+parts.compare=()=>loop(COMPARE);parts.oldcompare=()=>loop(COMPARE,true,OLD);
 /* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);

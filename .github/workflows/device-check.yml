@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       # [loop] in the commit message: the same parts on more machines, for a fault that comes and goes
       matrix:
-        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"pbase","api":35,"n":1},{"part":"pfont","api":35,"n":1},{"part":"pfont","api":35,"n":2},{"part":"pfont","api":35,"n":3},{"part":"pnoapp","api":35,"n":1},{"part":"pnoapp","api":35,"n":2},{"part":"pnoapp","api":35,"n":3},{"part":"pnoanim","api":35,"n":1},{"part":"pnoanim","api":35,"n":2},{"part":"pnosvg","api":35,"n":1},{"part":"pnosvg","api":35,"n":2},{"part":"pnoback","api":35,"n":1},{"part":"pnoback","api":35,"n":2},{"part":"cfont","api":35,"n":1},{"part":"cfont","api":35,"n":2},{"part":"cfont","api":35,"n":3},{"part":"cnoapp","api":35,"n":1},{"part":"cnoapp","api":35,"n":2},{"part":"cnoapp","api":35,"n":3}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35}]') }}
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"compare","api":35,"n":1},{"part":"compare","api":35,"n":2},{"part":"compare","api":35,"n":3},{"part":"compare","api":35,"n":4},{"part":"compare","api":35,"n":5},{"part":"oldcompare","api":35,"n":1},{"part":"oldcompare","api":35,"n":2},{"part":"oldcompare","api":35,"n":3},{"part":"oldcompare","api":35,"n":4},{"part":"oldcompare","api":35,"n":5},{"part":"compare","api":35,"gpu":"swangle_indirect","n":1},{"part":"compare","api":35,"gpu":"swangle_indirect","n":2},{"part":"compare","api":35,"gpu":"swangle_indirect","n":3},{"part":"sheets","api":35,"gpu":"swangle_indirect","n":1},{"part":"sheets","api":35,"gpu":"swangle_indirect","n":2},{"part":"compare","api":35,"gpu":"lavapipe","n":1},{"part":"compare","api":35,"gpu":"lavapipe","n":2},{"part":"sheets","api":35,"gpu":"lavapipe","n":1}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 22
       - name: Allow the runner user to use KVM
-        run: sudo setfacl -m u:"$USER":rw /dev/kvm
+        run: lscpu | grep 'Model name'; sudo setfacl -m u:"$USER":rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -69,6 +69,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           ram-size: 3072M
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
           script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}
       - name: What the machine says when the emulator itself died
         if: failure()
