@@ -353,7 +353,7 @@ function openSheet(html, onClose){
   const entry = { bd, sh, onClose }; sheets.push(entry);
   bd.onclick = () => afaqCloseTopSheet();
   let y0 = null;
-  sh.addEventListener('touchstart', e => { if(sh.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
+  sh.addEventListener('touchstart', e => { if(sh.scrollTop <= 0 && !sh.classList.contains('pw-sheet')) y0 = e.touches[0].clientY; }, { passive: true });
   sh.addEventListener('touchmove', e => { if(y0 === null) return; const dy = e.touches[0].clientY - y0; if(dy > 0) sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
   sh.addEventListener('touchend', e => { if(y0 === null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transform = ''; if(dy > 90) afaqCloseTopSheet(); });
   requestAnimationFrame(() => { bd.classList.add('show'); sh.classList.add('show'); });

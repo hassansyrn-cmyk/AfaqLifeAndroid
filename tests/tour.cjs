@@ -39,9 +39,7 @@ Object.assign(SETS,{
   'ramadan-ar':{lang:'ar',now:'2027-02-12T15:20:00+04:00',quick:true,ramadan:true},'nocity':{lang:'ar',quick:true,nocity:true}
 });
 const SCREENS=['habit','habit-stats','pro-challenges','flex-week','mood','water','pomodoro','breathing','todos','routine','journal','gratitude','reflection','goals','weekly','reading','library','tips-library','daily-tip','affirmations','challenge','wheel','life-areas','matrix','programs','habit-builder','onboarding','stats','achievements'];
-const SHEETS=[['quickadd',()=>skyAdd()],['mode',()=>document.querySelector('[data-sky=mode]').click()],['rhythm',()=>skyRhythm()],['mood',()=>skyMood()],['habit',()=>skyHabit('reading')],['day',()=>skyDay(dateKeyOffset(1))],['trial',()=>document.querySelector('[data-lab=new]')?.click()||(goTab('insights'),document.querySelector('[data-lab=new]').click())],
-  ['hub',()=>hzOpen('hub')],['garden',()=>hzOpen('garden')],['dates',()=>afaqDates()],['rescue',()=>afaqP4Rescue()],['schedule',()=>afaqP3Schedule('reading')],['prayer',()=>afaqP4PrayerSetup()],['buildday',()=>afaqP4BuildDay()],['shifts',()=>afaqP4ShiftSetup()],
-  ['paywall',()=>afaqOpenPaywall('settings')],['paywall-habits',()=>afaqOpenPaywall('habits')],['paywall-shift',()=>afaqOpenPaywall('shifts')],['paywall-launch',()=>afaqOpenPaywall('launch')],['ramadan',()=>AfaqMonth.dashboard()],['compare',()=>hzOpen('compare')],['widgets',()=>goTab('settings'),()=>document.querySelector('[data-x=tool][data-id=widget]').click()]];
+const SHEETS=require('./sheets.cjs');
 /* full-screen moments: each step is pressed like a person would */
 const MOMENTS=[['open',()=>skyOpenDay(),['[data-next]','[data-next]','[data-next]']],['close',()=>skyCloseDay(),['[data-next]','[data-next]','[data-next]']],['harvest',()=>skyHarvest(),['.next','.next','.next','.next','.next']],['two',()=>document.querySelector('[data-two]')?.click(),[]]];
 const audit=lang=>{

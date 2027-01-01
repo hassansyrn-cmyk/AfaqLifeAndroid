@@ -418,7 +418,8 @@ html[lang=en] .bk i{font-family:'Readex Pro',sans-serif;font-size:14.5px;line-he
 .hb-add{margin:28px 0 12px}.hb-pool{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}.hb-pool button{display:inline-flex;align-items:center;gap:9px;min-height:48px;border-radius:17px;padding:0 16px;background:var(--surface);font-size:15px;box-shadow:var(--shadow-soft)}.hb-pool .si{width:20px;height:20px;color:var(--primary)}.hb-pool .own{background:var(--accent-soft);color:var(--primary);font-weight:500}
 
 /* ---------- paywall ---------- */
-.v2-sheet.pw-sheet{padding:0!important;border-radius:0!important;max-height:100dvh;height:100dvh;overflow-y:auto}.pw-sheet .grab{display:none}
+/* a whole page appears in place: sliding a layer as tall as the screen can bring weak graphics down */
+.v2-sheet.pw-sheet{padding:0!important;border-radius:0!important;max-height:100dvh;height:100dvh;overflow-y:auto;transform:none!important;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}.v2-sheet.pw-sheet.show{opacity:1;pointer-events:auto}.pw-sheet .grab{display:none}
 .pw-hero{position:relative;overflow:hidden;border-radius:0!important;margin:0;color:#FBFCFA;text-align:start;padding:calc(10px + env(safe-area-inset-top)) 22px 0!important;background:linear-gradient(180deg,var(--top),var(--mid) 46%,var(--low) 76%,var(--horizon) calc(100% - 4px),var(--bg) calc(100% - 4px))!important}
 .pw-hero:before,.pw-hero:after{display:none!important}
 .pw-hero small{position:relative;display:block;font-size:15px;color:#FFE9BE;margin-top:16px}.v2-sheet .pw-hero h2{position:relative;margin:2px 0 6px;font-size:30px;line-height:1.38;font-weight:600;color:inherit;text-wrap:balance}.pw-hero p{position:relative;margin:0;font-size:16px;line-height:1.75;color:inherit;max-width:34ch;opacity:1}.pw-hero .sk-dunes{margin:6px -22px 0;width:calc(100% + 44px)}

@@ -168,13 +168,18 @@ const loop=async(list,look=true,apk=NEW)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
-/* one thing taken away at a time, to find what stops the emulator */
-const WITHOUT={nofoot:'.pw-foot{display:none!important}',noplans:'.pw-plans{display:none!important}',noshadow:'.pw-sheet *,.pw-sheet{box-shadow:none!important}',nostick:'.pw-foot{position:static!important}',
-  nodunes:'.pw-hero .sk-dunes{display:none!important}',nohero:'.pw-hero{background:#123!important}',noslide:'.v2-sheet{transition:none!important;transform:none!important}'};
-for(const [n,css] of Object.entries(WITHOUT))parts[n]=()=>loop([['plans '+n,`()=>{if(!document.getElementById('tx')){const s=document.createElement('style');s.id='tx';s.textContent=${JSON.stringify(css)};document.head.append(s);}afaqOpenPaywall('settings');return 1;}`]]);
-parts.plain=()=>loop([['plain sheet',()=>{afaqOpenSheet('<h3>A sheet</h3><p>'+'words '.repeat(300)+'</p>');return 1;}]]);
-parts.oldplans=()=>loop(PLANS,true,OLD);
-parts.others=()=>loop([['harvest',()=>{window.skyHarvest();return 1;}],['opening',()=>{goTab('home');window.skyOpenDay();return 1;}]]);
+/* every sheet of the app, twice */
+parts.sheets=async()=>{
+  const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
+  for(let round=1;round<=2;round++)for(const [n,...fns] of list){
+    let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
+    execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});
+    for(let i=0;i<3&&await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));i++){await back();await sleep(800);}
+    const shut=await p.run(()=>!document.querySelector('.v2-sheet.show,.sk-stage'));console.log('SHEET '+round+' '+n+(open?' opened':' NOT-OPEN')+(shut?' closed':' NOT-CLOSED'));if(!shut)failed++;
+    await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);goTab('home');return 1;});await sleep(500);
+  }
+  check('no script errors',!p.errors.length,p.errors[0]||'');p.close();
+};
 
 let finished=false;process.on('exit',()=>{if(!finished){console.log('DEVICE ERROR stopped early');process.exitCode=1;}});
 (async()=>{
