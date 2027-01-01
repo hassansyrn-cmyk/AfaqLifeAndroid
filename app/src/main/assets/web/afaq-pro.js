@@ -139,6 +139,8 @@ function openPaywall(source){
   sh.classList.add('pw-sheet'); sh.dataset.source = source || '';
   window.skyBars(window.SKY.paintSky(sh.querySelector('#pwHero'), 1066, null).top);
   sh.setAttribute('role','dialog');sh.setAttribute('aria-label',L('خطط آفاق برو','Afaq Pro plans'));
+  /* with large system text the plans would cover the page, so they move to its end */
+  const foot=sh.querySelector('.pw-foot');foot.classList.toggle('flow',foot.offsetHeight>innerHeight*.45);
   sh.tabIndex=-1;sh.focus({preventScroll:true});
 }
 function rerenderPaywall(){

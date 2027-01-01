@@ -115,8 +115,8 @@ parts.offers=async b=>{
 };
 parts.screens=async b=>{
   const list=['home','tools','insights','settings','habit','water','goals','journal','reading','weekly','stats','gratitude','habit-stats','breathing','todos','pomodoro','mood','library','tips-library','matrix','routine','flex-week','wheel','affirmations','daily-tip','pro-challenges','programs','life-areas','habit-builder','achievements','reflection','challenge'];
-  for(const [lang,w,zoom,theme] of [['ar',320,0,'light'],['en',360,150,'light'],['ar',390,130,'dark']]){
-    const s=await open(b,{lang,w,h:760,zoom,data:{theme}}),{p}=s,bad=[];
+  for(const [lang,w,zoom,theme,pro] of [['ar',320,0,'light'],['en',360,150,'light'],['ar',390,130,'dark'],['ar',360,0,'light',true]]){
+    const s=await open(b,{lang,w,h:760,zoom,pro,data:{theme,...(pro?{habits_sel:['water','reading','walk','quran','write','tidy','exercise']}:{})}}),{p}=s,bad=[];
     for(const x of list){
       await p.evaluate(x=>['home','insights','tools','settings'].includes(x)?goTab(x):(goTab('tools'),go(x)),x);await p.waitForTimeout(70);
       bad.push(...await p.evaluate(x=>{const out=[...document.querySelectorAll('button,[role=button]')].filter(e=>e.offsetWidth&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')&&!e.textContent.trim()).map(e=>x+' unnamed '+e.outerHTML.slice(0,120));

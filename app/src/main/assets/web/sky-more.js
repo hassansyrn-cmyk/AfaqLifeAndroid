@@ -78,7 +78,7 @@ function worldNow(){const k=todayKey(),w=S.rhythm(k),p=C.pos(C.norm(S.clock(),w)
 /* ---------- books ---------- */
 const INK=[['#123F52','#3F7F86'],['#5A3D5E','#C95F57'],['#0F4A4C','#5E9A7F'],['#7A3E2C','#E39A5C'],['#1B2F55','#5B7BA6'],['#4A4A26','#A79A55'],['#3A293C','#8A6070'],['#8A5D2B','#E0B363']];
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
-const cover=(b,big)=>{const h=hash(b.title),[a,z]=INK[h%INK.length],y=58+h%17;return '<span class="bk'+(big?' big':'')+'" style="--a:'+a+';--z:'+z+'" aria-hidden="true"><svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice"><circle cx="'+(22+h%56)+'" cy="'+(y-36)+'" r="8"/><path d="M0 '+(y-24)+'C24 '+(y-40)+' 44 '+(y-34)+' 66 '+(y-24)+'S92 '+(y-18)+' 100 '+(y-28)+'V60H0Z"/></svg><i>'+esc(b.title)+'</i></span>';};
+const cover=(b,big)=>{const h=hash(b.title),[a,z]=INK[h%INK.length],y=58+h%17;return '<span class="bk'+(big?' big':'')+'" style="--a:'+a+';--z:'+z+'" aria-hidden="true"><svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice"><circle cx="'+(22+h%56)+'" cy="'+(y-36)+'" r="8"/><path d="M0 '+(y-24)+'C24 '+(y-40)+' 44 '+(y-34)+' 66 '+(y-24)+'S92 '+(y-18)+' 100 '+(y-28)+'V60H0Z"/></svg><i>'+esc(b.title.replace(/\s*\([^)]*[A-Za-z][^)]*\)/,'')||b.title)+'</i></span>';};
 function books(lang,type){
   if(type==='picks')return ((window.AFAQ_BOOKS||{})[lang]||[]).map(([title,author,cat,desc],i)=>({title,author,cat,desc,pick:i,lang}));
   return ((AFAQ_LIBRARY[lang]||{})[type]||[]).map(b=>({title:b.title,author:b.author,cat:b.cat,desc:b.desc,url:b.embedUrl||b.url,source:b.source,audio:type==='audio',lang}));

@@ -3289,7 +3289,7 @@ function renderFlexWeek(){
   week.forEach(d => {
     const k = fwKey(d), t = days[k] || '';
     const lbl = t==='work' ? fwT('دوام','Work') : t==='off' ? fwT('إجازة','Off') : '—';
-    html += `<div class="fw-day ${t} ${k===tKey?'today':''}" onclick="fwCycleDay('${k}')"><b>${fwDayName(d)}</b><span>${d.getDate()}</span><span>${lbl}</span></div>`;
+    html += `<div class="fw-day ${t} ${k===tKey?'today':''}" onclick="fwCycleDay('${k}')"><b>${fwDayName(d).replace(/^ال/,'')}</b><span>${d.getDate()}</span><span>${lbl}</span></div>`;
   });
   html += `</div><div class="fw-legend"><span><i class="fw-dot" style="background:var(--primary)"></i>${fwT('دوام','Work')}</span><span><i class="fw-dot" style="background:#D4A373"></i>${fwT('إجازة','Day off')}</span></div>`;
   html += `<div class="fw-row" style="margin-top:10px;"><span class="muted" style="font-size:12px;">${fwT('يبدأ الأسبوع يوم:','Week starts:')}</span>`;

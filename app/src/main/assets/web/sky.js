@@ -69,11 +69,11 @@ function paintSky(el,min,pt){
   return s;
 }
 const isDark=()=>document.documentElement.dataset.theme==='dark';
-function bars(top){
-  const ground=isDark()?(document.documentElement.classList.contains('hz-oled')?'#000000':'#071316'):'#F1F5F3';
+function bars(top,floor){
+  const ground=floor||(isDark()?(document.documentElement.classList.contains('hz-oled')?'#000000':'#071316'):'#F1F5F3');
   const want=top||ground;if(barTop===want+ground)return;barTop=want+ground;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',want);
-  if(has('setBarColors'))bridge().setBarColors(want,ground,lum(want)<.3,isDark());
+  if(has('setBarColors'))bridge().setBarColors(want,ground,lum(want)<.3,lum(ground)<.3);
 }
 window.skyBars=bars;
 /* the bar takes the sky of the page under it, or the plain ground */
@@ -309,7 +309,7 @@ window.skyHabit=openHabit;
 /* ---------- full-screen moments ---------- */
 function stage(cls,min){
   const el=document.createElement('section');el.className='sk-stage '+cls;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
-  document.body.append(el);const s=paintSky(el,min,P4.prayerToday());bars(s.top);
+  document.body.append(el);const s=paintSky(el,min,P4.prayerToday());bars(s.top,s.near);
   const others=[...document.body.children].filter(e=>e!==el&&!['SCRIPT','STYLE'].includes(e.tagName)&&!e.inert);others.forEach(e=>e.inert=true);
   history.state;
   let closed=false;

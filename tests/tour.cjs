@@ -100,7 +100,7 @@ const audit=lang=>{
       await p.waitForTimeout(260);const id=TAG+set+'__'+name;
       const buf=await p.screenshot({type:'jpeg',quality:LOG?58:80,fullPage:!!full,path:'captures/'+id+'.jpg'});
       if(LOG)console.log('SHOT '+id+' '+buf.toString('base64'));
-      const a=await p.evaluate(audit,o.lang);for(const x of a)console.log('AUDIT '+id+' '+x);
+      const a=await p.evaluate(audit,o.lang);for(const x of a){console.log('AUDIT '+id+' '+x);if(/^PAGE-WIDE/.test(x))fail++;}
     };
     const closeAll=async()=>{await p.evaluate(()=>{for(let i=0;i<5&&document.querySelector('.v2-sheet');i++)if(!afaqCloseTopSheet())break;});await p.waitForTimeout(460);};
     await shot('00-launch');
