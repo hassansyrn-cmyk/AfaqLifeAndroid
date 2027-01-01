@@ -1,5 +1,5 @@
 // The real app on a phone: 2.6.0 with two months of data, then this version installed over it.
-// Usage: node tests/device.cjs old.apk new.apk upgrade|screens|outside   (an emulator must be connected; the app on it is erased)
+// Usage: node tests/device.cjs old.apk new.apk upgrade|screens|outside|speed   (an emulator must be connected; the app on it is erased)
 const {execFileSync}=require('node:child_process'),fs=require('node:fs');
 const [OLD,NEW,PART='upgrade']=process.argv.slice(2),PKG='com.hassansyrn.afaqlife',ACT=PKG+'/com.afaq.life.MainActivity';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -24,7 +24,7 @@ async function page(){
       const call=(method,params={})=>new Promise(r=>{const id=++n;wait.set(id,r);ws.send(JSON.stringify({id,method,params}));});
       await call('Runtime.enable');
       const run=async(f,...args)=>{const src='('+f+')('+args.map(a=>JSON.stringify(a)).join(',')+')';const d=await call('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});if(d.result?.exceptionDetails)throw Error(d.result.exceptionDetails.exception?.description||'page error');return d.result?.result?.value;};
-      return {run,errors,close:()=>ws.close()};
+      return {run,call,errors,close:()=>ws.close()};
     }catch(e){await sleep(1000);}
   }
   throw Error('the page did not open');
@@ -127,6 +127,23 @@ parts.outside=async()=>{
   check('share sheet opens',/ChooserActivity|ResolverActivity|intentresolver/i.test(quiet('shell','dumpsys','activity','activities')));quiet('shell','input','keyevent','4');await sleep(800);
   /* a reminder, as the phone shows it */
   quiet('shell','pm','grant',PKG,'android.permission.POST_NOTIFICATIONS');await p.run(()=>{AfaqAndroid.testReminder(true);return 1;});await sleep(2500);quiet('shell','cmd','statusbar','expand-notifications');await sleep(1800);shot('notification');check('notification arrives',quiet('shell','dumpsys','notification','--noredact').includes('pkg='+PKG));quiet('shell','cmd','statusbar','collapse');p.close();
+};
+
+/* the same presses on 2.6.0 and on this version, on the same slow machine */
+parts.speed=async()=>{
+  const sum={};
+  for(const [name,apk] of [['2.6.0',OLD],['this',NEW]]){
+    let p=await freshStart(apk);await quietAds();p=await withData(p);await sleep(1500);
+    const tabs=await p.run(async()=>{const out={};const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      for(const round of ['first','again'])for(const tab of ['tools','settings','insights','home']){if(round==='first')window.invalidateAfaqTabs?.();await two();const t=performance.now();goTab(tab);const js=performance.now()-t;await two();out[tab+' '+round]=Math.round(js)+'/'+Math.round(performance.now()-t);await new Promise(r=>setTimeout(r,250));}return out;});
+    const tap=await p.run(async()=>{const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const o=[];for(let i=0;i<4;i++){const t=performance.now();afaqP3Tap('walk');const js=performance.now()-t;await two();o.push(Math.round(js)+'/'+Math.round(performance.now()-t));await new Promise(r=>setTimeout(r,500));}return o;});
+    if(name==='this'){await p.call('Profiler.enable');await p.call('Profiler.start');await p.run(async()=>{for(const t of ['tools','settings','insights','home','tools','settings','insights','home']){window.invalidateAfaqTabs?.();goTab(t);await new Promise(r=>setTimeout(r,120));}return 1;});
+      const {profile}=(await p.call('Profiler.stop')).result,by={},dt=profile.timeDeltas,node=new Map(profile.nodes.map(n=>[n.id,n]));profile.samples.forEach((id,i)=>{const f=node.get(id).callFrame,k=(f.functionName||'(anon)')+' '+f.url.split('/').pop()+':'+(f.lineNumber+1);by[k]=(by[k]||0)+dt[i]/1000;});
+      console.log('PROFILE '+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>k+'='+Math.round(v)).join(' | '));}
+    p.close();const starts=[];for(let i=0;i<3;i++){const o=start();p=await page();await until(p,()=>document.readyState==='complete');await sleep(600);
+      starts.push((o.match(/TotalTime: (\d+)/)||[])[1]+' '+await p.run(()=>{const n=performance.getEntriesByType('navigation')[0],f=performance.getEntriesByName('first-contentful-paint')[0];return 'paint '+Math.round(f?.startTime||0)+' dom '+Math.round(n.domContentLoadedEventEnd)+' load '+Math.round(n.loadEventEnd);}));p.close();}
+    sum[name]={tabs,tap,starts};console.log('SPEED '+name+' '+JSON.stringify(sum[name]));
+  }
 };
 
 (async()=>{

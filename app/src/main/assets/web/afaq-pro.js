@@ -135,9 +135,9 @@ function openPaywall(source){
   prices = readPrices();
   if(paywallOpen)return;
   paywallOpen = true;
-  const sh = afaqOpenSheet(paywallHtml(source), () => { paywallOpen = false; });
+  const sh = afaqOpenSheet(paywallHtml(source), () => { paywallOpen = false; window.skyBarsBack(); });
   sh.classList.add('pw-sheet'); sh.dataset.source = source || '';
-  window.SKY.paintSky(sh.querySelector('#pwHero'), 1066, null);
+  window.skyBars(window.SKY.paintSky(sh.querySelector('#pwHero'), 1066, null).top);
   sh.setAttribute('role','dialog');sh.setAttribute('aria-label',L('خطط آفاق برو','Afaq Pro plans'));
   sh.tabIndex=-1;sh.focus({preventScroll:true});
 }

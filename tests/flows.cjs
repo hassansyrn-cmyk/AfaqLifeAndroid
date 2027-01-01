@@ -58,7 +58,7 @@ parts.daily=async b=>{
     await p.reload();await p.waitForTimeout(900);assert.equal(await p.evaluate(id=>AFAQ_P3.doneOn(id,todayKey()),first),true,'kept after closing');
     await p.evaluate(id=>afaqP3Tap(id),first);assert.equal(await p.evaluate(id=>AFAQ_P3.doneOn(id,todayKey()),first),false,'can be undone');
     for(const id of ['water','reading','walk'])await p.evaluate(id=>{if(!AFAQ_P3.doneOn(id,todayKey()))afaqP3Tap(id);},id);
-    assert.equal(await p.locator('#screen-home [data-tap]:not([aria-pressed=true])').count(),0);
+    assert.equal(await p.locator('#screen-home [role=checkbox][data-tap]:not([aria-checked=true])').count(),0);
     /* the widget gets the arc of this person's day */
     const w=await p.evaluate(()=>JSON.parse(calls.filter(c=>c[0]==='widget').pop()[1]));assert.ok(w.length===3&&w.every(x=>x.done&&x.at>=0&&x.at<1440&&x.wake===390&&x.sleep===1350),JSON.stringify(w));
     /* add a task, water, mood */

@@ -49,6 +49,7 @@ jobs:
           - {part: upgrade, api: 34}
           - {part: screens, api: 35}
           - {part: outside, api: 34}
+          - {part: speed, api: 34}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

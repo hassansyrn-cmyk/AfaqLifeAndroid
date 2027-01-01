@@ -274,7 +274,7 @@ const _oldShareProgress = window.afaqShareProgress;
 window.afaqShareProgress = function(){
   if(!has('shareText')){ _oldShareProgress && _oldShareProgress(); return; }
   const snap = afaqStatsSnapshot();
-  bridge().shareText(L(`🌿 إنجازي في آفاق:\n🔥 ${snap.streak} يوم متتالي\n⭐ ${getData(K.XP, 0)} نقطة\n\nابدأ رحلتك مع آفاق | تطوير الحياة`, `🌿 My Afaq progress:\n🔥 ${snap.streak}-day streak\n⭐ ${getData(K.XP, 0)} XP\n\nStart your journey with Afaq`));
+  bridge().shareText(L(`🌿 إنجازي في آفاق:\n🔥 سلسلة الأيام: ${snap.streak}\n⭐ ${getData(K.XP, 0)} نقطة\n\nابدأ رحلتك مع آفاق | تطوير الحياة`, `🌿 My Afaq progress:\n🔥 ${snap.streak}-day streak\n⭐ ${getData(K.XP, 0)} XP\n\nStart your journey with Afaq`));
 };
 
 /* ---------- navigation: 4 tabs + quick add ---------- */

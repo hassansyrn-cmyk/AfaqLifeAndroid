@@ -118,6 +118,8 @@ class HabitsWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widgetHabitsCount, count)
             views.setImageViewBitmap(R.id.widgetHabitsSky, sky(arr, arabic))
+            // لغة التطبيق قد تختلف عن لغة الهاتف، والاتجاه يتبع التطبيق
+            views.setInt(R.id.widgetHabitsRoot, "setLayoutDirection", if (arabic) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             views.setViewVisibility(R.id.widgetHabitsEmpty, if (n == 0) View.VISIBLE else View.GONE)
             for (i in 0 until MAX_ROWS) {
                 if (i >= n) { views.setViewVisibility(rowIds[i], View.GONE); continue }

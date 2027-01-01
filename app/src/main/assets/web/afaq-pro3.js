@@ -420,7 +420,7 @@ function renderStats(){
   const valid = wrO.map((v, i) => [v, i]).filter(x => x[0] !== null); const hi = valid.length ? valid.sort((a, b) => b[0] - a[0])[0][1] : -1;
   const trend = weeklyTrend(id, 8); const corr = correlation(sel);
   const R = 34, C = 2 * Math.PI * R;
-  const unit = s.freq === 'weekly' ? L('أسبوع', 'wk') : L('يوم', 'd');
+  const wk = s.freq === 'weekly', len = n => !AR() ? n + (wk ? ' wk' : ' d') : n === 0 ? '0' : n === 1 ? (wk ? 'أسبوع واحد' : 'يوم واحد') : n === 2 ? (wk ? 'أسبوعان' : 'يومان') : n + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? (wk ? 'أسابيع' : 'أيام') : (wk ? 'أسبوعًا' : 'يومًا'));
   const deep = `<div class="card"><h3>${L('آخر 6 أشهر', 'Last 6 months')}</h3>${heatHtml(id, 26)}
       <div class="p3-legend"><i class="done"></i>${L('منجز', 'Done')}<i class="done partial"></i>${L('مخفف', 'Light')}<i class="missed"></i>${L('فاتت', 'Missed')}<i class="rest"></i>${L('غير مطلوبة', 'Not due')}</div></div>
     <div class="card"><h3>${L('أي يوم أقوى لك؟', 'Your strongest day')}</h3>${bars(wrO, order.map(d => dowName(d, true)), hi)}</div>
@@ -429,7 +429,7 @@ function renderStats(){
     <button class="btn btn-primary p3-wide" onclick="afaqP3ShareReport()">${L('شارك تقرير الشهر', 'Share monthly report')}</button>`;
   wrap.innerHTML = `<div class="p3-habit-chips">${sel.map(h => `<button type="button" class="p3-chip${h === id ? ' on' : ''}" aria-pressed="${h === id}" onclick="afaqP3StatsPick('${esc(h)}')">${esc(label(h))}</button>`).join('')}</div>
     <div class="card p3-kpi-card"><div class="p3-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--border)" stroke-width="8"/><circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - str / 100)}" transform="rotate(-90 40 40)"/></svg><b>${str}</b></div>
-      <div class="p3-kpis"><div><small>${L('قوة العادة', 'Habit strength')}</small><b>${str}/100</b></div><div><small>${L('السلسلة الحالية', 'Current streak')}</small><b>${cur} ${unit}</b></div><div><small>${L('أطول سلسلة', 'Best streak')}</small><b>${best} ${unit}</b></div><div><small>${L('آخر 30 يومًا', 'Last 30 days')}</small><b>${r30.pct === null ? '—' : r30.pct + '%'}</b></div></div></div>
+      <div class="p3-kpis"><div><small>${L('قوة العادة', 'Habit strength')}</small><b>${str}/100</b></div><div><small>${L('السلسلة الحالية', 'Current streak')}</small><b>${len(cur)}</b></div><div><small>${L('أطول سلسلة', 'Best streak')}</small><b>${len(best)}</b></div><div><small>${L('آخر 30 يومًا', 'Last 30 days')}</small><b>${r30.pct === null ? '—' : r30.pct + '%'}</b></div></div></div>
     <div class="p3-schedrow"><span>${ic('calendar')} ${esc(freqText(s))} · ${esc(TOD()[s.tod] || '')}${s.goal && s.goal.amount > 1 ? ' · ' + s.goal.amount + ' ' + esc(s.goal.unit) : ''}</span><button class="p3-link" onclick="afaqP3Schedule('${esc(id)}')">${L('عدّل', 'Edit')}</button></div>
     ${pro ? deep : `<div class="p3-locked"><div class="p3-blurwrap" aria-hidden="true">${deep}</div><div class="p3-lockcta"><b>${L('تحليلك الكامل جاهز', 'Your full analysis is ready')}</b><p>${L('خريطة 6 أشهر، وأقوى أيامك، واتجاهك، والارتباط بين عاداتك، من بياناتك أنت.', '6-month map, your strongest days, your trend and links between habits, from your own data.')}</p><button class="btn btn-primary" onclick="afaqOpenPaywall('stats')">${L('افتحه مع برو', 'Unlock with Pro')}</button></div></div>`}`;
 }
