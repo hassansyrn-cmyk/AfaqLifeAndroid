@@ -11,7 +11,7 @@ android {
         applicationId = "com.hassansyrn.afaqlife"
         minSdk = 24
         targetSdk = 36
-        versionCode = 25
+        versionCode = 26
         versionName = "3.0.0"
         manifestPlaceholders["label"] = "@string/app_name"
     }

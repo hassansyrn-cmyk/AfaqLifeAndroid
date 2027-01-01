@@ -20,8 +20,9 @@ async function page(){
       const list=await (await fetch('http://127.0.0.1:9333/json')).json(),p=list.find(x=>/index\.html/.test(x.url));if(!p)throw 0;
       const ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;setTimeout(()=>j(Error('no answer')),5000);});
       let n=0;const wait=new Map(),errors=[];
+      ws.onclose=()=>{for(const callback of wait.values())callback(null);wait.clear();};
       ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id){wait.get(d.id)?.(d);wait.delete(d.id);}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);};
-      const call=(method,params={})=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>j(Error('the page did not answer '+method)),30000);wait.set(id,d=>{clearTimeout(t);r(d);});ws.send(JSON.stringify({id,method,params}));});
+      const call=(method,params={})=>new Promise((r,j)=>{const id=++n,t=setTimeout(()=>j(Error('the page did not answer '+method)),30000);wait.set(id,d=>{clearTimeout(t);if(d)r(d);else j(Error("WebView disconnected during "+method));});ws.send(JSON.stringify({id,method,params}));});
       await call('Runtime.enable');
       const run=async(f,...args)=>{const src='('+f+')('+args.map(a=>JSON.stringify(a)).join(',')+')';const d=await call('Runtime.evaluate',{expression:src,awaitPromise:true,returnByValue:true});if(d.result?.exceptionDetails)throw Error(d.result.exceptionDetails.exception?.description||'page error');return d.result?.result?.value;};
       return {run,call,errors,close:()=>ws.close()};
@@ -175,7 +176,7 @@ parts.tall=()=>loop(PRESS);parts.oldtall=()=>loop(PRESS,true,OLD);
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
   for(let round=1;round<=3;round++)for(const [n,...fns] of list){
-    let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
+    let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){if(/disconnected|did not answer/i.test(e.message))throw e;console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
     if(!open){failed++;console.log('FAIL did not open '+n);continue;}
     if(n==='trial')check('one trial sheet',await p.run(()=>document.querySelectorAll('#skLab').length===1));
     execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});

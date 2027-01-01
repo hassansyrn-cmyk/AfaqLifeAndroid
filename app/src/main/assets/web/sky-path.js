@@ -83,6 +83,7 @@ function insights(){
 const noteHtml=x=>'<div class="sk-note"><span class="l-ic">'+I(x.i)+'</span><div><b>'+x.h+'</b><p>'+x.p+'</p><small>'+t('عدد الأيام المشمولة · '+x.n,'From '+nDays(x.n)+' you logged')+'</small>'+(x.a?'<button type="button" class="sk-link" data-note="'+esc(x.a[1])+'">'+x.a[0]+I('chevron','flip')+'</button>':'')+'</div></div>';
 window.skyInsightCard=()=>{
   const r=insights();
+  prepareMonth();
   if(r.list.length){const x=r.list[new Date().getDate()%Math.min(3,r.list.length)];return '<section class="sk-tell"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div>'+noteHtml(x)+'</section>';}
   if(!r.need)return '';
   const have=10-r.need;
@@ -192,7 +193,25 @@ function focusBars(){
 
 /* ---------- the month's sky ---------- */
 let monthOff=0;
+// Prepare only the current month during idle time on Home. Never reuse stale data.
+let warmMonth=null, pending=false;
+function prepareMonth(){
+  if(pending || !window.requestIdleCallback || warmMonth?.key===stamp)return;
+  pending=true;
+  requestIdleCallback(deadline=>{
+    pending=false;
+    if(document.hidden || monthOff!==0 || deadline.timeRemaining()<10 ||
+       !document.querySelector('#screen-home.active') || document.querySelector('#start26,.v2-sheet.show'))return;
+    syncCache();
+    if(warmMonth?.key!==stamp)monthGrid();
+  });
+}
 function monthGrid(){
+  if(monthOff!==0)return buildMonth();
+  if(warmMonth?.key!==stamp)warmMonth={key:stamp,html:buildMonth()};
+  return warmMonth.html;
+}
+function buildMonth(){
   const today=todayKey(),b=new Date(+today.slice(0,4),+today.slice(5,7)-1-monthOff,1,12),y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate(),ws=getData(K.FLEX_WEEKSTART,6),pad=(b.getDay()-ws+7)%7;
   const keys=Array.from({length:n},(_,i)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'));
   let d=0,u=0,full=0;keys.forEach(k=>{const s=dayScore(k);if(!s.future&&s.due){d+=s.done;u+=s.due;if(s.done===s.due)full++;}});
@@ -245,12 +264,24 @@ function renderPath(){
     '<section class="sk-tell"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div>'+(r.list.length?r.list.slice(0,4).map(noteHtml).join(''):'<p class="sk-empty">'+(r.need?t('بعد '+nDays(r.need)+' من التسجيل تظهر أول ملاحظة من أيامك.','Your first finding appears after '+nDays(r.need)+' of logging.'):t('أيامك متوازنة، ولم نجد نمطًا واضحًا بعد.','Your days are even; no clear pattern yet.'))+'</p>')+
       (r.locked?'<button type="button" class="sk-more" data-pay="insights">'+I('lock')+'<span>'+t('وجدنا '+S().count(r.locked,'نمطًا آخر','نمطين آخرين','أنماط أخرى','نمطًا آخر','more pattern')+' في أيامك','We found '+r.locked+' more pattern'+(r.locked>1?'s':'')+' in your days')+'</span><em>'+t('برو','Pro')+'</em></button>':'')+'</section>'+
     trialCard()+'<section class="sk-habits"><div class="sk-h"><h2>'+t('عاداتك في 30 يومًا','Habits over 30 days')+'</h2><button type="button" class="sk-link" data-sky="habits">'+t('تعديل','Edit')+'</button></div>'+habitRows()+'</section>'+
-    '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section>'+yearSky()+
+    '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section><div class="sk-year-slot" style="min-height:180px"></div>'+
     '<div class="sk-tiles2"><button type="button" onclick="go(\'achievements\')">'+I('medal')+'<b>'+t('شاراتك','Badges')+'</b></button><button type="button" onclick="go(\'pro-challenges\')">'+I('flag')+'<b>'+t('التحديات','Challenges')+'</b></button></div></div></div></div>';
   w.dataset.skyStamp=stamp;
   w.dataset.skyMonth=String(monthOff);
-  /* the year opens on the latest weeks: they are on the left in Arabic and on the right in English */
-  const y=w.querySelector('.y-wrap');if(y&&!AR())y.scrollLeft=100000;
+  // Let the calendar paint first. A replaced month view must not receive old year data.
+  const slot=w.querySelector('.sk-year-slot');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!slot.isConnected)return;
+    syncCache();
+    if(w.dataset.skyStamp!==stamp){
+      if(scr.classList.contains('active'))renderPath();
+      else delete w.dataset.skyStamp;
+      return;
+    }
+    slot.outerHTML=yearSky();
+    const y=w.querySelector('.y-wrap');
+    if(y&&!AR())y.scrollLeft=100000;
+  }));
 }
 window.renderInsights=renderPath;
 

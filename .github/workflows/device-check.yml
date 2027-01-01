@@ -48,7 +48,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35,"n":1},{"part":"plans","api":35,"n":2},{"part":"tall","api":35,"n":1},{"part":"tall","api":35,"n":2},{"part":"tall","api":35,"n":3},{"part":"tall","api":35,"n":4},{"part":"tall","api":35,"n":5},{"part":"sheets","api":35,"n":1},{"part":"sheets","api":35,"n":2},{"part":"sheets","api":35,"n":3},{"part":"sheets","api":34,"n":4},{"part":"screens","api":35,"n":2}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35},{"part":"tall","api":35}]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,7 +69,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           ram-size: 3072M
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -cores 2 -no-metrics -no-snapshot -noaudio -no-boot-anim
           script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}
       - name: What the machine says when the emulator itself died
         if: failure()
