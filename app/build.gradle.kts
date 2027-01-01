@@ -13,6 +13,15 @@ android {
         targetSdk = 36
         versionCode = 25
         versionName = "3.0.0"
+        manifestPlaceholders["label"] = "@string/app_name"
+    }
+
+    // -Pbeside: نسخة تجربة تُثبَّت بجانب نسخة المتجر ولا تلمس بياناتها
+    if (project.hasProperty("beside")) {
+        buildTypes.getByName("debug") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["label"] = "آفاق 3 تجربة"
+        }
     }
 
     compileOptions {

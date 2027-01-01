@@ -38,7 +38,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK and release AAB
-        run: ./gradlew clean assembleDebug bundleRelease
+        run: ./gradlew clean assembleDebug bundleRelease -Pbeside
 
       - name: Decode keystore
         run: |
@@ -79,3 +79,26 @@ jobs:
         with:
           name: afaq-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+  # A private draft on GitHub: a link that works on a phone. Nothing goes to Google Play.
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/afaq-polish-27'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+      - name: Put both files on a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir out
+          cp files/afaq-debug-apk/*.apk out/Afaq-3.0.0-test.apk
+          cp files/afaq-release-aab-signed/*.aab out/Afaq-3.0.0-code25.aab
+          cd out && sha256sum * && ls -l
+          gh release create v3.0.0 --draft --target "$GITHUB_SHA" --title "Afaq 3.0.0 (25)" --notes "Test APK installs beside the Play copy. The AAB is signed for Google Play." Afaq-3.0.0-test.apk Afaq-3.0.0-code25.aab

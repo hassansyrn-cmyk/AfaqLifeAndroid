@@ -439,7 +439,7 @@ window.addEventListener('afaq:done',e=>{
   clearTimeout(milestone);
   const id=e.detail,origin=navStack[navStack.length-1];
   milestone=setTimeout(()=>{
-    if(document.hidden||today!==todayKey()||navStack[navStack.length-1]!==origin||document.querySelector('.v2-sheet.show,#start26')||!E.doneOn(id,today))return;
+    if(document.hidden||today!==todayKey()||navStack[navStack.length-1]!==origin||document.querySelector('.v2-sheet.show,.sk-stage,#start26')||!E.doneOn(id,today))return;
     if(!read('reviewed',false)&&native?.requestWeekReview&&week()){
       save('reviewed',true);save('reviewDay',today);native.requestWeekReview();return;
     }
@@ -488,7 +488,7 @@ function boot(){
   if(!first){first=last||todayKey();save('first',first);}
 
   setTimeout(()=>{
-    if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show'))return;
+    if(document.hidden||navStack[navStack.length-1]!=='home'||document.querySelector('.v2-sheet.show,.sk-stage,#start26'))return;
     if(returning&&!read('course',null)){
       open(art(tr('آفاق','Afaq'),tr('أهلًا بعودتك','Welcome back'))+'<p>'+tr('ما أنجزته محفوظ. نبدأ بسبعة أيام خفيفة؟','Your progress is here. Try a gentle week?')+'</p>'+btn('program-0',tr('ابدأ العودة','Start again'),'primary full')+btn('dismiss',tr('لاحقًا','Later'),'full'),tr('عودة','Return'));
 

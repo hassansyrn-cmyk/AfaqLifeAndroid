@@ -112,7 +112,7 @@ parts.screens=async()=>{
   quiet('shell','svc','wifi','disable');quiet('shell','svc','data','disable');
   const times=[];for(let i=0;i<4;i++){const o=start();times.push(+(o.match(/TotalTime: (\d+)/)||[])[1]);await sleep(3000);}
   console.log('START-MS '+times.join(' '));p=await page();check('opens without network',await until(p,()=>!!document.querySelector('#skHero svg')));
-  console.log('PAGE '+JSON.stringify(await p.run(()=>{const n=performance.getEntriesByType('navigation')[0];return {dom:Math.round(n.domContentLoadedEventEnd),load:Math.round(n.loadEventEnd),nodes:document.querySelectorAll('*').length,ua:navigator.userAgent.match(/Chrome\/\d+/)?.[0]};})));
+  console.log('PAGE '+JSON.stringify(await p.run(()=>{const n=performance.timing;return {dom:n.domContentLoadedEventEnd-n.navigationStart,load:n.loadEventEnd-n.navigationStart,nodes:document.querySelectorAll('*').length,ua:navigator.userAgent.match(/Chrome\/\d+/)?.[0]};})));
   const smooth=await p.run(async()=>{const el=document.scrollingElement,t=[];let last=performance.now();await new Promise(r=>{let i=0;const f=n=>{t.push(n-last);last=n;el.scrollTop+=i<60?14:-14;if(++i<120)requestAnimationFrame(f);else r();};requestAnimationFrame(f);});t.sort((a,b)=>a-b);return {median:Math.round(t[60]),p90:Math.round(t[108])};});console.log('SCROLL-MS '+JSON.stringify(smooth));
   console.log('MEMORY '+(quiet('shell','dumpsys','meminfo',PKG).match(/TOTAL PSS:\s+\d+/)||[''])[0]);p.close();
 };
@@ -140,9 +140,9 @@ parts.speed=async()=>{
     if(name==='this'){await p.call('Profiler.enable');await p.call('Profiler.start');await p.run(async()=>{for(const t of ['tools','settings','insights','home','tools','settings','insights','home']){window.invalidateAfaqTabs?.();goTab(t);await new Promise(r=>setTimeout(r,120));}return 1;});
       const {profile}=(await p.call('Profiler.stop')).result,by={},dt=profile.timeDeltas,node=new Map(profile.nodes.map(n=>[n.id,n]));profile.samples.forEach((id,i)=>{const f=node.get(id).callFrame,k=(f.functionName||'(anon)')+' '+f.url.split('/').pop()+':'+(f.lineNumber+1);by[k]=(by[k]||0)+dt[i]/1000;});
       console.log('PROFILE '+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>k+'='+Math.round(v)).join(' | '));}
-    p.close();const starts=[];for(let i=0;i<3;i++){const o=start();p=await page();await until(p,()=>document.readyState==='complete');await sleep(600);
-      starts.push((o.match(/TotalTime: (\d+)/)||[])[1]+' '+await p.run(()=>{const n=performance.getEntriesByType('navigation')[0],f=performance.getEntriesByName('first-contentful-paint')[0];return 'paint '+Math.round(f?.startTime||0)+' dom '+Math.round(n.domContentLoadedEventEnd)+' load '+Math.round(n.loadEventEnd);}));p.close();}
-    sum[name]={tabs,tap,starts};console.log('SPEED '+name+' '+JSON.stringify(sum[name]));
+    console.log('SPEED '+name+' '+JSON.stringify({tabs,tap}));p.close();const starts=[];for(let i=0;i<3;i++){const o=start();p=await page();await until(p,()=>document.readyState==='complete');await sleep(600);
+      starts.push((o.match(/TotalTime: (\d+)/)||[])[1]+' '+await p.run(()=>{const n=performance.timing,f=performance.getEntriesByName('first-contentful-paint')[0];return 'paint '+Math.round(f?.startTime||0)+' dom '+(n.domContentLoadedEventEnd-n.navigationStart)+' load '+(n.loadEventEnd-n.navigationStart);}));p.close();}
+    sum[name]=starts;console.log('SPEED start '+name+' '+JSON.stringify(starts));
   }
 };
 
