@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       # [loop] in the commit message: the same parts on more machines, for a fault that comes and goes
       matrix:
-        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"tallslide","api":35,"n":1},{"part":"tallslide","api":35,"n":2},{"part":"tallslide","api":35,"n":3},{"part":"tallslide","api":35,"n":4},{"part":"tallold","api":35,"n":1},{"part":"tallold","api":35,"n":2},{"part":"tallold","api":35,"n":3},{"part":"tallold","api":35,"n":4},{"part":"tallfade","api":35,"n":1},{"part":"tallfade","api":35,"n":2},{"part":"tallfade","api":35,"n":3},{"part":"tallfade","api":35,"n":4},{"part":"tallrise","api":35,"n":1},{"part":"tallrise","api":35,"n":2},{"part":"tallrise","api":35,"n":3},{"part":"tallrise","api":35,"n":4}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35}]') }}
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35},{"part":"sheets","api":35,"n":2},{"part":"sheets","api":35,"n":3},{"part":"sheets","api":35,"n":4},{"part":"sheets","api":34,"n":5},{"part":"sheets","api":34,"n":6},{"part":"plans","api":34,"n":2},{"part":"screens","api":35,"n":2}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34},{"part":"plans","api":35},{"part":"sheets","api":35}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

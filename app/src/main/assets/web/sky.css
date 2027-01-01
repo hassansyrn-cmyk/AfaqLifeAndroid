@@ -418,7 +418,7 @@ html[lang=en] .bk i{font-family:'Readex Pro',sans-serif;font-size:14.5px;line-he
 .hb-add{margin:28px 0 12px}.hb-pool{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}.hb-pool button{display:inline-flex;align-items:center;gap:9px;min-height:48px;border-radius:17px;padding:0 16px;background:var(--surface);font-size:15px;box-shadow:var(--shadow-soft)}.hb-pool .si{width:20px;height:20px;color:var(--primary)}.hb-pool .own{background:var(--accent-soft);color:var(--primary);font-weight:500}
 
 /* ---------- paywall ---------- */
-/* a whole page appears in place: sliding a layer as tall as the screen can bring weak graphics down */
+/* sheets rise a little and fade in (afaq-v2.css), and a whole page only fades: sliding a tall layer in from below the screen can bring weak graphics down */
 .v2-sheet.pw-sheet{padding:0!important;border-radius:0!important;max-height:100dvh;height:100dvh;overflow-y:auto;transform:none!important;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}.v2-sheet.pw-sheet.show{opacity:1;pointer-events:auto}.pw-sheet .grab{display:none}
 .pw-hero{position:relative;overflow:hidden;border-radius:0!important;margin:0;color:#FBFCFA;text-align:start;padding:calc(10px + env(safe-area-inset-top)) 22px 0!important;background:linear-gradient(180deg,var(--top),var(--mid) 46%,var(--low) 76%,var(--horizon) calc(100% - 4px),var(--bg) calc(100% - 4px))!important}
 .pw-hero:before,.pw-hero:after{display:none!important}

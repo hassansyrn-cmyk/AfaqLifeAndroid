@@ -168,25 +168,16 @@ const loop=async(list,look=true,apk=NEW)=>{
 };
 const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
 parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
-/* the tall sheets, five times each, with different ways to open */
-const TALL=(css,apk=NEW)=>async()=>{
-  const list=require('./sheets.cjs').filter(x=>['hub','garden','dates','prayer','ramadan'].includes(x[0]));let p=await freshStart(apk);p=await withData(p);
-  await p.run(c=>{const s=document.createElement('style');s.textContent=c;document.head.append(s);return 1;},css);
-  for(let round=1;round<=6;round++)for(const [n,...fns] of list){
-    for(const f of fns){await p.run(f).catch(()=>0);await sleep(900);}const open=await p.run(()=>!!document.querySelector('.v2-sheet.show'));
-    execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);return 1;});await sleep(700);console.log('TALL '+round+' '+n+(open?'':' NOT-OPEN'));
-  }
-  p.close();
-};
-parts.tallslide=TALL('');parts.tallold=TALL('',OLD);
-parts.tallfade=TALL('.v2-sheet{transform:none!important;opacity:0;transition:opacity .28s!important}.v2-sheet.show{opacity:1}');
-parts.tallrise=TALL('.v2-sheet{transform:translateY(28px);opacity:0;transition:transform .34s,opacity .24s!important}.v2-sheet.show{transform:none;opacity:1}');
-/* every sheet of the app, twice */
+/* every sheet of the app, three times: closed with the back button, then by pulling it down */
 parts.sheets=async()=>{
   const list=require('./sheets.cjs');let p=await freshStart(NEW);p=await withData(p);
-  for(let round=1;round<=2;round++)for(const [n,...fns] of list){
+  for(let round=1;round<=3;round++)for(const [n,...fns] of list){
     let open=false;try{for(const f of fns){await p.run(f);await sleep(900);}open=await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));}catch(e){console.log('SHEET '+n+' '+String(e.message).split('\n')[0]);}
     execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});
+    /* pulled down from just under its top edge */
+    const at=round===2&&open?await p.run(()=>{const e=[...document.querySelectorAll('.v2-sheet.show')].pop();if(!e||e.classList.contains('pw-sheet'))return 0;e.scrollTop=0;const r=e.getBoundingClientRect(),d=devicePixelRatio;return [r.left+r.width/2,r.top+12].map(v=>Math.round(v*d));}):0;
+    if(at){const top=+(quiet('shell','dumpsys','window').match(/statusBars[^\n]*frame=\[0,0\]\[\d+,(\d+)\]/)||[])[1]||0;await clearDialogs();quiet('shell','input','swipe',String(at[0]),String(at[1]),String(at[0]),String(at[1]+900),'450');await sleep(800);
+      if(await p.run(()=>!!document.querySelector('.v2-sheet.show')))console.log('SHEET pull '+n+' stayed '+at+' '+top);}
     for(let i=0;i<3&&await p.run(()=>!!document.querySelector('.v2-sheet.show,.sk-stage'));i++){await back();await sleep(800);}
     const shut=await p.run(()=>!document.querySelector('.v2-sheet.show,.sk-stage'));console.log('SHEET '+round+' '+n+(open?' opened':' NOT-OPEN')+(shut?' closed':' NOT-CLOSED'));if(!shut)failed++;
     await p.run(()=>{for(let i=0;i<5&&afaqCloseTopSheet();i++);goTab('home');return 1;});await sleep(500);
