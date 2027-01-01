@@ -71,8 +71,11 @@ jobs:
           profile: pixel_6
           disable-animations: false
           ram-size: 3072M
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -cores 2 -no-snapshot -noaudio -no-boot-anim
-          script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}
+          emulator-options: -no-window -gpu off -feature -Vulkan -cores 2 -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb shell getprop ro.hardware.egl
+            adb shell getprop ro.hardware.vulkan
+            node tests/device.cjs old.apk new.apk ${{ matrix.part }}
       - name: What the machine says when the emulator itself died
         if: failure()
         run: |
