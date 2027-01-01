@@ -1,0 +1,40 @@
+name: Afaq screen check
+# Every push to the polish branch: the existing interface suites and a picture of every screen.
+on:
+  push:
+    branches: [feature/afaq-polish-27]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: polish-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suites:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [oasis, journey, mobile, nav-shots]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.55.1
+      - run: node tests/horizon.cjs && node tests/ramadan.cjs && node tests/${{ matrix.suite }}.cjs
+  tour:
+    strategy:
+      fail-fast: false
+      matrix:
+        sets: ['fresh-ar,fresh-en', 'fresh-dark,fresh-small', 'used-ar', 'used-en', 'used-dark', 'used-small,used-tablet', 'used-font,used-font-en', 'pro-ar,pro-en']
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save playwright@1.55.1
+      - run: node tests/tour.cjs '${{ matrix.sets }}'
+        env:
+          LOGSHOTS: '1'
