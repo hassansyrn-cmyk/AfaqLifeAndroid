@@ -44,12 +44,9 @@ jobs:
     needs: build
     strategy:
       fail-fast: false
+      # [loop] in the commit message: the Pro page again and again, beside the other screens without it
       matrix:
-        include:
-          - {part: upgrade, api: 34}
-          - {part: screens, api: 35}
-          - {part: outside, api: 34}
-          - {part: speed, api: 34}
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[loop]') && '[{"part":"plans","api":35,"n":1},{"part":"plans","api":35,"n":2},{"part":"plans","api":35,"n":3},{"part":"others","api":35,"n":1},{"part":"others","api":35,"n":2},{"part":"others","api":35,"n":3},{"part":"plans","api":34,"n":1},{"part":"plansblind","api":35,"n":1},{"part":"plansblind","api":35,"n":2}]' || '[{"part":"upgrade","api":34},{"part":"screens","api":35},{"part":"outside","api":34},{"part":"speed","api":34}]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -73,3 +70,8 @@ jobs:
           disable-animations: false
           ram-size: 3072M
           script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}
+      - name: What the machine says when the emulator itself died
+        if: failure()
+        run: |
+          free -m
+          sudo dmesg | grep -iE "segfault|killed process|out of memory|qemu|trap|general protection" | tail -20

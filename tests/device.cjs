@@ -156,6 +156,20 @@ parts.speed=async()=>{
   }
 };
 
+/* the same screens again and again: does one of them stop the phone? */
+const loop=async(list,look=true)=>{
+  let p=await freshStart(NEW);p=await withData(p);const mem=()=>(quiet('shell','dumpsys','meminfo',PKG).match(/Graphics:\s+\d+|TOTAL PSS:\s+\d+/g)||[]).join(' ');
+  console.log('LOOP start '+mem());
+  for(let i=1;i<=15;i++)for(const [n,f] of list){
+    await p.run(f);await sleep(1300);if(look)execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<28});await back();await sleep(900);
+    adb('shell','true');console.log('LOOP '+i+' '+n+(i%5?'':' '+mem()));
+  }
+  check('no script errors',!p.errors.length);p.close();
+};
+const PLANS=[['plans',()=>{afaqOpenPaywall('settings');return 1;}]];
+parts.plans=()=>loop(PLANS);parts.plansblind=()=>loop(PLANS,false);
+parts.others=()=>loop([['harvest',()=>{window.skyHarvest();return 1;}],['opening',()=>{goTab('home');window.skyOpenDay();return 1;}]]);
+
 let finished=false;process.on('exit',()=>{if(!finished){console.log('DEVICE ERROR stopped early');process.exitCode=1;}});
 (async()=>{
   await parts[PART]();finished=true;
