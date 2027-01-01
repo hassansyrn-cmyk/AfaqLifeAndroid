@@ -15,7 +15,7 @@ function seed(lang){
     habits_sel:['water','reading','walk','quran'],
     habit_prog:{water:days(i=>i%7!==5),reading:days(i=>i<9||i%3),walk:days(i=>i%2),quran:days(i=>i<5||i%4!==0)},
     habit_sched:{water:{freq:'daily',tod:'any',remind:'09:00'},reading:{freq:'daily',tod:'evening',remind:'21:00'},walk:{freq:'daily',tod:'morning',remind:'07:00'},quran:{freq:'daily',tod:'any',remind:''}},
-    xp:340,streak:{last:ago(1),count:8,longest:14},checkin:ago(1),activity_log:log,mood_history:moods,focus_log:focus,
+    xp:340,daily_visits_v2:Object.fromEntries(Array.from({length:30},(_,i)=>i+1).filter(i=>i!==12).map(i=>[ago(i),true])),daily_visit_xp_v2:{[ago(0)]:true},streak:{last:ago(1),count:11,longest:18},checkin:ago(1),activity_log:log,mood_history:moods,focus_log:focus,
     water:{date:ago(0),cups:3},hz_first:ago(40),hz_last:ago(1),hz_offer:'2099-01-01',v2_last_level:9,
     todos_v14:ar?[{id:1,text:'تجديد رخصة القيادة',done:false},{id:2,text:'الاتصال بالوالدة',done:true}]:[{id:1,text:'Renew driving licence',done:false},{id:2,text:'Call mum',done:true}],
     goals:[{title:ar?'قراءة 12 كتابًا هذا العام':'Read 12 books this year',date:'2027-12',milestones:[{text:ar?'كتاب يناير':'January book',done:true},{text:ar?'كتاب فبراير':'February book',done:false}]}],
@@ -41,7 +41,7 @@ Object.assign(SETS,{
 const SCREENS=['habit','habit-stats','pro-challenges','flex-week','mood','water','pomodoro','breathing','todos','routine','journal','gratitude','reflection','goals','weekly','reading','library','tips-library','daily-tip','affirmations','challenge','wheel','life-areas','matrix','programs','habit-builder','onboarding','stats','achievements'];
 const SHEETS=[['quickadd',()=>skyAdd()],['mode',()=>document.querySelector('[data-sky=mode]').click()],['rhythm',()=>skyRhythm()],['mood',()=>skyMood()],['habit',()=>skyHabit('reading')],['day',()=>skyDay(dateKeyOffset(1))],['trial',()=>document.querySelector('[data-lab=new]')?.click()||(goTab('insights'),document.querySelector('[data-lab=new]').click())],
   ['hub',()=>hzOpen('hub')],['garden',()=>hzOpen('garden')],['dates',()=>afaqDates()],['rescue',()=>afaqP4Rescue()],['schedule',()=>afaqP3Schedule('reading')],['prayer',()=>afaqP4PrayerSetup()],['buildday',()=>afaqP4BuildDay()],['shifts',()=>afaqP4ShiftSetup()],
-  ['paywall',()=>afaqOpenPaywall('settings')],['paywall-habits',()=>afaqOpenPaywall('habits')],['paywall-shift',()=>afaqOpenPaywall('shifts')],['ramadan',()=>AfaqMonth.dashboard()]];
+  ['paywall',()=>afaqOpenPaywall('settings')],['paywall-habits',()=>afaqOpenPaywall('habits')],['paywall-shift',()=>afaqOpenPaywall('shifts')],['paywall-launch',()=>afaqOpenPaywall('launch')],['ramadan',()=>AfaqMonth.dashboard()],['compare',()=>hzOpen('compare')],['widgets',()=>document.querySelector('[data-x=tool][data-id=widget]').click()]];
 /* full-screen moments: each step is pressed like a person would */
 const MOMENTS=[['open',()=>skyOpenDay(),['[data-next]','[data-next]','[data-next]']],['close',()=>skyCloseDay(),['[data-next]','[data-next]','[data-next]']],['harvest',()=>skyHarvest(),['.next','.next','.next','.next','.next']],['two',()=>document.querySelector('[data-two]')?.click(),[]]];
 const audit=lang=>{

@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [oasis, journey, mobile, nav-shots]
+        suite: [first, daily, offers, screens]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -19,12 +19,7 @@ jobs:
       - name: Check mobile layouts
         run: |
           npm install --no-save playwright@1.55.1
-          node tests/${{ matrix.suite }}.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screens-${{ matrix.suite }}
-          path: captures/*.png
+          node tests/flows.cjs ${{ matrix.suite }}
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -47,33 +42,6 @@ jobs:
           name: afaq-ramadan-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
-  emulator:
-    runs-on: ubuntu-latest
-    needs: verify
-    timeout-minutes: 14
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: afaq-ramadan-debug
-          path: app/build/outputs/apk/debug
-      - name: Allow the runner user to use KVM
-        run: sudo setfacl -m u:"$USER":rw /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          script: bash tests/android-smoke.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: android-smoke
-          path: device/
           retention-days: 7
   partner:
     runs-on: ubuntu-latest

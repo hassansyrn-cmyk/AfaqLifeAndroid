@@ -35,8 +35,6 @@
 .hz-sheet:focus{outline:none}
 .v2-today{background:linear-gradient(90deg,#082a2890,#103833db),#173d35 url(horizon.webp) left center/cover no-repeat}
 .v2-today:after{opacity:.08}
-.pw-sheet[data-source=launch] .pw-feats,.pw-sheet[data-source=launch] .pw-sun{display:none}
-.pw-sheet[data-source=launch] .pw-hero{padding:18px;background:linear-gradient(90deg,#0e312eaa,#092b27c9),url(horizon.webp) center/cover}
 #hzHome{order:-1;margin:0}
 .v2-home>.v2-hello,.v2-home>.v2-chips,.v2-home>.v2-today{order:-2}
 @media(max-height:780px){#hzCompare .art{min-height:95px;padding:12px}#hzCompare td,#hzCompare th{padding:6px 3px}#hzCompare table{margin:9px 0}}
@@ -89,9 +87,6 @@
 #dateOptions .switch{display:inline-block}
 #dateStatus,#dateHabits,#dateOptions{display:grid;gap:10px;margin:16px auto}
 [data-theme=dark] .hero-title,[data-theme=dark] .v2-hello h1,[data-theme=dark] .screen>h1,[data-theme=dark] .topbar h1{background:none!important;color:#fff8e8!important;-webkit-text-fill-color:#fff8e8!important}
-.pw .pw-feats{grid-template-columns:1fr}
-.pw .pw-feat{min-width:0}
-.pw .pw-plan{flex-wrap:wrap}
 .v2-today-top>div:only-child,.v2-today-top>div:last-child{min-width:0}
 .hz button,.v2-sheet button,.nav-btn{overflow-wrap:anywhere;white-space:normal}
 :focus-visible{outline:3px solid #ba812b;outline-offset:2px}
@@ -107,16 +102,8 @@
 .orchard i:before{content:"";position:absolute;width:32px;height:72%;top:-5px;left:-14px;background:linear-gradient(115deg,#bdd67c,#3b885c 58%,#184a3e);border-radius:50% 50% 42% 42%;box-shadow:inset 3px 1px 3px #f4db8659,2px 4px 5px #061e2d44}
 .orchard i:nth-child(3n):before{background:linear-gradient(120deg,#f2dc9d,#ca913b 65%,#765d37)}
 .hz .start-art{isolation:isolate}
-.pw-hero h2{line-height:1.35}
-.pw-plan-txt{flex:1 1 125px;min-width:0}
 
 [data-theme=dark] .topbar .title{color:#fff8e8!important}
-.pw-sheet .pw-hero{padding:10px 16px;background:linear-gradient(90deg,#0e312eb8,#092b27e0),url(horizon.webp) center/cover}
-.pw-sheet .pw-hero h2{font-size:1.3rem;line-height:1.45;margin:0}
-.pw .pw-feat{display:flex;align-items:center;flex-direction:row;gap:10px;padding:2px;background:none;border:none}
-.pw .pw-feat .icon{flex:none}
-.pw .pw-plans{padding-top:10px}
-.pw-plan-txt small{white-space:normal;line-height:1.5}
 .v2-mini .mv.empty{font-size:1rem;white-space:normal}
 .v2-plan{display:flex;flex-wrap:wrap;justify-content:center}
 .v2-plan-item{flex:1 1 2.8rem;min-width:40px;max-width:42%;overflow-wrap:anywhere}

@@ -42,8 +42,15 @@ jobs:
           retention-days: 7
   device:
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: upgrade, api: 34}
+          - {part: screens, api: 35}
+          - {part: outside, api: 34}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,9 +65,10 @@ jobs:
         run: sudo setfacl -m u:"$USER":rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
           disable-animations: false
-          script: node tests/device.cjs old.apk new.apk
+          ram-size: 3072M
+          script: node tests/device.cjs old.apk new.apk ${{ matrix.part }}

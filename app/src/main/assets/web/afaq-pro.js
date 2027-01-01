@@ -121,7 +121,7 @@ function paywallHtml(source){
     <header class="pw-hero" id="pwHero"><div class="pw-top"><button type="button" class="pw-x" aria-label="${L('إغلاق', 'Close')}" onclick="afaqCloseTopSheet()">${SI('close')}</button><button type="button" class="pw-link" onclick="afaqProRestore()">${L('استعادة المشتريات', 'Restore purchases')}</button></div>
       <small>${L('آفاق برو', 'Afaq Pro')}</small><h2>${head[0]}</h2><p>${head[1]}</p>${window.SKY.dunes()}</header>
     <div class="pw-in">
-      ${n >= 14 ? `<p class="pw-you">${L(`سجّلت ${n} يومًا في آفاق. برو يقرؤها كلها من اليوم الأول.`, `You have logged ${n} days in Afaq. Pro reads them all from day one.`)}</p>` : ''}
+      ${n >= 14 ? `<p class="pw-you">${L(`سجّلت ${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يومًا'} في آفاق. مع برو ترى كل ما تقوله هذه الأيام.`, `You have logged ${n} days in Afaq. With Pro you see everything they say.`)}</p>` : ''}
       <ul class="pw-feats">${list.slice(0, 6).map(f => `<li>${SI(f[1])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}<li>${SI('sparkle')}<span><b>${L('بلا إعلانات، مع كل الألوان والبرامج', 'No ads, with every colour and program')}</b></span></li></ul>
       <div id="pwTrial">${trialLine()}</div>
       <p class="pw-free"><b>${L('يبقى مجانيًا دائمًا:', 'Always free:')}</b> ${L('خمس عادات، وخطة يومك، ومواقيت الصلاة، وافتتاح اليوم وختامه، وخطة رمضان، والمكتبة كاملة.', 'five habits, your day plan, prayer times, opening and closing the day, the Ramadan plan and the whole library.')}</p>

@@ -33,8 +33,10 @@ function compare(){
   if(pro()) return;
   const rows=[
     [tr('العادات','Habits'),'5',tr('بلا حدود','Unlimited')],
-    [tr('الجدول','Schedule'),tr('دوام وإجازة','Work & rest'),tr('مناوبات متكررة','Rotating shifts')],
-    [tr('التقدّم','Progress'),tr('أساسي','Basic'),tr('تحليل معمّق','Deep insights')],
+    [tr('خطة اليوم','Day plan'),tr('دوام وإجازة','Work and days off'),tr('مناوبات متكررة','Rotating shifts')],
+    [tr('تجارب على نفسك','Personal trials'),tr('واحدة في الشهر','One a month'),tr('بلا حدود','Unlimited')],
+    [tr('قراءة بياناتك','Your insights'),tr('أبرزها','Highlights'),tr('كلها، وتقرير السنة','All, plus the year report')],
+    [tr('الإعلانات','Ads'),tr('شريط صغير','Small banner'),tr('بلا إعلانات','None')],
   ];
   const copy='<button type="button" class="hz-close" data-hz="dismiss" aria-label="'+tr('إغلاق','Close')+'">×</button>'+art(tr('آفاق برو','Afaq Pro'),tr('روتين يتكيّف مع يومك','A routine that adapts'))+
     '<p>'+tr('تتبدّل مناوباتك؟ دع آفاق يرتّب عاداتك حول أوقات عملك وراحتك.','Changing shifts? Fit your habits around work and days off.')+'</p>'+

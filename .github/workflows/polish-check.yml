@@ -1,5 +1,5 @@
 name: Afaq screen check
-# Every push to the polish branch: the existing interface suites and a picture of every screen.
+# Every push to the polish branch: what a person can do in the app, and a picture of every screen.
 on:
   push:
     branches: [feature/afaq-polish-27]
@@ -10,20 +10,20 @@ concurrency:
   group: polish-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  suites:
-    if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
+  flows:
     strategy:
       fail-fast: false
       matrix:
-        suite: [oasis, journey, mobile, nav-shots]
+        part: [first, daily, offers, screens]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node tests/sky-core.cjs && node tests/horizon.cjs && node tests/ramadan.cjs
       - run: npm install --no-save playwright@1.55.1
-      - run: node tests/sky-core.cjs && node tests/horizon.cjs && node tests/ramadan.cjs && node tests/${{ matrix.suite }}.cjs
+      - run: node tests/flows.cjs ${{ matrix.part }}
   tour:
     strategy:
       fail-fast: false

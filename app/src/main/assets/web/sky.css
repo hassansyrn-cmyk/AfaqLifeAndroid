@@ -509,3 +509,4 @@ body[data-screen=pomodoro] #screen-pomodoro .ring-outer{width:264px;height:264px
 :is(#screen-pomodoro,#screen-water,#screen-todos).active{display:flex;flex-direction:column}:is(#screen-pomodoro,#screen-water,#screen-todos)>*{flex:none}:is(#screen-pomodoro,#screen-water,#screen-todos)>.widget-hint-banner{order:9;margin:22px 0 0}
 #pomoDurationChips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px}#pomoDurationChips::-webkit-scrollbar{display:none}#pomoDurationChips>*{flex:none}#customTimeChip{background:var(--surface)!important;color:var(--primary)!important}
 #screen-daily-tip .hero-sub{display:none}#tipActions{margin:14px 0 18px}
+.widget-hint-banner:not([style*="none"]){display:grid!important;grid-template-columns:46px minmax(0,1fr);gap:10px 12px;align-items:center}.widget-hint-banner .wh-btn{grid-column:1/-1;width:100%}
