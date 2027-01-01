@@ -57,7 +57,7 @@ const seed=()=>{
   return Object.keys(data).length;
 };
 const snapshot=()=>{const E=AFAQ_P3,all={};for(const k of Object.keys(localStorage).sort())all[k]=localStorage.getItem(k);
-  return {all,ids:E.selected(),streak:E.selected().map(E.streak),best:E.selected().map(E.bestStreak),strength:E.selected().map(E.strength),today:E.selected().map(id=>!!E.doneOn(id,dateKey())),pro:typeof afaqIsPro==='function'&&afaqIsPro()};};
+  return {all,ids:E.selected(),streak:E.selected().map(E.streak),best:E.selected().map(E.bestStreak),strength:E.selected().map(E.strength),today:E.selected().map(id=>!!E.doneOn(id,dateKeyOffset(0))),pro:typeof afaqIsPro==='function'&&afaqIsPro()};};
 (async()=>{
   adb('wait-for-device');quiet('root');await sleep(3000);adb('wait-for-device');quiet('shell','setprop','persist.sys.timezone','Asia/Dubai');quiet('shell','input','keyevent','82');
   quiet('uninstall',PKG);
@@ -66,7 +66,7 @@ const snapshot=()=>{const E=AFAQ_P3,all={};for(const k of Object.keys(localStora
   check('old version is 2.6.0',/versionName=2\.6\.0/.test(adb('shell','dumpsys','package',PKG)));
   await p.run(seed);await p.run(()=>{location.reload();return 1;});await sleep(1500);p.close();p=await page();await until(p,()=>!!window.AFAQ_P3&&AFAQ_P3.selected().length===4);await sleep(3000);
   /* the old version writes by itself: a habit done today and a notification plan */
-  await p.run(()=>{AFAQ_P3.setDone('water',dateKey(),true);AFAQ_P3.refreshAll();return 1;});await sleep(1500);
+  await p.run(()=>{AFAQ_P3.setDone('water',dateKeyOffset(0),true);AFAQ_P3.refreshAll();return 1;});await sleep(1500);
   const before=await p.run(snapshot);shot('old-home');p.close();
   console.log('OLD '+JSON.stringify({ids:before.ids,streak:before.streak,best:before.best,today:before.today,keys:Object.keys(before.all).length}));
   quiet('shell','am','force-stop',PKG);
