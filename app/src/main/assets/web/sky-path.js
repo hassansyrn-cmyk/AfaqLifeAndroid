@@ -222,9 +222,14 @@ function buildMonth(){
     '<div class="m-dow" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<span>'+new Date(2024,0,7+(ws+i)%7,12).toLocaleDateString(AR()?'ar-EG-u-nu-latn':'en-GB',{weekday:'narrow'})+'</span>').join('')+'</div>'+
     '<div class="m-grid">'+'<i></i>'.repeat(pad)+keys.map(k=>{const s=dayScore(k);return '<button type="button" data-day="'+k+'" class="'+(k===today?'now':'')+'" '+(s.future?'disabled':'')+' aria-label="'+esc(S().dayName(k,{day:'numeric',month:'long'})+(s.due?': '+s.done+'/'+s.due:''))+'">'+window.skyTile(k,s)+'<span>'+(+k.slice(8))+'</span></button>';}).join('')+'</div></section>';
 }
-function yearSky(){
+function yearCells(){
   const pro=window.afaqIsPro(),n=pro?52:15,start=keyAdd(E.weekStart(todayKey()),-7*(n-1));let cells='';
   for(let i=0;i<n*7;i++){const k=keyAdd(start,i),s=dayScore(k);cells+='<i style="'+(s.future?'opacity:0':s.rate===null?'':'background:'+C.lightAt(s.rate*.95+.04))+'"></i>';}
+  return cells;
+}
+function yearSky(){
+  // One full column reserves all seven rows so fast scrolling never jumps.
+  const pro=window.afaqIsPro(),n=pro?52:15,cells='<i></i>'.repeat(7);
   return '<section class="sk-year"><div class="sk-h"><h2>'+(pro?t('سنتك في السماء','Your year in the sky'):t('آخر 15 أسبوعًا','The last 15 weeks'))+'</h2></div><div class="y-wrap"><div class="y-grid" style="--n:'+n+'">'+cells+'</div></div><div class="sk-key"><span>'+t('ليل','Night')+'</span><em style="background:linear-gradient('+(AR()?270:90)+'deg,'+[0,.2,.4,.6,.8,1].map(C.lightAt).join(',')+')"></em><span>'+t('يوم كامل','Full day')+'</span></div>'+(pro?'':'<button type="button" class="sk-more" data-pay="year">'+I('lock')+'<span>'+t('شاهد سنة كاملة من أيامك','See a full year of your days')+'</span><em>'+t('برو','Pro')+'</em></button>')+'</section>';
 }
 
@@ -264,13 +269,13 @@ function renderPath(){
     '<section class="sk-tell"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div>'+(r.list.length?r.list.slice(0,4).map(noteHtml).join(''):'<p class="sk-empty">'+(r.need?t('بعد '+nDays(r.need)+' من التسجيل تظهر أول ملاحظة من أيامك.','Your first finding appears after '+nDays(r.need)+' of logging.'):t('أيامك متوازنة، ولم نجد نمطًا واضحًا بعد.','Your days are even; no clear pattern yet.'))+'</p>')+
       (r.locked?'<button type="button" class="sk-more" data-pay="insights">'+I('lock')+'<span>'+t('وجدنا '+S().count(r.locked,'نمطًا آخر','نمطين آخرين','أنماط أخرى','نمطًا آخر','more pattern')+' في أيامك','We found '+r.locked+' more pattern'+(r.locked>1?'s':'')+' in your days')+'</span><em>'+t('برو','Pro')+'</em></button>':'')+'</section>'+
     trialCard()+'<section class="sk-habits"><div class="sk-h"><h2>'+t('عاداتك في 30 يومًا','Habits over 30 days')+'</h2><button type="button" class="sk-link" data-sky="habits">'+t('تعديل','Edit')+'</button></div>'+habitRows()+'</section>'+
-    '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section><div class="sk-year-slot" style="min-height:180px"></div>'+
+    '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section>'+yearSky()+
     '<div class="sk-tiles2"><button type="button" onclick="go(\'achievements\')">'+I('medal')+'<b>'+t('شاراتك','Badges')+'</b></button><button type="button" onclick="go(\'pro-challenges\')">'+I('flag')+'<b>'+t('التحديات','Challenges')+'</b></button></div></div></div></div>';
   w.dataset.skyStamp=stamp;
   w.dataset.skyMonth=String(monthOff);
   // Let the calendar paint first. A replaced month view must not receive old year data.
-  const slot=w.querySelector('.sk-year-slot');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const slot=w.querySelector('.y-grid');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
     if(!slot.isConnected)return;
     syncCache();
     if(w.dataset.skyStamp!==stamp){
@@ -278,10 +283,10 @@ function renderPath(){
       else delete w.dataset.skyStamp;
       return;
     }
-    slot.outerHTML=yearSky();
+    slot.innerHTML=yearCells();
     const y=w.querySelector('.y-wrap');
     if(y&&!AR())y.scrollLeft=100000;
-  }));
+  },0)));
 }
 window.renderInsights=renderPath;
 

@@ -23,7 +23,7 @@ parts.horizon=async b=>{
   await tap('.sky-routes [data-sky=garden]');await shot('night');
   assert.equal(await p.locator('.orchard').getAttribute('data-phase'),'night');await s.closeAll();
   await tap('.sky-routes [data-sky=dates]');await shot('dates');await s.closeAll();
-  await tap('[data-sky=hideWeek]');await p.evaluate(()=>{goTab('insights');if(!document.querySelector('.sk-month')||document.querySelector('.sk-year'))throw Error('calendar must paint first')});await p.waitForSelector('.sk-year');await shot('path');
+  await tap('[data-sky=hideWeek]');await p.evaluate(()=>{goTab('insights');if(!document.querySelector('.sk-month')||document.querySelectorAll('.y-grid i').length!==7)throw Error('calendar must paint first')});await p.waitForSelector('.y-grid i:nth-child(105)',{state:'attached'});await shot('path');
   await p.evaluate(()=>{const grid=document.querySelector('.sk-month'),charts=document.querySelector('.sk-trendbox');
     grid.querySelector('[data-mo="1"]').click();
     if(grid.isConnected||!charts?.isConnected)throw Error('month-only refresh');
