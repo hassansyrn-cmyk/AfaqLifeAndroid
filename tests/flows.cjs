@@ -7,10 +7,12 @@ parts.horizon=async b=>{
  const fs=require('node:fs');fs.mkdirSync('review',{recursive:true});
  for(const lang of ['ar','en']){
   const s=await open(b,{lang}),{p,tap}=s;
+  const noon=await p.evaluate(()=>{const d=new Date();d.setHours(12,0,0,0);return d.getTime()});
+  await p.clock.setFixedTime(noon);
   const shot=async name=>{await p.waitForTimeout(620);await p.screenshot({path:'review/'+lang+'-'+name+'.png'});};
   assert.equal(await p.locator('.sky-week').count(),0);
   await p.evaluate(()=>{setData(P+'hz_first',dateKeyOffset(2));SKY.clock=()=>720;skyRender()});
-  await p.evaluate(`setData(K.HABIT_PROG,{water:${days(1,8)},reading:${days(1,4)},walk:${days(1,2)}});AFAQ_P3.bust();AFAQ_P3.refreshAll();skyRender()`);
+  await p.evaluate(`setData(K.HABIT_PROG,{water:${days(1,34,i=>i<=8||i===34)},reading:${days(1,4)},walk:${days(1,2)}});AFAQ_P3.bust();AFAQ_P3.refreshAll();skyRender()`);
   await p.evaluate(()=>document.fonts.ready);
   await shot('today');await p.locator('.sky-week').evaluate(e=>e.scrollIntoView({block:'center'}));await shot('week');
   assert.equal(await p.locator('.sky-days span').count(),7);
@@ -22,7 +24,12 @@ parts.horizon=async b=>{
   assert.equal(await p.locator('.orchard').getAttribute('data-phase'),'night');await s.closeAll();
   await tap('.sky-routes [data-sky=dates]');await shot('dates');await s.closeAll();
   await tap('[data-sky=hideWeek]');await p.evaluate(()=>{goTab('insights')});await shot('path');
-  await p.evaluate(()=>{goTab('home');skyRender()});assert.equal(await p.locator('.sky-week').count(),0);
+  await p.evaluate(()=>{const grid=document.querySelector('.sk-month'),charts=document.querySelector('.sk-trendbox');
+    grid.querySelector('[data-mo="1"]').click();
+    if(grid.isConnected||!charts?.isConnected)throw Error('month-only refresh');
+    goTab('home');setData(K.HABIT_PROG,{});AFAQ_P3.bust();goTab('insights');
+    if(document.querySelector('.sk-trendbox'))throw Error('stale progress');
+    goTab('home');skyRender()});assert.equal(await p.locator('.sky-week').count(),0);
   await s.done();
  }
  const fresh=await open(b,{fresh:true});await fresh.p.waitForTimeout(700);

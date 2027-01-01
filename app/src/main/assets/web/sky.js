@@ -134,7 +134,7 @@ function nextEvent(p,now,asleep){
   if(asleep)return {big:fmt(w.wake),small:t('موعد استيقاظك','Your waking time')};
   return {big:span(w.sleep-now),small:t('حتى موعد نومك','until your bedtime')};
 }
-const MODES=()=>({work:[t('يوم دوام','Work day'),'work'],off:[t('يوم إجازة','Day off'),'sun'],tired:[t('يوم مخفّف','Light day'),'leaf'],travel:[t('يوم سفر','Travel day'),'plane'],excused:[t('يوم معذور','Excused day'),'shield'],ramadan:[t('رمضان','Ramadan'),'moon'],night:[t('مناوبة ليلية','Night shift'),'moon'],morning:[t('دوام صباحي','Morning shift'),'work'],evening:[t('دوام مسائي','Evening shift'),'work'],busy:[t('يوم مزدحم','Busy day'),'zap'],exam:[t('يوم امتحان','Exam day'),'book-open']});
+const MODES=()=>({work:[t('يوم دوام','Work day'),'work'],off:[t('يوم إجازة','Day off'),'sun'],tired:[t('يوم مخفّف','Light day'),'leaf'],travel:[t('يوم سفر','Travel day'),'plane'],excused:[t('يوم راحة بعذر','Excused day'),'shield'],ramadan:[t('رمضان','Ramadan'),'moon'],night:[t('مناوبة ليلية','Night shift'),'moon'],morning:[t('دوام صباحي','Morning shift'),'work'],evening:[t('دوام مسائي','Evening shift'),'work'],busy:[t('يوم مزدحم','Busy day'),'zap'],exam:[t('يوم امتحان','Exam day'),'book-open']});
 
 /* ---------- Today ---------- */
 let arrived=false,justDone='',hintNext='';
@@ -166,7 +166,7 @@ function nowCard(s){
   if(!p.items.length)return '<section class="sk-now"><div class="n-body"><small>'+t('ابدأ من هنا','Start here')+'</small><h2>'+t('أضف خطوتك الأولى','Add your first step')+'</h2><p>'+t('عادة واحدة صغيرة تكفي لليوم.','One small habit is enough for today.')+'</p></div><button type="button" class="n-go" data-sky="habits" aria-label="'+t('أضف عادة','Add a habit')+'">'+I('plus')+'</button></section>';
   if(!left.length)return '<section class="sk-now all"><div class="n-body"><small>'+t('أنجزت كل خطواتك','All steps done')+'</small><h2>'+(rite('close')?t('حُفظت إنجازات اليوم','Your day is in your sky'):t('اختم يومك بلحظة هدوء','Close your day calmly'))+'</h2><p>'+(rite('close')?t('نراك غدًا بإذن الله.','See you tomorrow.'):t('نصف دقيقة: مزاجك، وشيء جميل، وأولوية الغد.','Half a minute: your mood, one good thing, tomorrow’s priority.'))+'</p></div>'+(rite('close')?'<span class="n-go lit">'+I('check')+'</span>':'<button type="button" class="n-go" data-sky="close" aria-label="'+t('اختم يومك','Close your day')+'">'+I('moon')+'</button>')+'</section>';
   const ahead=left.filter(x=>x.min>=now-45),it=left.find(x=>x.id===hintNext)||ahead[0]||left[0],late=it.min<now-45,g=E.goalFor(it.id,k);
-  const near=Math.abs(it.min-now)<=45,when=asleep?t('الأقرب إليك','Closest to you'):late?t('ما زال بإمكانك إنجازها','Still possible today'):near?t('الآن','Now'):t('خطوتك التالية · ','Next · ')+fmt(it.min);
+  const near=Math.abs(it.min-now)<=45,when=asleep?t('عادتك التالية','Next habit'):late?t('ما زال بإمكانك إنجازها','Still possible today'):near?t('الآن','Now'):t('خطوتك التالية · ','Next · ')+fmt(it.min);
   const q=g&&g.amount>1?qty(it.id,k):0;
   return '<section class="sk-now" data-now="'+esc(it.id)+'"><div class="n-body"><small class="'+(near||late?'live':'')+'">'+esc(when)+'</small><h2>'+esc(E.label(it.id))+'</h2><p>'+sub(it,k)+'</p></div>'+
     '<button type="button" class="n-go" data-tap="'+esc(it.id)+'" aria-label="'+esc(t('أنجزت: ','Done: ')+E.label(it.id))+'">'+(g&&g.amount>1?'<svg class="n-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle class="v" cx="32" cy="32" r="29" stroke-dasharray="182.2" stroke-dashoffset="'+(182.2*(1-q/g.amount)).toFixed(1)+'"/></svg>'+I('plus'):I('check'))+'</button>'+
@@ -233,7 +233,7 @@ function quickRoutes(){
 }
 function firstWeek(s){
   const start=getData(P+'hz_first','');
-  if(!start||getData(P+'week_hidden',false))return '';
+  if(typeof start!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(start)||getData(P+'week_hidden',false))return '';
   const offset=Math.round((dateOf(s.k)-dateOf(start))/86400000);
   if(!(offset>=0&&offset<7))return '';
   const ids=E.selected(),days=Array.from({length:7},(_,i)=>keyAdd(start,i));
@@ -250,8 +250,9 @@ function firstWeek(s){
   const text=!ids.length?t('اختر عادة بسيطة لتبدأ أسبوعك.','Choose one simple habit to start.'):
     marked[offset]&&offset===0?t('سجّلت أول إنجاز لك. ظهرت نبتتك في الحديقة.','First check-in saved. Visit your garden.'):
     offset&&!marked[offset-1]&&!marked[offset]?t('يمكنك العودة بخطوة صغيرة اليوم.','Start again with one small step today.'):t(...prompts[offset]);
-  const route=!ids.length?'habits':offset===6?'path':marked[offset]||offset===3?'garden':offset===1||offset===5?'dates':'habits';
-  const labels={habits:t('عاداتي','My habits'),path:t('مساري','My path'),garden:t('حديقتي','My garden'),dates:t('مواعيدك','Reminders')};
+  const short=offset===2&&s.left.length&&!marked[offset]&&marked[offset-1];
+  const route=short?'short':!ids.length?'habits':offset===6?'path':marked[offset]||offset===3?'garden':offset===1||offset===5?'dates':'habits';
+  const labels={short:t('ابدأ بدقيقتين','Start two minutes'),habits:t('عاداتي','My habits'),path:t('مساري','My path'),garden:t('حديقتي','My garden'),dates:t('مواعيدك','Reminders')};
   return '<section class="sky-week"><div><b>'+t('أسبوعك الأول','Your first week')+' · '+t('اليوم ','Day ')+(offset+1)+'</b><button type="button" data-sky="hideWeek" aria-label="'+t('إخفاء دليل الأسبوع الأول','Dismiss first week guide')+'">'+oasisIcon('close')+'</button></div>'+
     '<div class="sky-days">'+days.map((k,i)=>'<span class="'+(marked[i]?'checked':'')+'" '+(i===offset?'aria-current="date"':'')+' aria-label="'+k+' '+(marked[i]?t('سجّلت إنجازًا','Checked in'):t('دون تسجيل','No entry'))+'">'+(marked[i]?I('check'):i+1)+'</span>').join('')+'</div><p>'+text+'</p><button type="button" class="sk-link" data-sky="'+route+'">'+labels[route]+I('chevron','flip')+'</button></section>';
 }
@@ -430,7 +431,7 @@ function modeSheet(){
   const cur=E.dayMode(todayKey()),M=MODES(),row=(m,note,lock)=>'<button type="button" data-set="'+m+'" aria-pressed="'+(cur===m)+'">'+I(M[m][1])+'<span><b>'+esc(M[m][0])+'</b><small>'+note+'</small></span>'+(cur===m?I('check'):lock&&!pro()?'<em>'+t('برو','Pro')+'</em>':'')+'</button>';
   const sh=sheet('<h3>'+t('ما نوع يومك؟','What kind of day is it?')+'</h3><p class="sub">'+t('تتغيّر خطواتك وأوقاتها بحسب يومك.','Your steps and their times follow your day.')+'</p><div class="sk-opts">'+
     row('work',t('تُرتَّب الخطوات حول ساعات دوامك','Steps go around your working hours'))+row('off',t('وقتك كله لك','All your time is yours'))+
-    row('tired',pro()?t('نسخ أصغر من عاداتك، وتُحتسب كاملة','Smaller versions that still count'):t('نسخ أصغر من عاداتك، مرتان في الشهر مجانًا','Smaller versions, twice a month free'))+
+    row('tired',pro()?t('أهداف أبسط لعاداتك، وتُحتسب كاملة','Smaller versions that still count'):t('أهداف أبسط لعاداتك، مرتان في الشهر مجانًا','Smaller versions, twice a month free'))+
     row('excused',t('مرض أو ظرف: لا شيء مطلوب، وسلاسلك محفوظة','Sick or an emergency: nothing due, streaks safe'))+
     row('travel',t('ما تختاره للسفر فقط','Only what you chose for travel'),true)+row('night',t('يومك يتبع مناوبتك الليلية','Your day follows the night shift'),true)+row('busy',t('أهداف أخف في الأيام المزدحمة','Lighter targets on busy days'),true)+
     '</div><div class="h-more"><button type="button" data-rh>'+I('clock')+'<span>'+t('أوقات استيقاظي ونومي ودوامي','My waking, sleep and work hours')+'</span>'+I('chevron','flip')+'</button><button type="button" data-shift>'+I('swap')+'<span>'+t('جدول المناوبات','Shift rotation')+'</span>'+(pro()?'':'<em>'+t('برو','Pro')+'</em>')+I('chevron','flip')+'</button></div>');
@@ -450,7 +451,7 @@ function rhythmSheet(){
   const paint=()=>{sh.querySelector('#skRh').innerHTML='<h3>'+t('أوقات يومك','Your day’s hours')+'</h3><p class="sub">'+t('من هذه الأوقات يُرسم قوس يومك، وحولها تُوزَّع خطواتك.','They draw your arc, and your steps are placed around them.')+'</p>'+f('rW',t('أستيقظ','I wake up'),p.wake)+f('rS',t('أنام','I go to sleep'),p.sleep)+
     '<div class="sk-seg" role="group">'+[['work',t('دوام ثابت','Fixed hours')],['shifts',t('مناوبات','Shifts')],['none',t('دون دوام','No work')]].map(([m,l])=>'<button type="button" data-w="'+m+'" aria-pressed="'+(p.mode===m)+'">'+l+'</button>').join('')+'</div>'+
     (p.mode==='none'?'':f('rA',t('يبدأ الدوام','Work starts'),p.start)+f('rB',t('ينتهي الدوام','Work ends'),p.end))+
-    (p.mode==='shifts'?'<button type="button" class="sk-opt1" data-n aria-pressed="'+nights+'">'+I('moon')+'<span>'+t('لي مناوبات ليلية بأوقات مختلفة','I also work nights, at other hours')+'</span>'+(nights?I('check'):'')+'</button>'+(nights?f('nW',t('أستيقظ قبل الليلية','Wake before a night shift'),n.wake)+f('nA',t('تبدأ الليلية','Night shift starts'),n.start)+f('nB',t('تنتهي الليلية','Night shift ends'),n.end)+f('nS',t('أنام بعدها','Sleep after it'),n.sleep):''):'')+
+    (p.mode==='shifts'?'<button type="button" class="sk-opt1" data-n aria-pressed="'+nights+'">'+I('moon')+'<span>'+t('أعمل في مناوبات ليلية بأوقات مختلفة','I also work nights, at other hours')+'</span>'+(nights?I('check'):'')+'</button>'+(nights?f('nW',t('الاستيقاظ قبل المناوبة','Wake before a night shift'),n.wake)+f('nA',t('بداية المناوبة الليلية','Night shift starts'),n.start)+f('nB',t('نهاية المناوبة الليلية','Night shift ends'),n.end)+f('nS',t('النوم بعد المناوبة','Sleep after it'),n.sleep):''):'')+
     '<p class="sk-err" role="alert"></p><div class="btn-row"><button type="button" class="btn btn-primary" data-ok>'+t('حفظ','Save')+'</button></div>';
     sh.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{read();p.mode=b.dataset.w;buzz('tap');paint();});
     const nb=sh.querySelector('[data-n]');if(nb)nb.onclick=()=>{read();nights=!nights;buzz('tap');paint();};
@@ -458,8 +459,8 @@ function rhythmSheet(){
   const v=id=>sh.querySelector('#'+id)?.value;
   const read=()=>{p.wake=v('rW')||p.wake;p.sleep=v('rS')||p.sleep;p.start=v('rA')||p.start;p.end=v('rB')||p.end;n.wake=v('nW')||n.wake;n.start=v('nA')||n.start;n.end=v('nB')||n.end;n.sleep=v('nS')||n.sleep;};
   const save=()=>{read();const err=sh.querySelector('.sk-err');
-    if(p.wake===p.sleep){err.textContent=t('وقت الاستيقاظ والنوم متطابقان.','Waking and sleep times are the same.');return;}
-    if(p.mode!=='none'&&p.start===p.end){err.textContent=t('بداية الدوام ونهايته متطابقتان.','Work starts and ends at the same time.');return;}
+    if(p.wake===p.sleep){err.textContent=t('اختر وقتين مختلفين للنوم والاستيقاظ.','Waking and sleep times are the same.');return;}
+    if(p.mode!=='none'&&p.start===p.end){err.textContent=t('اختر وقتين مختلفين لبداية الدوام ونهايته.','Work starts and ends at the same time.');return;}
     const q={...p};if(nights&&p.mode==='shifts')q.night=n;else delete q.night;
     setData(P+'start_profile',q);afaqCloseTopSheet();buzz('success');arrived=false;E.refreshAll();toast(t('حُفظت أوقات يومك','Your hours are saved'));};
   paint();
@@ -492,7 +493,7 @@ document.addEventListener('click',e=>{
   if(d.tap)return tap(d.tap);if(d.later)return later(d.later);if(d.two)return twoMinutes(d.two);if(d.open)return openHabit(d.open);if(d.dot)return openHabit(d.dot);
   if(d.day)return window.skyDay?.(d.day);
   if(d.todo){if(b.dataset.busy)return;b.dataset.busy='1';const li=b.closest('li');b.setAttribute('aria-checked','true');buzz('success');li?.classList.add('gone');setTimeout(()=>{toggleTodo(+d.todo);skyRender();},calm()?0:260);return;}
-  const f={dates:()=>window.afaqDates(),garden:()=>window.hzOpen('garden'),hideWeek:()=>{setData(P+'week_hidden',true);b.closest('.sky-week')?.remove();},mode:modeSheet,rhythm:rhythmSheet,habits:()=>go('habit'),close:closeDay,open:openDay,replan,intent:intentSheet,mood:moodSheet,focus:()=>go('pomodoro'),path:()=>goTab('insights'),todos:()=>go('todos'),tips:()=>go('tips-library'),book:()=>afaqOpenDailyBook(),
+  const f={short:()=>{const it=state().left[0];if(it)twoMinutes(it.id);else skyRender();},dates:()=>window.afaqDates(),garden:()=>window.hzOpen('garden'),hideWeek:()=>{setData(P+'week_hidden',true);b.closest('.sky-week')?.remove();},mode:modeSheet,rhythm:rhythmSheet,habits:()=>go('habit'),close:closeDay,open:openDay,replan,intent:intentSheet,mood:moodSheet,focus:()=>go('pomodoro'),path:()=>goTab('insights'),todos:()=>go('todos'),tips:()=>go('tips-library'),book:()=>afaqOpenDailyBook(),
     sharetip:()=>afaqV2ShareText($('.sk-quote p')?.textContent||''),water:()=>{const w=getData(K.WATER,{date:todayKey(),cups:0}),n=w.date===todayKey()?w.cups||0:0;if(n>=8)return go('water');buzz('tap');if(w.date!==todayKey())setData(K.WATER,{date:todayKey(),cups:0});triggerWaterCup(n+1);skyRender();if(n+1===8)toast(t('اكتملت أكواب اليوم','All eight cups done'));}}[d.sky];
   f?.();
 });

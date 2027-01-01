@@ -21,7 +21,6 @@ function syncCache(){
   if(stamp!==next){stamp=next;scores.clear();summary=null;}
 }
 function dayScore(k){
-  syncCache();
   if(!scores.has(k))scores.set(k,computeDay(k));
   return scores.get(k);
 }
@@ -32,7 +31,8 @@ function computeDay(k){
   return {done,due,rate:due?done/due:null};
 }
 let tileId=0;
-window.skyTile=(k,s=dayScore(k))=>{
+window.skyTile=(k,s)=>{
+  if(!s){syncCache();s=dayScore(k);}
   const id='tl'+(tileId++);
   if(s.future)return '<svg class="sk-tile fut" viewBox="0 0 40 46" aria-hidden="true"><rect x="1" y="1" width="38" height="44" rx="11"/></svg>';
   if(s.rate===null)return '<svg class="sk-tile rest" viewBox="0 0 40 46" aria-hidden="true"><rect width="40" height="46" rx="12"/><path d="M0 35C10 30 18 31 25 34S36 37 40 34V46H0Z"/></svg>';
@@ -80,7 +80,7 @@ function insights(){
   let given=0;const all=deep.map(x=>{const open=window.afaqIsPro()||free.has(x.kind)||given<1;if(open&&!free.has(x.kind))given++;return {...x,free:open};});
   return summary={list:[...all.filter(x=>x.free),...basics(days)],locked:all.filter(x=>!x.free).length,need:C.needMore(days),days};
 }
-const noteHtml=x=>'<div class="sk-note"><span class="l-ic">'+I(x.i)+'</span><div><b>'+x.h+'</b><p>'+x.p+'</p><small>'+t('عدد الأيام التي استندنا إليها · '+x.n+'','From '+nDays(x.n)+' you logged')+'</small>'+(x.a?'<button type="button" class="sk-link" data-note="'+esc(x.a[1])+'">'+x.a[0]+I('chevron','flip')+'</button>':'')+'</div></div>';
+const noteHtml=x=>'<div class="sk-note"><span class="l-ic">'+I(x.i)+'</span><div><b>'+x.h+'</b><p>'+x.p+'</p><small>'+t('عدد الأيام المشمولة · '+x.n,'From '+nDays(x.n)+' you logged')+'</small>'+(x.a?'<button type="button" class="sk-link" data-note="'+esc(x.a[1])+'">'+x.a[0]+I('chevron','flip')+'</button>':'')+'</div></div>';
 window.skyInsightCard=()=>{
   const r=insights();
   if(r.list.length){const x=r.list[new Date().getDate()%Math.min(3,r.list.length)];return '<section class="sk-tell"><div class="sk-h"><h2>'+t('ما تقوله أيامك','What your days say')+'</h2></div>'+noteHtml(x)+'</section>';}
@@ -114,7 +114,7 @@ function trialCard(){
   if(!a.over)return '<section class="sk-lab live"><div class="sk-h"><h2>'+t('تجربتك الجارية','Your trial')+'</h2><button type="button" class="sk-link" data-lab="stop">'+t('إيقاف','Stop')+'</button></div><div class="lab-pick"><span class="l-ic">'+I(ch[a.change][1])+'</span><div><b>'+esc(E.label(a.id))+'</b><small>'+ch[a.change][0]+(a.after?' · '+esc(E.label(a.after)):'')+'</small></div></div><div class="lab-days" aria-hidden="true">'+Array.from({length:7},(_,i)=>{const k=keyAdd(a.start,i);return '<i class="'+(E.doneOn(a.id,k)?'d':k<todayKey()?'m':k===todayKey()?'t':'')+'"></i>';}).join('')+'</div><small class="lab-foot">'+t('اليوم '+a.day+' من 7. النتيجة بعد اكتمال الأسبوع.','Day '+a.day+' of 7. The result comes when the week is done.')+'</small></section>';
   const good=a.enough&&a.diff>=10,bad=a.enough&&a.diff<=-10;
   return '<section class="sk-lab done"><div class="sk-h"><h2>'+t('نتيجة تجربتك','Your trial result')+'</h2></div>'+(a.enough?'<div class="lab-cmp"><div><small>'+t('قبل','Before')+'</small><b class="num">'+a.before+'%</b><em style="--v:'+a.before/100+'"></em></div><div class="'+(good?'up':'')+'"><small>'+t('خلال التجربة','During')+'</small><b class="num">'+a.during+'%</b><em style="--v:'+a.during/100+'"></em></div></div>':'')+
-    '<p>'+(!a.enough?t('لم تكتمل أيام كافية للحكم. يمكنك إعادة التجربة.','Not enough days to judge. You can run it again.'):good?t('نجح التغيير مع ','The change worked for ')+q(a.id)+'. '+ch[a.change][0]+'.':bad?t('لم ينفع هذا التغيير معك، وهذه معرفة مفيدة أيضًا.','This change didn’t help you, which is useful to know.'):t('لم يتغيّر الكثير. قد تحتاج العادة إلى تغيير آخر.','Little changed. The habit may need something else.'))+' <small>'+t('سبعة أيام مقارنة بأربعة عشر، وهي ملاحظة لا برهان.','Seven days against fourteen: an observation, not proof.')+'</small></p><div class="btn-row"><button type="button" class="btn btn-primary" data-lab="keep">'+t('أبقِ التغيير','Keep the change')+'</button><button type="button" class="btn btn-outline" data-lab="undo">'+t('أعد كما كان','Put it back')+'</button></div></section>';
+    '<p>'+(!a.enough?t('لم تكتمل أيام كافية للحكم. يمكنك إعادة التجربة.','Not enough days to judge. You can run it again.'):good?t('نجح التغيير مع ','The change worked for ')+q(a.id)+'. '+ch[a.change][0]+'.':bad?t('لم ينفع هذا التغيير معك، وهذه معرفة مفيدة أيضًا.','This change didn’t help you, which is useful to know.'):t('لم يتغيّر الكثير. قد تحتاج العادة إلى تغيير آخر.','Little changed. The habit may need something else.'))+' <small>'+t('نقارن أسبوع التجربة بالأسبوعين السابقين. لا تكفي هذه المقارنة وحدها لإثبات السبب.','Seven days against fourteen: an observation, not proof.')+'</small></p><div class="btn-row"><button type="button" class="btn btn-primary" data-lab="keep">'+t('أبقِ التغيير','Keep the change')+'</button><button type="button" class="btn btn-outline" data-lab="undo">'+t('استعد الإعدادات السابقة','Put it back')+'</button></div></section>';
 }
 function candidate(){
   return E.selected().map(id=>({id,...E.rate(id,14)})).filter(x=>x.done+x.missed>=5&&x.pct!==null).sort((a,b)=>a.pct-b.pct)[0]||null;
@@ -127,7 +127,7 @@ function startTrial(){
   let id=candidate()?.id||ids[0],ch='',after='';
   const sh=S().sheet('<div id="skLab"></div>');
   const paint=()=>{const steady=E.selected().filter(x=>x!==id).sort((a,b)=>(E.rate(b,14).pct||0)-(E.rate(a,14).pct||0)),r=E.rate(id,14);if(!after||after===id)after=steady[0]||'';
-    sh.querySelector('#skLab').innerHTML='<h3>'+t('تجربة سبعة أيام','A seven-day trial')+'</h3><p class="sub">'+t('أي عادة تريد أن تفهمها؟','Which habit do you want to understand?')+'</p><div class="p3-chips">'+ids.map(x=>'<button type="button" class="p3-chip'+(x===id?' on':'')+'" data-i="'+esc(x)+'" aria-pressed="'+(x===id)+'">'+esc(E.label(x))+' <bdi>'+E.rate(x,14).pct+'%</bdi></button>').join('')+'</div><div class="p3-lbl">'+t('غيّر شيئًا واحدًا فقط','Change one thing only')+'</div><div class="sk-opts">'+Object.entries(CHANGES()).filter(([k])=>k!=='after'||steady.length).map(([k,[l,i]])=>'<button type="button" data-c="'+k+'" aria-pressed="'+(ch===k)+'">'+I(i)+'<span><b>'+l+'</b>'+(k==='after'?'<small>'+t('بعد ','After ')+esc(E.label(after))+'</small>':'')+'</span>'+(ch===k?I('check'):'')+'</button>').join('')+'</div><div class="btn-row"><button type="button" class="btn btn-primary" data-ok '+(ch?'':'disabled')+'>'+t('ابدأ اليوم','Start today')+'</button></div><p class="p3-note">'+t('نقارن سبعة أيام من الآن بنسبة '+(r.pct??0)+'% في الأسبوعين السابقين.','We compare the next seven days with '+(r.pct??0)+'% in the two weeks before.')+(window.afaqIsPro()?'':' '+t('تجربة واحدة كل شهر في النسخة المجانية.','One trial a month on the free plan.'))+'</p>';
+    sh.querySelector('#skLab').innerHTML='<h3>'+t('تجربة سبعة أيام','A seven-day trial')+'</h3><p class="sub">'+t('أي عادة تودّ تجربتها؟','Which habit do you want to understand?')+'</p><div class="p3-chips">'+ids.map(x=>'<button type="button" class="p3-chip'+(x===id?' on':'')+'" data-i="'+esc(x)+'" aria-pressed="'+(x===id)+'">'+esc(E.label(x))+' <bdi>'+E.rate(x,14).pct+'%</bdi></button>').join('')+'</div><div class="p3-lbl">'+t('غيّر شيئًا واحدًا فقط','Change one thing only')+'</div><div class="sk-opts">'+Object.entries(CHANGES()).filter(([k])=>k!=='after'||steady.length).map(([k,[l,i]])=>'<button type="button" data-c="'+k+'" aria-pressed="'+(ch===k)+'">'+I(i)+'<span><b>'+l+'</b>'+(k==='after'?'<small>'+t('بعد ','After ')+esc(E.label(after))+'</small>':'')+'</span>'+(ch===k?I('check'):'')+'</button>').join('')+'</div><div class="btn-row"><button type="button" class="btn btn-primary" data-ok '+(ch?'':'disabled')+'>'+t('ابدأ اليوم','Start today')+'</button></div><p class="p3-note">'+t('نقارن سبعة أيام من الآن بنسبة '+(r.pct??0)+'% في الأسبوعين السابقين.','We compare the next seven days with '+(r.pct??0)+'% in the two weeks before.')+(window.afaqIsPro()?'':' '+t('تجربة واحدة كل شهر في النسخة المجانية.','One trial a month on the free plan.'))+'</p>';
     sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{id=b.dataset.i;after='';S().buzz('tap');paint();});
     sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ch=b.dataset.c;S().buzz('tap');paint();});
     sh.querySelector('[data-ok]').onclick=()=>{
@@ -136,7 +136,7 @@ function startTrial(){
       let previous=null;
       if(ch==='after'){const l=getData(P+'hz_links',{});previous=l[after]??null;l[after]=id;setData(P+'hz_links',l);}
       E.setSched(id,nw);setData(KT,{...trial(),active:{id,change:ch,start:todayKey(),before,old,previous,applied:{tod:nw.tod,remind:nw.remind},after:ch==='after'?after:''}});
-      P4.syncAlarms();afaqCloseTopSheet();S().buzz('success');S().toast(t('بدأت تجربتك. نلتقي بالنتيجة بعد سبعة أيام.','Your trial has started. The result comes in seven days.'));renderPath();
+      P4.syncAlarms();afaqCloseTopSheet();S().buzz('success');S().toast(t('بدأت تجربتك. ستظهر النتيجة بعد سبعة أيام.','Your trial has started. The result comes in seven days.'));renderPath();
     };};
   paint();
 }
@@ -164,7 +164,8 @@ function endTrial(keep,quiet){
 }
 
 /* ---------- charts ---------- */
-function weeks(n){const out=[];let ws=E.weekStart(todayKey());for(let i=0;i<n;i++){let d=0,u=0;for(let j=0;j<7;j++){const k=keyAdd(ws,j);if(k>todayKey())break;const s=dayScore(k);d+=s.done||0;u+=s.due||0;}out.unshift({ws,p:u?Math.round(d/u*100):null});ws=keyAdd(ws,-7);}return out;}
+function weeks(n){
+  syncCache();const out=[];let ws=E.weekStart(todayKey());for(let i=0;i<n;i++){let d=0,u=0;for(let j=0;j<7;j++){const k=keyAdd(ws,j);if(k>todayKey())break;const s=dayScore(k);d+=s.done||0;u+=s.due||0;}out.unshift({ws,p:u?Math.round(d/u*100):null});ws=keyAdd(ws,-7);}return out;}
 function trendChart(){
   const ws=weeks(8),has=ws.filter(x=>x.p!==null);if(has.length<2)return '';
   const W=320,H=120,B=96,x=i=>{const q=18+i*(W-36)/7;return AR()?W-q:q;},y=p=>B-p/100*76;
@@ -177,7 +178,7 @@ function trendChart(){
 }
 function moodChart(){
   const h=getData(K.MOOD_HISTORY,{}),pts=[];for(let i=29;i>=0;i--){const m=MOOD[h[keyAdd(todayKey(),-i)]];if(m)pts.push([29-i,m]);}
-  if(pts.length<3)return '<p class="sk-empty">'+t('سجّل مزاجك ثلاثة أيام على الأقل ليُرسم خطه هنا.','Log your mood for at least three days to draw it here.')+'</p>';
+  if(pts.length<3)return '<p class="sk-empty">'+t('سجّل مزاجك في ثلاثة أيام على الأقل لتتابع تغيّره هنا.','Log your mood for at least three days to draw it here.')+'</p>';
   const W=320,H=116,x=i=>{const q=14+i*(W-28)/29;return AR()?W-q:q;},y=m=>90-(m-1)/4*72;
   const em=[[5,'😊'],[3,'😐'],[1,'😟']];
   return '<svg class="sk-trend mood" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t('مزاجك في آخر 30 يومًا','Your mood over 30 days'))+'">'+em.map(([m])=>'<line class="gr" x1="8" x2="'+(W-8)+'" y1="'+y(m)+'" y2="'+y(m)+'"/>').join('')+pts.map(([i,m])=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(m)+'" r="4.6" fill="'+C.lightAt((m-1)/4*.8+.15)+'" stroke="var(--text-secondary)" stroke-width=".8"/>').join('')+'<text x="'+x(0)+'" y="'+(H-3)+'" text-anchor="'+(AR()?'end':'start')+'">'+t('قبل 30 يومًا','30 days ago')+'</text><text x="'+x(29)+'" y="'+(H-3)+'" text-anchor="'+(AR()?'start':'end')+'">'+t('اليوم','Today')+'</text></svg><div class="sk-key"><span><i style="background:'+C.lightAt(.95)+'"></i>'+t('مبتهج','Bright')+'</span><span><i style="background:'+C.lightAt(.55)+'"></i>'+t('عادي','Even')+'</span><span><i style="background:'+C.lightAt(.15)+'"></i>'+t('مثقل','Heavy')+'</span></div>';
@@ -210,6 +211,7 @@ function yearSky(){
 
 /* ---------- a day, remembered ---------- */
 window.skyDay=k=>{
+  syncCache();
   const s=dayScore(k),ids=E.selected(),h=getData(K.MOOD_HISTORY,{})[k],m=h&&MOODS_DATA[currentLang()].find(x=>x.id===h),en=getData(P+'v2_energy',{})[k],f=getData(P+'focus_log',{})[k],
     texts=[...getData(K.GRATITUDE,[]).filter(x=>x.date===k).map(x=>['flower',x.text]),...getData(K.JOURNAL,[]).filter(x=>x.date===k).map(x=>['notebook',x.text]),...getData(K.REFLECTIONS,[]).filter(x=>x.date===k).map(x=>['chat',x.text||x.answer||''])].filter(x=>x[1]);
   const facts=[m&&[window.AFAQ_MOOD_EMOJI?.[h]||'',m.label],en&&['',t('طاقة ','Energy ')+en+'/5'],f&&['',f+t(' دقيقة تركيز',' min focus')]].filter(Boolean);
@@ -228,7 +230,15 @@ function habitRows(){
 function renderPath(){
   const scr=document.getElementById('screen-insights');if(!scr)return;
   let w=document.getElementById('v2InsightsWrap');if(!w){scr.innerHTML='<div id="v2InsightsWrap"></div>';w=scr.firstElementChild;}
-  const r=insights(),any=E.selected().some(id=>Object.values(getData(K.HABIT_PROG,{})[id]?.days||{}).some(Boolean));
+  const r=insights();
+  if(w.dataset.skyStamp===stamp && w.firstElementChild?.classList.contains('sk-path')){
+    if(w.dataset.skyMonth!==String(monthOff)){
+      w.querySelector('.sk-month').outerHTML=monthGrid();
+      w.dataset.skyMonth=String(monthOff);
+    }
+    return;
+  }
+  const progress=getData(K.HABIT_PROG,{}),any=E.selected().some(id=>Object.values(progress[id]?.days||{}).some(Boolean));
   const wk=rateOf(r.days.slice(0,7)),pv=rateOf(r.days.slice(7,14)),dl=wk!==null&&pv!==null?wk-pv:null;
   w.innerHTML='<div class="sk-path"><header class="sk-title"><h1>'+t('مساري','My path')+'</h1><button type="button" class="sk-pill" data-lab="harvest">'+I('sparkle')+t('حصاد الأسبوع','Weekly harvest')+'</button></header><div class="sk-flow"><div class="sk-col">'+monthGrid()+
     (any?'<section class="sk-trendbox"><div class="sk-h"><h2>'+(wk===null?t('ثمانية أسابيع','Eight weeks'):t('آخر سبعة أيام ','Last seven days ')+'<bdi>'+wk+'%</bdi>')+'</h2>'+(dl?'<span class="delta '+(dl>0?'up':'')+'">'+(dl>0?'+':'−')+Math.abs(dl)+t(' نقطة',' pts')+'</span>':'')+'</div>'+trendChart()+'</section>':'')+'</div><div class="sk-col">'+
@@ -237,6 +247,8 @@ function renderPath(){
     trialCard()+'<section class="sk-habits"><div class="sk-h"><h2>'+t('عاداتك في 30 يومًا','Habits over 30 days')+'</h2><button type="button" class="sk-link" data-sky="habits">'+t('تعديل','Edit')+'</button></div>'+habitRows()+'</section>'+
     '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section>'+yearSky()+
     '<div class="sk-tiles2"><button type="button" onclick="go(\'achievements\')">'+I('medal')+'<b>'+t('شاراتك','Badges')+'</b></button><button type="button" onclick="go(\'pro-challenges\')">'+I('flag')+'<b>'+t('التحديات','Challenges')+'</b></button></div></div></div></div>';
+  w.dataset.skyStamp=stamp;
+  w.dataset.skyMonth=String(monthOff);
   /* the year opens on the latest weeks: they are on the left in Arabic and on the right in English */
   const y=w.querySelector('.y-wrap');if(y&&!AR())y.scrollLeft=100000;
 }
@@ -244,6 +256,7 @@ window.renderInsights=renderPath;
 
 /* ---------- weekly harvest: a short story ---------- */
 function harvest(){
+  syncCache();
   const ws=keyAdd(E.weekStart(todayKey()),-7),rep=P4.report(),pro=window.afaqIsPro();setData(P+'report_seen',ws);
   const days=Array.from({length:7},(_,i)=>keyAdd(ws,i)),sc=days.map(k=>dayScore(k)),tot=rep.cur.d+rep.cur.m,pct=rep.cur.pct,delta=pct!==null&&rep.prev.pct!==null?pct-rep.prev.pct:null;
   if(!tot){S().sheet('<h3>'+t('حصاد الأسبوع','Weekly harvest')+'</h3><p class="sub">'+t('سجّل خطواتك هذا الأسبوع، ويُفتح حصادك مع بداية الأسبوع القادم.','Log your steps this week and your harvest opens when the next one begins.')+'</p><div class="btn-row"><button type="button" class="btn btn-primary" onclick="afaqCloseTopSheet();goTab(\'home\')">'+t('إلى يومي','To my day')+'</button></div>');return;}
@@ -272,9 +285,10 @@ function harvest(){
 }
 window.afaqP4Report=harvest;window.skyHarvest=harvest;
 window.skyHarvestCard=()=>{
+  syncCache();
   const ws=keyAdd(E.weekStart(todayKey()),-7);if(getData(P+'report_seen','')===ws)return '';
   let d=0,u=0;for(let i=0;i<7;i++){const s=dayScore(keyAdd(ws,i));d+=s.done||0;u+=s.due||0;}if(u<5)return '';
-  return '<button type="button" class="sk-rite harvest" data-lab="harvest"><span class="r-art" aria-hidden="true"></span><span><b>'+t('حصاد أسبوعك جاهز','Your weekly harvest is ready')+'</b><small>'+t('أنجزت '+d+' من '+u+' خطوة','You did '+d+' of '+u+' steps')+'</small></span>'+I('chevron','flip')+'</button>';
+  return '<button type="button" class="sk-rite harvest" data-lab="harvest"><span class="r-art" aria-hidden="true"></span><span><b>'+t('حصاد أسبوعك جاهز','Your weekly harvest is ready')+'</b><small>'+t('الخطوات المنجزة · '+d+' من '+u+'','You did '+d+' of '+u+' steps')+'</small></span>'+I('chevron','flip')+'</button>';
 };
 
 /* ---------- the card people share ---------- */
