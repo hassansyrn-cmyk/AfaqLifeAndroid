@@ -130,6 +130,8 @@ parts.screens=async b=>{
       assert.ok(r.ok&&r.last<=r.top+1,tab+JSON.stringify(r));}
     /* system bars follow the page */
     const bars=await p.evaluate(()=>calls.filter(c=>c[0]==='bars').pop());assert.ok(/^#[0-9a-f]{6}$/i.test(bars[1])&&bars[4]===(theme==='dark'),JSON.stringify(bars));
+    if(pro){await p.evaluate(`setData(K.HABIT_PROG,{water:${days(0,9)}});AFAQ_P3.bust();goTab('home');goTab('insights')`);await p.waitForTimeout(200);
+      assert.ok(await p.evaluate(()=>{const r=document.querySelector('.y-wrap').getBoundingClientRect();return [...document.querySelectorAll('.y-grid i[style*=background]')].filter(e=>{const c=e.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1;}).length>=9;}),'the year opens on the latest days');}
     await s.done();
   }
 };

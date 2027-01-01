@@ -202,6 +202,8 @@ function renderPath(){
     trialCard()+'<section class="sk-habits"><div class="sk-h"><h2>'+t('عاداتك في 30 يومًا','Habits over 30 days')+'</h2><button type="button" class="sk-link" data-sky="habits">'+t('تعديل','Edit')+'</button></div>'+habitRows()+'</section>'+
     '<section class="sk-two"><div><div class="sk-h"><h2>'+t('مزاجك','Mood')+'</h2></div>'+moodChart()+'</div><div><div class="sk-h"><h2>'+t('دقائق التركيز','Focus minutes')+'</h2></div>'+focusBars()+'</div></section>'+yearSky()+
     '<div class="sk-tiles2"><button type="button" onclick="go(\'achievements\')">'+I('medal')+'<b>'+t('شاراتك','Badges')+'</b></button><button type="button" onclick="go(\'pro-challenges\')">'+I('flag')+'<b>'+t('التحديات','Challenges')+'</b></button></div></div></div></div>';
+  /* the year opens on the latest weeks: they are on the left in Arabic and on the right in English */
+  const y=w.querySelector('.y-wrap');if(y)y.scrollLeft=AR()?0:y.scrollWidth;
 }
 window.renderInsights=renderPath;
 
