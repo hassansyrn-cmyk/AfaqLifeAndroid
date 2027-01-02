@@ -84,6 +84,7 @@
 .hz .grove .seed[aria-pressed=true]{background:var(--accent-soft);color:var(--primary);border-color:var(--primary)}
 .hz .grove .growth{background:var(--surface-2);border-radius:22px}
 
-#start26[data-step="0"] .s-hello{background:radial-gradient(ellipse 76% 27% at 50% 62%,rgba(8,30,42,.55),transparent)}
+/* a soft shade behind the words, gone before the edges of the screen */
+#start26[data-step="0"] .s-hello{margin-inline:-26px;padding-inline:26px;background:radial-gradient(ellipse 50% 27% at 50% 62%,rgba(8,30,42,.5),rgba(8,30,42,.34) 45%,rgba(8,30,42,.1) 78%,transparent)}
 .hz .grove .growth button[data-schedule]{display:flex;align-items:center;justify-content:center;gap:9px}
 .sky-week .sk-link[data-sky]{min-height:44px;font-size:15px!important}
