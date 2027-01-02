@@ -76,7 +76,7 @@ function welcome(){
    setData(K.SMART_NOTIFY,false);setData(P+'built_day',todayKey());finish();
    if(alerts)N?.requestNotificationPermission?.();
  };
- paint();
+ box.sky=sky;paint();
 }
 const AREA=['walk','book-open','leaf','target','rehal','me'];
 function schedules(){

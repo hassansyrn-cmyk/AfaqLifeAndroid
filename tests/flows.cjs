@@ -79,7 +79,7 @@ parts.first=async b=>{
   for(const [lang,w,h,zoom,silent] of [['ar',320,640,0,false],['en',360,760,150,true],['ar',412,900,130,false]]){
     const s=await open(b,{lang,w,h,zoom,fresh:true}),{p,tap}=s;
     /* Today is drawn under the first meeting; the phone's bar must keep the meeting's own sky */
-    await p.evaluate(()=>{skyRender();skyBarsBack();});
+    await p.evaluate(()=>{applyTheme('light');skyRender();});
     assert.deepEqual(await p.evaluate(()=>[document.querySelector('meta[name=theme-color]').content]),await p.evaluate(()=>[document.querySelector('#start26').style.getPropertyValue('--top').trim()]),'the bar matches the first meeting');
     await tap('[data-start=next]');
     await tap('[data-start=next]');assert.ok((await p.locator('.s-err').innerText()).length>3,'asks for an area');

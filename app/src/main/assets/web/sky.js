@@ -77,7 +77,7 @@ function bars(top,floor){
 }
 window.skyBars=bars;
 /* the bar takes the sky of the page under it, or the plain ground */
-function barsBack(){if($('#start26'))return;const n=navStack[navStack.length-1];bars((n==='home'&&$('#skHero'))||(n==='settings'&&$('#skMeHero'))?C.skyAt(clock(),P4.prayerToday()).top:'');}
+function barsBack(){const first=$('#start26');if(first){first.sky?.();return;}const n=navStack[navStack.length-1];bars((n==='home'&&$('#skHero'))||(n==='settings'&&$('#skMeHero'))?C.skyAt(clock(),P4.prayerToday()).top:'');}
 window.skyBarsBack=barsBack;
 /* a star behind Arabic words reads as a letter dot, so stars near any text or button are hidden */
 function clearStars(root){
